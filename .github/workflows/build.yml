@@ -62,6 +62,16 @@ jobs:
           name: screenshot
           path: screen.png
           if-no-files-found: ignore
+      - name: Check that the bug inbox takes a report
+        shell: pwsh
+        run: |
+          # sends one report marked as a test, the same way the game does. A problem here is a warning and never stops a release
+          try {
+            $body = @{ id = [guid]::NewGuid().ToString(); build = 0; said = "Automatic check"; report = "B-Side Records bug report`nAutomatic check from GitHub"; test = $true } | ConvertTo-Json
+            $r = Invoke-WebRequest "https://bside-bugs.nabekiagames.workers.dev/" -Method Post -ContentType "text/plain" -Headers @{ Origin = "null" } -Body $body -TimeoutSec 20
+            Write-Host "::notice::Inbox says $($r.StatusCode) $($r.Content), allows $($r.Headers['Access-Control-Allow-Origin'])"
+          } catch { Write-Host "::warning::Bug inbox check failed: $($_.Exception.Message)" }
+
       - name: Put it on the Releases page
         env:
           GH_TOKEN: ${{ github.token }}
