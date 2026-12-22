@@ -58,7 +58,7 @@ main{flex:1;position:relative;overflow:hidden;background:radial-gradient(circle 
 .acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-top:22px}
 .tin{display:flex;gap:8px}.tin input{flex:1;min-height:44px;border:2px solid var(--soft);border-radius:12px;padding:6px 12px;background:#fff;font-size:16px}
 .sl{margin-top:16px}.sl label{display:flex;justify-content:space-between;gap:8px;font-weight:800}.sl em{font-style:normal;font-weight:600;color:var(--mute);font-size:14px}
-.sl p{font-size:14px;color:var(--mute)}.sl p.stop{color:#a8321f;font-weight:700}
+.sl:focus-within label span:first-child{color:var(--red)}.sl input:focus-visible{outline-offset:-4px;border-radius:12px}.sl p{font-size:14px;color:var(--mute)}.sl p.stop{color:#a8321f;font-weight:700}
 .tot{margin-top:18px}.tot i{display:block;height:10px;margin-top:6px;border-radius:5px;background:var(--soft);overflow:hidden}.tot u{display:block;height:100%;background:var(--red)}.tot.full u{background:#2f7d5b}
 input[type=range]{width:100%;height:34px;accent-color:var(--red);margin:0}
 .rev{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:center;padding:9px 0;border-top:2px solid var(--soft)}
@@ -139,7 +139,7 @@ window.BUGS=(()=>{
 <script>
 {
 /* ---------- Game data: change these to tune the game ---------- */
-const BUILD=7; // shown in Settings, so testers can say which version they played
+const BUILD=8; // shown in Settings, so testers can say which version they played
 const CFG={start:8000,yearMs:600000,years:50,beats:8,stageWeeks:4,grace:2,cushion:.3,moveAgain:24,rescueYears:5,caps:[10,8,6,4]};
 const STAGES=[
  {n:'Writing',s:[['Lyrics','The words and the story',.9],['Melody','The tune people hum',.7],['Hook','The part that gets stuck in your head',.6]]},
@@ -982,9 +982,10 @@ function askStage(){
  open(`<h2 id="dh">${STAGES[k].n}</h2><p>Where does your time go on this ${GENRES[o.genre].n} song? You have 100% to share out.</p>
  ${STAGES[k].s.map((x,i)=>{const j=k*3+i;return `<div class="sl"><label for="sl${j}"><span>${x[0]}</span><em>${kn.includes(j)?imp(GENRES[o.genre].w[j])+' for '+GENRES[o.genre].n+', ':''}<span id="sh${j}"></span></em></label><input type="range" id="sl${j}" data-s="${j}" min="0" max="100" value="${o.sl[j]}" aria-describedby="sd${j}"><p id="sd${j}" data-t="${x[1]}">${x[1]}</p></div>`}).join('')}
  <div class="tot" id="tot"><b id="totn" role="status"></b><i><u id="totb"></u></i></div>
- ${acts(btn('stage','Start '+STAGES[k].n.toLowerCase(),1))}`);shares()}
+ ${acts(btn('stage','Start '+STAGES[k].n.toLowerCase(),1))}`);shares();lastSl=$('sl'+k*3);lastSl.focus({preventScroll:true})}
 // The three sliders are real percentages that add up to 100 at most. Songs from older saves are scaled to fit
 function fit100(sl,k){const a=sl.slice(k,k+3),t=a[0]+a[1]+a[2];if(t<=100)return;const f=a.map(v=>Math.floor(v/t*100));for(let i=0;f[0]+f[1]+f[2]<100;i++)f[i]++;f.forEach((v,i)=>sl[k+i]=v)}
+let lastSl=null;
 function shares(){const o=S.song,k=o.stage*3,a=o.sl.slice(k,k+3),t=a[0]+a[1]+a[2];
  a.forEach((v,i)=>{$('sh'+(k+i)).textContent=v+'%';$('sl'+(k+i)).setAttribute('aria-valuetext',v+'%')});
  const n=t<100?`${100-t}% left to use`:'All 100% used';if($('totn').textContent!==n)$('totn').textContent=n;
@@ -1043,7 +1044,7 @@ function askChart(){const c=chart(),me=c.filter(e=>e.me).length;
  open(`<div class="cathead"><h2 id="dh">Jukebox 100</h2><span>${me?me+' of your songs this week':'None of your songs this week'}</span><button class="x" data-a="close" aria-label="Close"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div><div class="chart full">${c.map(chartRow).join('')}</div>`,'wide')}
 function askMenu(){open(`<h2 id="dh">Settings</h2><p>The game saves by itself in this browser. Time stops while a menu like this is open.</p><p>Test build ${BUILD}</p>${[['vs','Sound','Clicks, points, chart results and money'],['vm','Music','Background music that changes with the decades']].map(([k,n,d])=>`<div class="sl"><label for="${k}"><span>${n}</span><em id="${k}n">${S[k]?S[k]+'%':'Off'}</em></label><input type="range" id="${k}" data-vol="${k}" min="0" max="100" step="5" value="${S[k]}"><p>${d}</p></div>`).join('')}${acts(btn('ask','Start over')+btn('how','How to play')+btn('bug','Report a bug')+btn('close','Back to the studio',1))}`)}
 /* Shown once, before somebody's first song, and any time from Settings */
-const HOW=[['Open the menu','Click anywhere in the studio.'],['Make a song','Pick a genre and a theme that go well together.'],['Set the sliders','Share out 100% of your time, with the most where that genre needs it.'],['Fix the bad takes','Wait until Bad is 0, then release your song.'],['Climb the Jukebox 100','The higher a song charts, the more money and fans you get.'],['Learn what works','Hire an assistant to study your songs. Gold themes are a great match, red ones are not, and orange means you used it recently.'],['Keep up with the times','Buy upgrades as they come out, or your songs get stuck lower on the chart.'],['Pay your bills','Rent and staff pay go out every month. Too much debt closes the label.']];
+const HOW=[['Open the menu','Click anywhere in the studio, or press Escape.'],['Make a song','Pick a genre and a theme that go well together.'],['Set the sliders','Share out 100% of your time, with the most where that genre needs it. Arrow keys work too.'],['Fix the bad takes','Wait until Bad is 0, then release your song.'],['Climb the Jukebox 100','The higher a song charts, the more money and fans you get.'],['Learn what works','Hire an assistant to study your songs. Gold themes are a great match, red ones are not, and orange means you used it recently.'],['Keep up with the times','Buy upgrades as they come out, or your songs get stuck lower on the chart.'],['Pay your bills','Rent and staff pay go out every month. Too much debt closes the label.']];
 const HOWSEEN='bside-how-to-play';
 function askBug(){const n=BUGS.count();bugId=crypto.randomUUID();
  open(`<h2 id="dh">Report a bug</h2><p>${canSave?'Write what happened and press Send. The report includes your last clicks, your saved game and your Windows version.':'Write what happened, then copy the report and send it to whoever gave you the game.'}</p><label class="lab" for="bugtext">What happened?</label><textarea id="bugtext" maxlength="600" placeholder="Example: I pressed Release it and nothing happened"></textarea><p class="bugn" id="bugn">${n?`The game noticed ${n} error${n>1?'s':''} on its own. ${n>1?'They are':'It is'} in the report.`:'The game has not noticed any errors on its own.'}</p>${acts(btn('settings','Back')+btn('bugcopy','Copy report',!canSave)+(canSave?btn('bugsave','Save report')+btn('bugsend','Send report',1):''))}`);if(canSave)$('dlg').querySelector('[data-a=bugsave]').hidden=true}
@@ -1090,8 +1091,16 @@ $('dlg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  save();draw();re?.();$('dlg').scrollTop=y});
 $('dlg').addEventListener('input',e=>{const t=e.target;if(t.id==='title'){N.title=t.value;N.auto=0}else if(t.dataset.vol){const k=t.dataset.vol;S[k]=+t.value;$(k+'n').textContent=S[k]?S[k]+'%':'Off';setVol()}else if(t.dataset.s)slide(t)});
 $('dlg').addEventListener('change',e=>{save();if(e.target.id==='vs')sfx('done')});
-addEventListener('keydown',e=>{if(!modal)return;
- if(e.key==='Escape'){const b=$('dlg').querySelector('[data-a=close],[data-a=ack]');if(b)ACT[b.dataset.a]()}
+addEventListener('keydown',e=>{
+ if(!modal){if(e.key==='Escape'&&!e.repeat&&!e.defaultPrevented){e.preventDefault();sfx('click');if(!popClose()){const b=$('room').getBoundingClientRect();popOpen(b.left+b.width/2,b.top+b.height/3)}}return} // Escape opens and closes the studio menu
+ const sl=e.key.startsWith('Arrow')&&[...$('dlg').querySelectorAll('input[data-s]')];
+ if(sl&&sl.length){ // song sliders: up and down pick one, left and right change it by 1%
+  e.preventDefault();let i=sl.indexOf(document.activeElement);const on=i>=0;if(!on)i=Math.max(0,sl.findIndex(x=>x===lastSl));
+  if(e.key==='ArrowUp'||e.key==='ArrowDown')i=on?clamp(i+(e.key==='ArrowDown'?1:-1),0,sl.length-1):i;
+  const t=lastSl=sl[i];t.focus();
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){const v=+t.value+(e.key==='ArrowRight'?1:-1);if(v>=0&&v<=100){t.value=v;slide(t)}}
+  return}
+ if(e.key==='Escape'){e.preventDefault();const b=$('dlg').querySelector('[data-a=close],[data-a=ack]')||$('dlg').querySelector('[data-a=settings]');if(b&&!e.repeat)ACT[b.dataset.a]()}
  if(e.key==='Tab'){const f=[...$('dlg').querySelectorAll('button:not(:disabled),input')],a=document.activeElement;
   if(e.shiftKey&&(a===f[0]||a===$('dlg'))){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&a===f[f.length-1]){e.preventDefault();f[0].focus()}}});
 $('bmain').onclick=()=>{const o=S.song;if(!o)askSong();else if(o.wait)askStage();else if(o.stage>2)release()};

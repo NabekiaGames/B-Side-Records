@@ -2,6 +2,11 @@
 
 What changed in each test build, newest first. The game's Settings screen shows which build you have.
 
+## Test build 8 (December 21, 2026)
+
+- Press Escape to open or close the studio menu.
+- Song sliders work with the arrow keys: up and down pick a slider, left and right change it by 1%. Hold a key to keep going.
+
 ## Test build 7 (December 21, 2026)
 
 - Research: a new topic comes out every 6 months from 1970 to 2019, 99 in all. Each one gives your label a small lasting boost.
