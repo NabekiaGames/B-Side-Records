@@ -2,6 +2,10 @@
 
 What changed in each test build, newest first. The game's Settings screen shows which build you have.
 
+## Test build 11 (December 22, 2026)
+
+- Fixed the stack of papers on your assistant's desk cutting into the computer.
+
 ## Test build 10 (December 22, 2026)
 
 - Fixed sleeves covering the right hand when somebody faces away from you.

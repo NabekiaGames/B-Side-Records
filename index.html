@@ -139,7 +139,7 @@ window.BUGS=(()=>{
 <script>
 {
 /* ---------- Game data: change these to tune the game ---------- */
-const BUILD=10; // shown in Settings, so testers can say which version they played
+const BUILD=11; // shown in Settings, so testers can say which version they played
 const CFG={start:8000,yearMs:600000,years:50,beats:8,stageWeeks:4,grace:2,cushion:.3,moveAgain:24,rescueYears:5,caps:[10,8,6,4]};
 const STAGES=[
  {n:'Writing',s:[['Lyrics','The words and the story',.9],['Melody','The tune people hum',.7],['Hook','The part that gets stuck in your head',.6]]},
@@ -861,9 +861,9 @@ function desk2(){
  const old=yearNow()<1996,lines=N_(9,i=>R(.1,.08+i*.085,[.5,.72,.4,.64,.3,.7,.55,.44,.66][i],.035,i%4?'#8fd0c6':'#d9b765'));
  const wave=N_(16,i=>{const h=.08+Math.abs(Math.sin(i*1.9))*.3;return R(.08+i*.053,.4-h/2,.03,h,i%5?'#8fd0c6':'#d9b765')});
  return box(3.05,8.55,0,.14,.85,1.35,WOOD)+box(5,8.55,0,.14,.85,1.35,WOOD)+box(2.95,8.45,1.35,2.3,1.05,.13,S.lv[3]>3?PALE:WOOD)
- +(old?box(3.35,8.5,1.48,1,.6,.82,METAL)+fp(3.35,9.1,1.48,R(.05,.09,.9,.66,INK,'rx=".06"')):box(3.7,8.7,1.48,.36,.25,.05,DARK)+box(3.85,8.75,1.5,.08,.06,.2,DARK)+box(3.3,8.72,1.62,1.1,.07,.74,DARK))
+ +box(4.84,8.68,1.48,.36,.38,.1,['#f6f0e2','#d9cdb8','#bfb19a'])+(old?box(3.35,8.5,1.48,1,.6,.82,METAL)+fp(3.35,9.1,1.48,R(.05,.09,.9,.66,INK,'rx=".06"')):box(3.7,8.7,1.48,.36,.25,.05,DARK)+box(3.85,8.75,1.5,.08,.06,.2,DARK)+box(3.3,8.72,1.62,1.1,.07,.74,DARK))
  +fp(old?3.35:3.33,old?9.1:8.79,old?1.48:1.6,`<g id="ascreen" class="off" transform="${old?'translate(.09 .13) scale(.82 .58)':'translate(.05 .08) scale(.98 .62)'}"><clipPath id="ac"><rect width="1" height="1"/></clipPath><rect width="1" height="1" fill="#17282c"/><g clip-path="url(#ac)"><g class="mail"><g class="roll">${lines}<g transform="translate(0 .8)">${lines}</g></g></g><g class="study">${wave}${R(0,.08,.025,.66,'#f0e6d0','class="scan"')}${R(.08,.84,.84,.05,'#2f4a4f')}${R(.08,.84,.84,.05,'#d9b765','class="load"')}</g><circle class="rest" cx=".5" cy=".5" r=".035" fill="#8fd0c6"/></g></g>`)
- +box(4.72,8.52,1.48,.45,.33,.12,['#f6f0e2','#d9cdb8','#bfb19a'])+at(3.1,8.75,1.48,'<path d="M-4-9V-1q4 3 8 0V-9z" fill="#3f6478"/><path d="M-2-9l-3-9M1-9l1-10M3-9l4-7" stroke="#cfa24c" stroke-width="1.500"/>')
+ +at(3.1,8.75,1.48,'<path d="M-4-9V-1q4 3 8 0V-9z" fill="#3f6478"/><path d="M-2-9l-3-9M1-9l1-10M3-9l4-7" stroke="#cfa24c" stroke-width="1.500"/>')
  +tp(4.91,9.18,1.49,'<ellipse cx=".07" cy=".1" rx=".06" ry=".09" fill="#f6f0e2" stroke="#17131a" stroke-width=".012"/>')+box(3.42,9.13,1.48,.85,.26,.05,PALE)+tp(3.42,9.13,1.53,N_(3,r=>N_(9,c=>R(.04+c*.088,.03+r*.075,.068,.055,'#a79c8d'))))}
 const chair=(x,y,k,id='')=>`<g ${id} data-k="${k}">${at(x,y,0,'<ellipse rx="22" ry="9" fill="#1c1216" opacity=".2"/><path d="M0-30V-4M-13 1L0-6 13 1M-9-9L0-6 9-9" stroke="#1d181f" stroke-width="3" fill="none"/><ellipse cy="-31" rx="18" ry="7.500" fill="#39323d"/><rect x="-15" y="-66" width="32" height="33" rx="8" fill="#332c36"/><rect x="-15" y="-66" width="32" height="33" rx="8" fill="url(#fade)"/><path d="M-10-60h22M-10-54h22M-10-48h22" stroke="#4b4350" stroke-width="1.500" stroke-linecap="round"/>')}</g>`;
 function shell(sp){ // floor, walls, doors and windows for each studio space
