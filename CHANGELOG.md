@@ -2,6 +2,15 @@
 
 What changed in each test build, newest first. The game's Settings screen shows which build you have.
 
+## Test build 14 (December 22, 2026)
+
+- New poster art in every studio, with twelve designs made for this game.
+- Hit songs now turn the posters into proper framed gold records.
+- Each studio has its own wall details, like a tool board in the garage, curtains and a notice board in the rented room, and photos and a clock in the first real studio.
+- More detail outside and next door, like shutters, flower boxes and a mailbox at the house, and art on the walls of the other studios.
+- The cat and the speaker moved into the corner, so there is more room to walk around.
+- Fixed the coffee mugs hanging over the edge of the shelf.
+
 ## Test build 13 (December 22, 2026)
 
 - Every studio now has a world around it instead of a plain background. You can't go there, it is just for the look.
