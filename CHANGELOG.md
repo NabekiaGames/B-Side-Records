@@ -2,6 +2,12 @@
 
 What changed in each test build, newest first. The game's Settings screen shows which build you have.
 
+## Test build 10 (December 22, 2026)
+
+- Fixed sleeves covering the right hand when somebody faces away from you.
+- Your assistant types with both hands on the keyboard, and their arms bend naturally.
+- Your producer's right hand now rests on the desk or uses the drum pads, sliders or mouse, instead of crossing behind his back.
+
 ## Test build 9 (December 21, 2026)
 
 - Mixing: the sliders on the desk now really move, pushed by your producer's hands. The meters and screens move too.

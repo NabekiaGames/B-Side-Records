@@ -139,7 +139,7 @@ window.BUGS=(()=>{
 <script>
 {
 /* ---------- Game data: change these to tune the game ---------- */
-const BUILD=9; // shown in Settings, so testers can say which version they played
+const BUILD=10; // shown in Settings, so testers can say which version they played
 const CFG={start:8000,yearMs:600000,years:50,beats:8,stageWeeks:4,grace:2,cushion:.3,moveAgain:24,rescueYears:5,caps:[10,8,6,4]};
 const STAGES=[
  {n:'Writing',s:[['Lyrics','The words and the story',.9],['Melody','The tune people hum',.7],['Hook','The part that gets stuck in your head',.6]]},
@@ -623,7 +623,7 @@ const cone=(x,y,r)=>C(x,y,r,'#0f0c11')+C(x,y,r*.9,'#5b535f')+C(x,y,r*.78,'#29232
 const screws=(w,h,p=.05)=>[[p,p],[w-p,p],[p,h-p],[w-p,h-p]].map(([a,b])=>C(a,b,.018,'#d8d0dc')).join('');
 function tapeDeck(){
  const reel=x=>`<g class="spin">${C(x,.42,.36,'#b9b0a2')}${C(x,.42,.33,'#d6cec1')}${[0,2.09,4.19].map(a=>C(x+Math.cos(a)*.19,.42+Math.sin(a)*.19,.092,'#3b2a21')).join('')}${C(x,.42,.075,'#7b7167')}${C(x,.42,.03,INK)}</g>`;
- return box(4.15,5.3,1.72,1.95,1.25,.3,METAL)+tp(4.15,5.3,2.02,R(.05,.05,1.85,1.15,'#4f4752','rx=".04"')+L_('M.2 .7L.72 .86H1.23L1.72 .7','#6d4a36',.03)+R(.76,.78,.43,.15,'#a89d90','rx=".02"')+reel(.48)+reel(1.47)+N_(5,i=>R(.12+i*.19,1.02,.15,.12,i===2?'#b5483a':CREAM,`stroke="${INK}" stroke-width=".015" rx=".015"`))+N_(4,i=>L_(`M${n3(1.3+i*.145)} .92V1.13`,'#0c090e',.026)+fader(i,1.255+i*.145,.9+p0(i)*.16,.09,.055,i===3?'#c4513d':CREAM)))
+ return box(4.15,5.3,1.72,1.95,1.25,.3,METAL)+tp(4.15,5.3,2.02,R(.05,.05,1.85,1.15,'#4f4752','rx=".04"')+L_('M.2 .7L.72 .86H1.23L1.72 .7','#6d4a36',.03)+R(.76,.78,.43,.15,'#a89d90','rx=".02"')+reel(.48)+reel(1.47)+N_(5,i=>R(.95+i*.19,1.02,.15,.12,i===2?'#b5483a':CREAM,`stroke="${INK}" stroke-width=".015" rx=".015"`))+N_(4,i=>L_(`M${n3(.2+i*.16)} .92V1.13`,'#0c090e',.026)+fader(i,.155+i*.16,.9+p0(i)*.16,.09,.055,i===3?'#c4513d':CREAM)))
  +fp(4.15,6.55,1.72,vu(.12,.05,.42,.2,.4)+vu(.62,.05,.42,.2,.68)+N_(5,i=>C(1.22+i*.15,.15,.04,INK)+C(1.22+i*.15,.15,.02,'#b9b0a2')))}
 function mixer(x,y,w,d,n){ // channel strips with three dials, a mute light and a slider each, under a row of meters
  const s=w/n,D=d-.24,r=Math.min(.052,s*.36),m=Math.round(n/2);
@@ -638,10 +638,10 @@ function monitor(x,y,w,kind){
  const tracks=N_(5,i=>{const v=h-.29-i*.115;return R(.06,v,.14,.09,'#3b454b')+C(.1,v+.045,.018,t[i])+N_(3,j=>{const a=.23+j*(w-.3)/3+(i*3+j*5)%4*.018,q=(w-.3)/3-.05;return R(a,v,q,.09,t[(i+j*(i%2))%5],'rx=".01"')+L_(`M${n3(a+.02)} ${n3(v+.045)}`+N_(6,k=>`l${n3((q-.04)/6)} ${k%2?-.04:.04}`),INK,.008,'opacity=".6"')})});
  const meters=N_(9,i=>{const X=.09+i*(w-.18)/9,q=(w-.18)/9-.03,H=.16+(i*7%5)*.06;return R(X,.1,q,.46,'#2c363c')+`<g class="mb" style="transform-origin:0px .1px;animation-delay:-${n3(i*.37%1.1)}s">${R(X,.1,q,H,'#7da37f')+R(X,.1+H,q,.05,'#d9b765')}</g>`})+L_(`M.09 .68`+N_(16,k=>`l${n3((w-.18)/16)} ${[.05,-.09,.07,-.03][k%4]}`),'#8fd0c6',.016);
  return box(x+w/2-.2,y-.06,1.72,.4,.32,.03,DARK)+box(x+w/2-.05,y,1.75,.1,.06,.2,DARK)+box(x,y,1.93,w,.07,h,DARK)+fp(x,y+.07,1.93,R(.03,.04,w-.06,h-.07,'#1b252b')+R(.03,h-.12,w-.06,.09,'#3b454b')+N_(4,i=>C(.09+i*.07,h-.075,.02,i===1?'#d8604c':'#aeb9bd'))+(kind?meters:tracks+L_(`M${n3(w*.3)} .07V${n3(h-.14)}`,'#fff',.012,'class="ph"')))}
-const typing=(x,y)=>box(x,y,1.72,.92,.32,.05,PALE)+tp(x,y,1.77,N_(4,r=>N_(r===3?5:12,c=>r===3?R([.03,.13,.24,.66,.77][c],.245,[.08,.09,.4,.09,.11][c],.05,'#a79c8d','rx=".008"'):R(.03+c*.0725,.025+r*.073,.057,.055,'#a79c8d','rx=".008"'))))+tp(x+1,y+.05,1.74,'<ellipse cx=".08" cy=".1" rx=".065" ry=".095" fill="#e8ddc8" stroke="#17131a" stroke-width=".012"/><path d="M.08.01v.08" stroke="#17131a" stroke-width=".012"/>');
+const typing=(x,y)=>box(x,y,1.72,.92,.32,.05,PALE)+tp(x,y,1.77,N_(4,r=>N_(r===3?5:12,c=>r===3?R([.03,.13,.24,.66,.77][c],.245,[.08,.09,.4,.09,.11][c],.05,'#a79c8d','rx=".008"'):R(.03+c*.0725,.025+r*.073,.057,.055,'#a79c8d','rx=".008"'))))+tp(x+1.22,y+.12,1.74,'<ellipse cx=".08" cy=".1" rx=".065" ry=".095" fill="#e8ddc8" stroke="#17131a" stroke-width=".012"/><path d="M.08.01v.08" stroke="#17131a" stroke-width=".012"/>');
 const surface=(x,y)=>box(x,y,1.72,1.75,.56,.09,DARK)+tp(x,y,1.81,N_(8,i=>{const c=.09+i*.135,f=.2+p0(i)*.2;return dial(c,.09,.042,i*1.4,'#8fb3b5')+L_(`M${n3(c)} .19V.5`,'#0c090e',.024)+fader(i,c-.045,f,.09,.07,CREAM)})+N_(12,i=>R(1.2+(i%4)*.13,.06+Math.floor(i/4)*.16,.105,.125,['#c4513d','#d9b765','#6f9ea0','#8c6f9c'][(i*3+Math.floor(i/4))%4],`rx=".015" stroke="${INK}" stroke-width=".014"`)));
 const tower=(x,y)=>box(x,y,0,.46,1.05,1.1,DARK)+fp(x,y+1.05,0,R(.05,.88,.36,.05,'#6a6070')+R(.05,.78,.36,.05,'#6a6070')+C(.12,.66,.035,'#7fd0c0')+C(.24,.66,.02,'#d9b765')+N_(6,i=>L_(`M.08 ${n3(.12+i*.07)}H.38`,'#6a6070',.018)));
-const gearDesk=l=>l===1?tapeDeck():l===2?mixer(3.95,5.3,2.55,1.3,16):l===3?layers(mixer(3.95,5.3,1.5,1.3,9),drumMachine(5.62,5.42)):l===4?(TURN?monitor(5.15,5.4,1.4,0)+typing(5.12,6.1)+mixer(3.95,5.3,1.02,1.3,6):monitor(5.15,5.4,1.4,0)+mixer(3.95,5.3,1.02,1.3,6)+typing(5.12,6.1)):layers(monitor(3.85,5.35,1.3,0),monitor(5.28,5.35,1.3,1))+surface(4.3,6.02);
+const gearDesk=l=>l===1?tapeDeck():l===2?mixer(3.95,5.3,2.55,1.3,16):l===3?layers(mixer(3.95,5.3,1.5,1.3,9),drumMachine(5.62,5.42)):l===4?(TURN?monitor(5.15,5.4,1.4,0)+typing(5.12,6.1)+mixer(3.95,5.3,1.02,1.3,6):monitor(5.15,5.4,1.4,0)+mixer(3.95,5.3,1.02,1.3,6)+typing(5.12,6.1)):layers(monitor(3.85,5.35,1.3,0),monitor(5.28,5.35,1.3,1))+surface(4.3,6.02)+tp(6.34,6.22,1.74,'<ellipse cx=".08" cy=".1" rx=".065" ry=".095" fill="#3a333e" stroke="#17131a" stroke-width=".012"/>');
 function rack(l){
  const W=1.5,n=l>4?6:l>3?5:4,H=.3+n*.45,unit=(k,v)=>`<g transform="translate(.07 ${n3(v)})">`+R(0,0,1.36,.39,['#8d8494','#3f5f62','#4b4350','#b0a595','#6b4c43','#39434a'][k],`rx=".02" stroke="${INK}" stroke-width=".014"`)+screws(1.36,.39,.045)+[
   ()=>vu(.12,.08,.36,.23,.35)+vu(.54,.08,.36,.23,.65)+dial(1.02,.2,.075,1)+dial(1.21,.2,.075,4),
@@ -690,7 +690,7 @@ const fringe=c=>tp(2.6,3,0,N_(28,i=>L_(`M-.02 ${n3(.1+i*.178)}h-.13M5.42 ${n3(.1
  Everyone is a small puppet: a pose says where the hands and feet go, and the elbows and knees follow */
 const SVGNS='http://www.w3.org/2000/svg',f1=n=>+n.toFixed(1);
 const joint=(ax,ay,bx,by,l,bend)=>{const dx=bx-ax,dy=by-ay,d=Math.hypot(dx,dy)||1,h=Math.sqrt(Math.max(0,l*l-d*d/4))*bend;return`M${f1(ax)} ${f1(ay)}Q${f1((ax+bx)/2-dy/d*h*1.7)} ${f1((ay+by)/2+dx/d*h*1.7)} ${f1(bx)} ${f1(by)}`};
-const bent=(sx,hx,hy,out)=>{const a=joint(sx,-98,hx,hy,19,.8),b=joint(sx,-98,hx,hy,19,-.8),ex=d=>+d.split('Q')[1].split(' ')[0];return ex(a)*out>ex(b)*out?a:b}; // elbows always point away from the body
+const bent=(sx,hx,hy,out,k=1)=>{const a=joint(sx,-98,hx,hy,19,.8*k),b=joint(sx,-98,hx,hy,19,-.8*k),ex=d=>+d.split('Q')[1].split(' ')[0];return ex(a)*out>ex(b)*out?a:b}; // elbows always point away from the body
 function puppet(i){
  const [a,b,sk,sd,hr,st]=LOOKS[i%LOOKS.length],c=`url(#c${i%LOOKS.length})`,k=`url(#k${i%LOOKS.length})`;
  const arm=(n,col)=>`<path data-p="${n}o" fill="none" stroke="#1c1216" stroke-opacity=".32" stroke-width="7.8" stroke-linecap="round"/><path data-p="${n}" fill="none" stroke="${col}" stroke-width="6.2" stroke-linecap="round"/>`;
@@ -704,27 +704,28 @@ function puppet(i){
  <g data-p="phones"><path d="M-10.500-119C-11-137 11-137 10.500-119" stroke="#26222a" stroke-width="2.600" fill="none"/><rect x="-13" y="-124" width="5" height="11" rx="2.500" fill="#26222a"/><rect x="8" y="-124" width="5" height="11" rx="2.500" fill="#17141a"/></g></g>
  <g data-p="pad"><path d="M-15-83L5-91 15-83-5-75z" fill="#a94e40"/><path d="M-15-84.500L5-92.500 15-84.500-5-76.500z" fill="#f3ecdd"/><path d="M-9-83.700L6-89.700M-5.500-81.200L9.500-87.200M-2-78.700L7-82.300" stroke="#9a9098" stroke-width=".9"/></g>
  <g data-p="axe" transform="translate(3 -74) rotate(-62)"><path d="M0 14c-14 0-17-15-8-22-7-9-3-18 8-18s15 9 8 18c9 7 6 22-8 22z" fill="#c8893f" stroke="#7a4a22" stroke-width="1.300"/><circle cy="-10" r="4" fill="#2a1713"/><rect x="-5" y="3" width="10" height="2.600" fill="#3a2015"/><rect x="-2.400" y="-62" width="4.800" height="40" fill="#4b2a1b"/><rect x="-3.800" y="-72" width="7.600" height="11" rx="1.500" fill="#5f3420"/>${[-1.5,-.5,.5,1.5].map(x=>`<path d="M${x}-70V4" stroke="#f0e6d0" stroke-width=".35"/>`).join('')}</g>
- <g data-p="fore">${arm('ar',b)}<circle data-p="hl" r="3.100" fill="${sk}"/><circle data-p="hr" r="3.100" fill="${sd}"/><g data-p="pen"><path d="M0 0l4-9" stroke="#c4513d" stroke-width="1.800" stroke-linecap="round"/></g><g data-p="cloth"><path d="M-6-3q6-4 12 0l-1 7q-5 3-10 0z" fill="#e8ddc8" stroke="#a79c8d" stroke-width=".7"/></g><g data-p="cup"><path d="M4-5q6 0 5 3t-5 3" stroke="#d9cdb8" stroke-width="1.600" fill="none"/><path d="M-4.500-7h9v7q-4.500 3.500-9 0z" fill="#f0e6d0"/><ellipse cy="-7" rx="4.500" ry="1.700" fill="#5a3826"/></g><g data-p="phone"><rect x="-2.600" y="-9" width="5.200" height="12" rx="1.600" fill="#26222a"/></g><g data-p="tamb"><circle r="8" fill="none" stroke="#b58159" stroke-width="3"/><path d="M-8 0h.1M8 0h.1M0-8v.1M0 8v.1M-5.700-5.700v.1M5.700 5.700v.1" stroke="#e8d28a" stroke-width="4" stroke-linecap="round"/></g></g></g></g>`}
-const PROPS=['broom','pad','axe','pen','cloth','tamb','phones','mouth','cup','phone'];
+ <g data-p="fore">${arm('ar',b)}<circle data-p="hl" r="3.100" fill="${sk}"/><circle data-p="hr" r="3.100" fill="${sd}"/><g data-p="pen"><path d="M0 0l4-9" stroke="#c4513d" stroke-width="1.800" stroke-linecap="round"/></g><g data-p="cloth"><path d="M-6-3q6-4 12 0l-1 7q-5 3-10 0z" fill="#e8ddc8" stroke="#a79c8d" stroke-width=".7"/></g><g data-p="cup"><path d="M4-5q6 0 5 3t-5 3" stroke="#d9cdb8" stroke-width="1.600" fill="none"/><path d="M-4.500-7h9v7q-4.500 3.500-9 0z" fill="#f0e6d0"/><ellipse cy="-7" rx="4.500" ry="1.700" fill="#5a3826"/></g><g data-p="cupl"><path d="M-4-5q-6 0-5 3t5 3" stroke="#d9cdb8" stroke-width="1.600" fill="none"/><path d="M-4.500-7h9v7q-4.500 3.500-9 0z" fill="#f0e6d0"/></g><g data-p="phone"><rect x="-2.600" y="-9" width="5.200" height="12" rx="1.600" fill="#26222a"/></g><g data-p="tamb"><circle r="8" fill="none" stroke="#b58159" stroke-width="3"/><path d="M-8 0h.1M8 0h.1M0-8v.1M0 8v.1M-5.700-5.700v.1M5.700 5.700v.1" stroke="#e8d28a" stroke-width="4" stroke-linecap="round"/></g></g></g></g>`}
+const PROPS=['broom','pad','axe','pen','cloth','tamb','phones','mouth','cup','phone','cupl'];
 /* Each pose: hl, hr hands; fl, fr feet; y, lean, nod body; use: what they are holding */
 /* Sliders on the desk: where each one is in the room, how far it is pushed, and the two hands that work them */
 const MIX={eq:0,p:[],h:[]};
 function sliders(eq){ // [far end of its travel, travel, sideways place, height]
  const strip=(w,n)=>N_A(n,i=>[-1.6+5.54+1.06*.52+.042,1.06*.3,10.4-3.95-(i+.5)*w/n,1.92]);
- return eq===1?N_A(4,i=>[-1.6+5.3+.9+.027,.16,10.4-4.15-1.3-i*.145,2.02]):eq===5?N_A(8,i=>[-1.6+6.02+.2+.035,.2,10.4-4.3-.09-i*.135,1.81]):strip(...[[2.55,16],[1.5,9],[1.02,6]][eq-2])}
-const N_A=(n,f)=>Array.from({length:n},(_,i)=>f(i)),OTHER={1:[[4.72,5.95],[4.72,5.57],[4.72,5.38]],3:[[4.35,4.9],[4.5,4.72],[4.62,4.9]],4:[[4.62,5.05],[4.6,4.85],[4.68,4.95]]}; // buttons, pads and keys for a hand with no slider in reach
+ return eq===1?N_A(4,i=>[-1.6+5.3+.9+.027,.16,10.4-4.15-.2-i*.16,2.02]):eq===5?N_A(8,i=>[-1.6+6.02+.2+.035,.2,10.4-4.3-.09-i*.135,1.81]):strip(...[[2.55,16],[1.5,9],[1.02,6]][eq-2])}
+const N_A=(n,f)=>Array.from({length:n},(_,i)=>f(i)),OTHER={1:[[4.94,4.02],[4.94,3.9],[4.94,4.02]],2:[[4.97,4],[4.97,3.88],[4.97,4]],3:[[4.73,3.97],[4.73,4.16],[4.6,3.97]],4:[[4.72,3.98],[4.76,3.95],[4.7,4]],5:[[4.72,3.98],[4.76,3.95],[4.7,4]]}; // for the right hand: the edge of the desk, the drum pads, or the mouse
 function mixing(dt){
  const eq=S.lv[0];if(MIX.eq!==eq){MIX.eq=eq;MIX.s=sliders(eq);MIX.p=MIX.s.map((_,i)=>p0(i));MIX.h=[0,1].map(k=>({k,w:0,n:0,i:-1,at:0,tap:0}))}
  const y=SPOT.seat[1];
  for(const h of MIX.h){
   if(h.w>0){h.w-=dt;continue}
-  if(h.n<=0){const l=MIX.s.map((_,i)=>i).filter(i=>{const d=MIX.s[i][2]-y;return(h.k?d>-.55&&d<.02:d>.1&&d<.72)&&i!==h.i&&!MIX.h.some(o=>o!==h&&o.i===i)});h.n=2+Math.floor(Math.random()*3);h.i=l.length&&(!OTHER[eq]||Math.random()<.8)?pick(l):-1;h.at=Math.floor(Math.random()*3);h.to=Math.random();h.w=.28;continue}
+  if(h.n<=0){const l=MIX.s.map((_,i)=>i).filter(i=>{const d=MIX.s[i][2]-y;return(h.k?d<-1:d>.1&&d<.78)&&i!==h.i&&!MIX.h.some(o=>o!==h&&o.i===i)});h.n=2+Math.floor(Math.random()*3);h.i=l.length&&(!h.k||Math.random()<.7)?pick(l):-1;h.at=Math.floor(Math.random()*3);h.to=Math.random();h.w=.28;continue}
   if(h.i<0){h.tap=.3;h.w=.32+Math.random()*.3;h.n--;if(Math.random()<.5)h.at=(h.at+1)%3;continue}
   const v=MIX.p[h.i],s=Math.sign(h.to-v)*dt*.75;if(Math.abs(h.to-v)<=Math.abs(s)){MIX.p[h.i]=h.to;h.n--;h.to=clamp(h.to+(Math.random()<.5?-1:1)*(.3+Math.random()*.5),0,1);h.w=.12+Math.random()*.4}else MIX.p[h.i]=v+s}
  for(const h of MIX.h)h.tap=Math.max(0,h.tap-dt)}
-function grip(k){const h=MIX.h[k];if(!h)return[4.7,5.5-k*.5,1.9];if(h.i<0){const l=OTHER[MIX.eq]||[[4.7,5.7-k*.7]],o=l[h.at%l.length],y=k||MIX.eq===1?o[1]:o[1]+.55;return[o[0],k&&MIX.eq===1?4.9:y,(MIX.eq===1?2.06:1.9)+(h.tap>.12?0:.1)]}const s=MIX.s[h.i];return[s[0]+MIX.p[h.i]*s[1],s[2],s[3]+.05]}
+function grip(k){const h=MIX.h[k];if(!h)return k?[4.94,4,1.79]:[4.72,5.6,2];if(h.i<0){const l=OTHER[MIX.eq],o=l[h.at%3];return[o[0],o[1],(MIX.eq===3?1.94:1.79)+(h.tap>.12?0:MIX.eq===3?.12:.04)]}const s=MIX.s[h.i];return[s[0]+MIX.p[h.i]*s[1],s[2],s[3]+.05]}
 // turns a place in the room into a place for the hand of somebody who is leaning over it and turned left
 const reach=(c,X,Y,Z,lean)=>{const k=c.role==='me'?1:.95,a=X-c.x,b=Y-c.y;return onDesk((a-b)*36/k,((a+b)*18-Z*36)/k-(c.job.sit?20:0),lean)};
+const tuck=(p,lean)=>onDesk(3,-84-p*3,lean);
 const S_=Math.sin,onDesk=(x,y,lean)=>{const a=lean*Math.PI/180,c=Math.cos(a),s=S_(a),X=-x,Y=y+62;return[X*c+Y*s,Y*c-X*s-62]}, // a point on the desk, for someone leaning over it and turned left
 POSE={
  stand:t=>({nod:S_(t*.8)*3,lean:S_(t*.5),y:S_(t*1.6)*.4}),
@@ -732,25 +733,24 @@ POSE={
  write:t=>{const c=t%10,think=c>7,sway=S_(t*.8)*1.5,k=c%1.7/1.7,n=Math.floor(c/1.7)%3;return think?{hl:[-10,-79],hr:[8,-108+S_(t*4)],nod:-7+S_(t*1.4)*3,lean:sway-1.5,use:['pad','pen']}:{hl:[-10,-79],hr:[-6+n*3.5+k*13,-85+n*2.5-k*5.2+S_(t*15)*.8],nod:10,lean:sway+1,use:['pad','pen']}},
  script:(t,c)=>{ // the pen runs along a line of music, hops back to start the next, and rests now and then
   const q=t%11,rest=q>9.2,k=q%2.3/2.3,go=!rest&&k<.88,u=rest?1:go?k/.88:1-(k-.88)/.12,n=Math.floor(q/2.3)%4,lean=9;
-  return{hr:reach(c,4.22+n*.19,7.2-u*.42+(go?S_(t*15)*.02:0),1.77+(go?Math.abs(S_(t*7.5))*.03:.1),lean),hl:reach(c,4.86,6.8,1.76,lean),lean,nod:rest?-3:10+S_(t*1.8)*1.5,use:['pen','phones']}},
- roll:()=>({hr:onDesk(-34,-93,5),hl:onDesk(-24,-92,5),lean:5,nod:4,use:['phones']}),
+  return{hr:reach(c,4.22+n*.19,7.2-u*.42+(go?S_(t*15)*.02:0),1.77+(go?Math.abs(S_(t*7.5))*.03:.1),lean),hl:reach(c,5.02,5.86,1.78,lean),br:.45,bl:.7,lean,nod:rest?-3:10+S_(t*1.8)*1.5,use:['pen','phones']}},
+ roll:()=>({hr:onDesk(-34,-93,5),hl:onDesk(20,-110,5),br:.5,bl:.7,lean:5,nod:4,use:['phones']}),
  sing:t=>{const phrase=S_(t*.9)>-.75,b=S_(t*2.4);return{hl:[-12,-118],hr:phrase?[17+S_(t*1.2)*4,-86-Math.max(0,S_(t*1.2))*9]:[13,-76],lean:phrase?4+b*1.5:0,nod:phrase?S_(t*1.2)*-4:4,y:-Math.abs(b)*1.2,fl:[-6,-2],fr:[7,-2-Math.max(0,S_(t*4.8))*2.5],open:phrase?.8+Math.abs(S_(t*6.5)+S_(t*2.9))*1.4:0,use:['phones',...(phrase?['mouth']:[])]}},
  guitar:(t,c)=>{const chord=[[-32,-93],[-27,-89.500],[-36,-96],[-24,-88]][Math.floor(t/1.6)%4],beat=S_(t*7.8),sing=c.job.sing;return{hl:[chord[0]+S_(t*9)*.6,chord[1]],hr:[6+beat*2,-75+beat*8],lean:S_(t*1.95)*2.5,nod:sing?S_(t*1.2)*-3:5+S_(t*3.9)*5,y:-Math.abs(S_(t*3.9))*1.2,fr:[7,-2-Math.max(0,S_(t*7.8))*3],open:sing?.8+Math.abs(S_(t*6.5)+S_(t*2.9))*1.4:0,use:['axe',...(sing?['mouth']:[])]}},
  carry:t=>({...POSE.walk(t),hl:[-27,-89],hr:[7,-73],lean:2,use:['axe']}),
  grab:(t,c)=>{const k=Math.min(1,(c.hold||0)/.45);return{hl:[-8+k*28,-72-k*6],hr:[16+k*18,-69-k*13],lean:k*13,nod:k*8}},
  keys:(t,c)=>{const n=Math.floor(t/1.2)%4,run=t%9.6>6,a=[6.72,6.86,6.66,6.8][n],b=run?6.12+.34*Math.abs(S_(t*1.3)):[6.2,6.38,6.28,6.12][n],lean=8+S_(t*2.6)*2,down=(p)=>1.76+Math.max(0,S_(t*(run?16:10.4)+p))*.1;
-  return{hr:reach(c,1.45,a,down(0),lean),hl:reach(c,1.45,b,down(2),lean),lean,nod:5+S_(t*5.2)*4,fr:[6,-2-Math.max(0,S_(t*5.2))*2.5]}},
+  return{hr:reach(c,1.45,a,down(0),lean),hl:tuck(Math.max(0,S_(t*(run?16:10.4)+2)),lean),br:.5,bl:.75,lean,nod:5+S_(t*5.2)*4,fr:[6,-2-Math.max(0,S_(t*5.2))*2.5]}},
  shake:t=>({hl:[-15,-70],hr:[17+S_(t*17)*3,-98+S_(t*8)*5],lean:S_(t*4)*3,nod:S_(t*8)*4,y:-Math.abs(S_(t*4))*2,use:['tamb']}),
- faders:(t,c)=>{const lean=8+S_(t*.8)*1.2;return{hr:reach(c,...grip(0),lean),hl:reach(c,...grip(1),lean),nod:5+S_(t*4.8)*2.5,lean,use:['phones']}},
+ faders:(t,c)=>{const lean=8+S_(t*.8)*1.2;return{hr:reach(c,...grip(0),lean),hl:reach(c,...grip(1),lean),br:.45,bl:.7,nod:5+S_(t*4.8)*2.5,lean,use:['phones']}},
  listen:t=>{const tap=Math.max(0,S_(t*5))*3.5,snap=t%11>6.5;return{hl:[-14,snap?-70:-88],hr:snap?[21,-101+S_(t*5)*6]:[12,-117],nod:S_(t*5)*6,lean:S_(t*2.5)*3,y:-Math.abs(S_(t*2.5))*1.5,fr:[7,-2-tap],use:['phones']}},
- master:(t,c)=>{const lean=8;return{hr:reach(c,...grip(0),lean),hl:[-12,-117],nod:3+S_(t*4.8)*4,lean,use:['phones']}},
+ master:(t,c)=>{const lean=8;return{hr:reach(c,...grip(0),lean),br:.45,hl:[-12,-117],nod:3+S_(t*4.8)*4,lean,use:['phones']}},
  check:t=>{const w=t%6<3.4,k=t%1.7/1.7;return{hl:[-10,-79],hr:w?[-4+k*13,-84-k*5+S_(t*14)*.8]:[22,-100+S_(t*3)*3],nod:w?10:-4,lean:S_(t*.8)*2,use:['pad',...(w?['pen']:[])]}},
- type:(t,c)=>{const q=t%26,lean=7+S_(t*.7),key=(y,p,w)=>reach(c,3.33+S_(t*2.3+p)*.03,y+S_(t*w)*.09,1.56+Math.max(0,S_(t*17+p))*.09,lean),pause=t%5>4.2;
-  if(q>9&&q<12.5)return{hr:reach(c,3.33,9.2,1.56,9),hl:reach(c,3.27+S_(t*2.4)*.05,8.48+S_(t*1.7)*.05,1.55,9),nod:-2+S_(t)*2,lean:9}; // on the mouse, reading the screen
-  if(q>12.5&&q<16){const up=q>13.3&&q<15.2;return{hr:up?[9,-110]:[20,-92],hl:reach(c,3.33,8.85,1.56,2),nod:up?-9:2,lean:2,use:['cup']}}
-  if(q>21&&q<23.5)return{hl:[-17+S_(t*2)*2,-131],hr:[17-S_(t*2)*2,-131],nod:-10,lean:S_(t*2.2)*4}; // a good stretch
-  return pause?{hr:reach(c,3.34,9.25,1.56,lean),hl:reach(c,3.34,8.86,1.56,lean),lean,nod:-3}:{hr:key(9.26,0,2.1),hl:key(8.86,2.6,1.7),nod:4+S_(t*.7)*3,lean}},
- study:(t,c)=>{const note=t%7>4.4,lean=6;return{hr:reach(c,note?3.3:3.33,note?9.3+S_(t*2)*.06:9.2,1.56+(note?Math.abs(S_(t*13))*.03:Math.max(0,S_(t*4.8))*.08),lean),hl:note?reach(c,3.35,8.9,1.56,lean):[-12,-117],nod:S_(t*4.8)*4,lean,use:['phones',...(note?['pen']:[])]}},
+ type:(t,c)=>{const q=t%24,lean=6+S_(t*.7)*.8,burst=t%5<4.1,tap=p=>burst?Math.max(0,S_(t*17+p)):0,arms={br:.4,bl:.75},left=reach(c,3.33+(burst?S_(t*2.3)*.03:0),9.2+(burst?S_(t*2.1)*.13:0),1.56+tap(0)*.07,lean);
+  if(q>9&&q<13)return{hr:reach(c,3.33,9.2,1.56,8),hl:reach(c,3.33+S_(t*2.4)*.05,7.92+S_(t*1.7)*.05,1.55,8),...arms,nod:-2+S_(t)*2,lean:8}; // right hand on the mouse, reading the screen
+  if(q>17&&q<20){const up=q>17.7&&q<19.3;return{hr:left,hl:up?[-9,-111]:[-24,-92],...arms,bl:1,nod:up?-8:2,lean,use:['cupl']}}
+  return{hr:left,hl:reach(c,3.29+(burst?S_(t*2.7)*.02:0),8.93+(burst?S_(t*1.7)*.09:0),1.56+tap(2.6)*.07,lean),...arms,nod:burst?4+S_(t*.7)*3:-3,lean}},
+ study:(t,c)=>{const note=t%7>4.4,lean=6;return{hr:reach(c,3.33,note?9.3+S_(t*2)*.06:9.2,1.56+(note?Math.abs(S_(t*13))*.03:Math.max(0,S_(t*4.8))*.08),lean),hl:note?tuck(0,lean):[-12,-117],br:.4,bl:note?.75:1,nod:S_(t*4.8)*4,lean,use:['phones',...(note?['pen']:[])]}},
  sip:t=>{const up=t%5>3;return{hl:[-15,-70],hr:up?[6,-110]:[14,-88+S_(t*1.5)],nod:up?-8:S_(t*.9)*4,lean:S_(t*.7)*2,fr:[8,-2],use:['cup']}},
  call:t=>({hl:t%4>1.6?[-24+S_(t*3)*5,-92+S_(t*4.1)*5]:[-15,-72],hr:[11,-118],nod:S_(t*2.1)*5,lean:S_(t*.8)*4,fl:[-5.5+S_(t*.8)*3,-2],open:t%4>1.2?.9+Math.abs(S_(t*8)):0,use:['phone',...(t%4>1.2?['mouth']:[])]}),
  chat:(t,c)=>{const say=(S_(clockT*.75)>0)===(c.job.d>0);return say?{hl:[-17,-76+S_(t*2.4)*3],hr:[23+S_(t*3.1)*5,-90+S_(t*4.3)*6],nod:S_(t*3)*4,lean:4+S_(t*1.7)*2,open:.9+Math.abs(S_(t*8)),use:['mouth']}:{hl:[10,-80],hr:[-9,-83],nod:4+S_(t*3.4)*5,lean:-1+S_(t*.8)}}, // one talks while the other folds their arms and nods
@@ -773,12 +773,12 @@ function glide(c,name,o,dir,sit,back){ // moves hands, feet and body toward the 
  return{...o,hl:m.hl,hr:m.hr,fl:m.fl,fr:m.fr,y:m.y,lean:m.lean,nod:m.nod,use:o.use}}
 function dress(el,name,c,dir,sit,back){ // moves one puppet into a pose
  const t=c.t,o=glide(c,name,{hl:[-16,-69],hr:[16,-69],fl:[-5.5,-2],fr:[5.5,-2],y:0,lean:0,nod:0,use:[],...POSE[name](t,c)},dir,sit,back),q=el.parts,set=(k,a,v)=>{const e=q[k];if(e['_'+a]!==v){e['_'+a]=v;e.setAttribute(a,v)}};
- if(el.back!==!!back){el.back=!!back;set('face','display',back?'none':'inline');set('nape','display',back?'inline':'none');back?q.body.prepend(q.fore):q.body.append(q.fore)} // facing away: arms go behind, hair covers the face
+ if(el.back!==!!back){el.back=!!back;set('face','display',back?'none':'inline');set('nape','display',back?'inline':'none');back?q.body.prepend(q.fore):q.body.append(q.fore);for(const k of ['hl','cupl'])back?q.rear.append(q[k]):q.fore.insertBefore(q[k],q.hr)} // each hand is drawn over its own sleeve // facing away: arms go behind, hair covers the face
  set('turn','transform',`translate(0 ${sit?20:0}) scale(${dir} 1)`);set('legs','display',sit?'none':'inline');set('shade','display',sit?'none':'inline');
  if(!sit){set('ll','d',joint(-5.5,-62+o.y,o.fl[0],o.fl[1]-4,30,-.5));set('lr','d',joint(5.5,-62+o.y,o.fr[0],o.fr[1]-4,30,-.5));set('sl','transform',`translate(${f1(o.fl[0]+1)} ${f1(o.fl[1])})`);set('sr','transform',`translate(${f1(o.fr[0]+1)} ${f1(o.fr[1])})`)}
  set('body','transform',`translate(0 ${f1(o.y)}) rotate(${f1(o.lean)} 0 -62)`);set('head','transform',`rotate(${f1(o.nod*.6)} 0 -110) translate(0 ${f1(Math.max(0,o.nod)*.12)})`);
- const L=bent(-13,...o.hl,-1),Rr=bent(13,...o.hr,1);set('al','d',L);set('alo','d',L);set('ar','d',Rr);set('aro','d',Rr);
- set('hl','transform',`translate(${f1(o.hl[0])} ${f1(o.hl[1])})`);const h=`translate(${f1(o.hr[0])} ${f1(o.hr[1])})`;for(const k of ['hr','pen','cloth','tamb','cup','phone'])set(k,'transform',h);
+ const L=bent(-13,...o.hl,-1,o.bl),Rr=bent(13,...o.hr,1,o.br);set('al','d',L);set('alo','d',L);set('ar','d',Rr);set('aro','d',Rr);
+ for(const k of ['hl','cupl'])set(k,'transform',`translate(${f1(o.hl[0])} ${f1(o.hl[1])})`);const h=`translate(${f1(o.hr[0])} ${f1(o.hr[1])})`;for(const k of ['hr','pen','cloth','tamb','cup','phone'])set(k,'transform',h);
  if(o.broom!=null)set('broom','transform',`translate(${f1((o.hl[0]+o.hr[0])/2)} ${f1((o.hl[1]+o.hr[1])/2+16)}) rotate(${f1(-o.broom)})`);
  for(const k of PROPS)set(k,'display',o.use.includes(k)?'inline':'none');set('smile','display',o.open?'none':'inline');if(o.open)set('mouth','ry',f1(o.open));set('eyes','display',(t+dir)%4.3<.13?'none':'inline')}
 /* ---------- Where people go ----------
@@ -863,8 +863,8 @@ function desk2(){
  return box(3.05,8.55,0,.14,.85,1.35,WOOD)+box(5,8.55,0,.14,.85,1.35,WOOD)+box(2.95,8.45,1.35,2.3,1.05,.13,S.lv[3]>3?PALE:WOOD)
  +(old?box(3.35,8.5,1.48,1,.6,.82,METAL)+fp(3.35,9.1,1.48,R(.05,.09,.9,.66,INK,'rx=".06"')):box(3.7,8.7,1.48,.36,.25,.05,DARK)+box(3.85,8.75,1.5,.08,.06,.2,DARK)+box(3.3,8.72,1.62,1.1,.07,.74,DARK))
  +fp(old?3.35:3.33,old?9.1:8.79,old?1.48:1.6,`<g id="ascreen" class="off" transform="${old?'translate(.09 .13) scale(.82 .58)':'translate(.05 .08) scale(.98 .62)'}"><clipPath id="ac"><rect width="1" height="1"/></clipPath><rect width="1" height="1" fill="#17282c"/><g clip-path="url(#ac)"><g class="mail"><g class="roll">${lines}<g transform="translate(0 .8)">${lines}</g></g></g><g class="study">${wave}${R(0,.08,.025,.66,'#f0e6d0','class="scan"')}${R(.08,.84,.84,.05,'#2f4a4f')}${R(.08,.84,.84,.05,'#d9b765','class="load"')}</g><circle class="rest" cx=".5" cy=".5" r=".035" fill="#8fd0c6"/></g></g>`)
- +box(4.45,8.95,1.48,.5,.35,.14,['#f6f0e2','#d9cdb8','#bfb19a'])+at(3.1,8.75,1.48,'<path d="M-4-9V-1q4 3 8 0V-9z" fill="#3f6478"/><path d="M-2-9l-3-9M1-9l1-10M3-9l4-7" stroke="#cfa24c" stroke-width="1.500"/>')
- +tp(4.36,9.17,1.49,'<ellipse cx=".07" cy=".1" rx=".06" ry=".09" fill="#f6f0e2" stroke="#17131a" stroke-width=".012"/>')+box(3.42,9.13,1.48,.85,.26,.05,PALE)+tp(3.42,9.13,1.53,N_(3,r=>N_(9,c=>R(.04+c*.088,.03+r*.075,.068,.055,'#a79c8d'))))}
+ +box(4.72,8.52,1.48,.45,.33,.12,['#f6f0e2','#d9cdb8','#bfb19a'])+at(3.1,8.75,1.48,'<path d="M-4-9V-1q4 3 8 0V-9z" fill="#3f6478"/><path d="M-2-9l-3-9M1-9l1-10M3-9l4-7" stroke="#cfa24c" stroke-width="1.500"/>')
+ +tp(4.91,9.18,1.49,'<ellipse cx=".07" cy=".1" rx=".06" ry=".09" fill="#f6f0e2" stroke="#17131a" stroke-width=".012"/>')+box(3.42,9.13,1.48,.85,.26,.05,PALE)+tp(3.42,9.13,1.53,N_(3,r=>N_(9,c=>R(.04+c*.088,.03+r*.075,.068,.055,'#a79c8d'))))}
 const chair=(x,y,k,id='')=>`<g ${id} data-k="${k}">${at(x,y,0,'<ellipse rx="22" ry="9" fill="#1c1216" opacity=".2"/><path d="M0-30V-4M-13 1L0-6 13 1M-9-9L0-6 9-9" stroke="#1d181f" stroke-width="3" fill="none"/><ellipse cy="-31" rx="18" ry="7.500" fill="#39323d"/><rect x="-15" y="-66" width="32" height="33" rx="8" fill="#332c36"/><rect x="-15" y="-66" width="32" height="33" rx="8" fill="url(#fade)"/><path d="M-10-60h22M-10-54h22M-10-48h22" stroke="#4b4350" stroke-width="1.500" stroke-linecap="round"/>')}</g>`;
 function shell(sp){ // floor, walls, doors and windows for each studio space
  const [Lc,Rc,tl,tr,fl,fd]=LOOK[sp-1];let h='';
