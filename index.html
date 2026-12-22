@@ -51,7 +51,9 @@ main{flex:1;position:relative;overflow:hidden;background:radial-gradient(circle 
 #dlg p+p{margin-top:8px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips button{padding:6px 14px;font-weight:600}.chips button[aria-pressed=true]{background:var(--teal);color:#fff}
-.chips button.great{background:#f3dd98;box-shadow:inset 0 0 0 2px #c9971f}.chips button.again{background:#f7cda6;box-shadow:inset 0 0 0 2px #d9782a}.chips button.great[aria-pressed=true]{background:linear-gradient(#f6d873,#dba520)}.chips button.again[aria-pressed=true]{background:#e5812f}.chips button.great[aria-pressed=true],.chips button.again[aria-pressed=true]{color:var(--ink);box-shadow:0 0 0 2px var(--paper),0 0 0 5px var(--teal)}.chips small{display:block;font-size:13px;font-weight:400}
+.chips .great{--a:#f3dd98;--b:#f3dd98;--e:#c9971f}.chips .bad{--a:#f0b5aa;--b:#f0b5aa;--e:#bf4632}.chips .recent{--b:#f9cda0;--e:#d9782a}.chips .recent:not(.great,.bad){--a:#f9cda0}
+.chips .great[aria-pressed=true]{--a:#efc443;--b:#efc443}.chips .bad[aria-pressed=true]{--a:#e2705b;--b:#e2705b}.chips .recent[aria-pressed=true]{--b:#f0933a}.chips .recent[aria-pressed=true]:not(.great,.bad){--a:#f0933a}
+.chips button:is(.great,.bad,.recent){background:linear-gradient(105deg,var(--a) 50%,var(--b) 50%);color:var(--ink);box-shadow:inset 0 0 0 2px var(--e)}.chips button:is(.great,.bad,.recent)[aria-pressed=true]{box-shadow:0 0 0 2px var(--paper),0 0 0 5px var(--teal)}.chips small{display:block;font-size:13px;font-weight:400}
 .acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-top:22px}
 .tin{display:flex;gap:8px}.tin input{flex:1;min-height:44px;border:2px solid var(--soft);border-radius:12px;padding:6px 12px;background:#fff;font-size:16px}
 .sl{margin-top:16px}.sl label{display:flex;justify-content:space-between;gap:8px;font-weight:800}.sl em{font-style:normal;font-weight:600;color:var(--mute);font-size:14px}
@@ -113,7 +115,7 @@ input[type=range]{width:100%;height:34px;accent-color:var(--red);margin:0}
 <script>
 {
 /* ---------- Game data: change these to tune the game ---------- */
-const BUILD=2; // shown in Settings, so testers can say which version they played
+const BUILD=3; // shown in Settings, so testers can say which version they played
 const CFG={start:8000,yearMs:600000,years:50,beats:8,stageWeeks:4,grace:2,cushion:.3,moveAgain:24,rescueYears:5,caps:[10,8,6,4]};
 const STAGES=[
  {n:'Writing',s:[['Lyrics','The words and the story',.9],['Melody','The tune people hum',.7],['Hook','The part that gets stuck in your head',.6]]},
@@ -844,8 +846,10 @@ const SHOW={
   <div class="item"><div>Songs released</div><b>${S.songs.length}</b></div><div class="item"><div>Top 10 hits</div><b>${hits}</b></div><div class="item"><div>Number one songs</div><b>${ones}</b></div><div class="item"><div>Earned from music</div><b>${cash(S.made)}</b></div><div class="item"><div>Fans</div><b>${num(S.fans)}</b></div>${b?`<div class="item">${cover(b)}<div><b>${esc(b.title)}</b><span>Your biggest earner, ${1970+Math.floor(b.week/48)}</span></div><b>${cash(b.made)}</b></div>`:''}${acts(btn('ack','Keep playing',1))}`)}};
 let N=null;
 const newTitle=()=>{const used=S.songs.map(r=>r.title).concat(N.title),all=titles(N.genre,N.theme),o=all.filter(t=>!used.includes(t));return pick(o.length?o:all)};
-// Theme colors: gold for a great match, orange for a weak one or a recent repeat. Matches only show once the assistant has studied them
-const pairing=i=>{const k=S.combo[N.genre+'-'+i];return stale({genre:N.genre,theme:i})?' class="again" title="Used with this genre recently"':k===3?' class="great" title="Works well with this genre"':k===1?' class="again" title="Does not work well with this genre"':''};
+// Theme colors: gold for a great match, red for a bad one, orange for a recent repeat, split in half when two apply.
+// Matches only show once the assistant has studied them
+const pairing=i=>{const k=S.combo[N.genre+'-'+i],old=stale({genre:N.genre,theme:i}),m=k===3?'great':k===1?'bad':'',t=[m==='great'&&'Works well with this genre',m==='bad'&&'Does not work well with this genre',old&&'Used with this genre recently'].filter(Boolean);
+ return t.length?` class="${[m,old&&'recent'].filter(Boolean).join(' ')}" title="${t.join('. ')}"`:''};
 const trend=i=>{const d=demand(i),e=demand(i,1970+age()+3);return (d>=1?'Strong':d>=.55?'Fair':'Weak')+' demand'+(e>d*1.08?', growing':e<d*.92?', fading':'')};
 function askSong(){
  if(!N){const l=S.songs[songNo()-1];N={genre:l?l.genre:0,theme:l?l.theme:0,format:l?l.format:0,title:'',auto:1};N.title=newTitle()}
@@ -913,7 +917,7 @@ function askChart(){const c=chart(),me=c.filter(e=>e.me).length;
  open(`<div class="cathead"><h2 id="dh">Jukebox 100</h2><span>${me?me+' of your songs this week':'None of your songs this week'}</span><button class="x" data-a="close" aria-label="Close"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div><div class="chart full">${c.map(chartRow).join('')}</div>`,'wide')}
 function askMenu(){open(`<h2 id="dh">Settings</h2><p>The game saves by itself in this browser. Time stops while a menu like this is open.</p><p>Test build ${BUILD}</p>${[['vs','Sound','Clicks, points, chart results and money'],['vm','Music','Background music that changes with the decades']].map(([k,n,d])=>`<div class="sl"><label for="${k}"><span>${n}</span><em id="${k}n">${S[k]?S[k]+'%':'Off'}</em></label><input type="range" id="${k}" data-vol="${k}" min="0" max="100" step="5" value="${S[k]}"><p>${d}</p></div>`).join('')}${acts(btn('ask','Start over')+btn('how','How to play')+btn('close','Back to the studio',1))}`)}
 /* Shown once, before somebody's first song, and any time from Settings */
-const HOW=[['Open the menu','Click anywhere in the studio.'],['Make a song','Pick a genre and a theme that go well together.'],['Set the sliders','Put your time where that genre needs it most.'],['Fix the bad takes','Wait until Bad is 0, then release your song.'],['Climb the Jukebox 100','The higher a song charts, the more money and fans you get.'],['Learn what works','Hire an assistant to study your songs. Gold themes are a great match, and orange ones are not.'],['Keep up with the times','Buy upgrades as they come out, or your songs get stuck lower on the chart.'],['Pay your bills','Rent and staff pay go out every month. Too much debt closes the label.']];
+const HOW=[['Open the menu','Click anywhere in the studio.'],['Make a song','Pick a genre and a theme that go well together.'],['Set the sliders','Put your time where that genre needs it most.'],['Fix the bad takes','Wait until Bad is 0, then release your song.'],['Climb the Jukebox 100','The higher a song charts, the more money and fans you get.'],['Learn what works','Hire an assistant to study your songs. Gold themes are a great match, red ones are not, and orange means you used it recently.'],['Keep up with the times','Buy upgrades as they come out, or your songs get stuck lower on the chart.'],['Pay your bills','Rent and staff pay go out every month. Too much debt closes the label.']];
 const HOWSEEN='bside-how-to-play';
 function askHow(first){open(`<h2 id="dh">How to play</h2><ol class="how">${HOW.map(h=>`<li><b>${h[0]}</b>${h[1]}</li>`).join('')}</ol>${acts(first===true?btn('first','Make my first song',1):btn('settings','Back',1))}`)}
 function intro(){open(`<h2 id="dh">Welcome to the garage</h2><p>It's January 1970. You have ${cash(CFG.start)}, a used tape deck and a cat who hates drums. You have 50 years to turn B-Side Records into a legend.</p><div class="note"><b>A word about that mic</b><p>It has survived three weddings and a flood. Start saving for a better one: new gear comes out as the years go by, and listeners notice when a studio falls behind.</p></div>${acts(btn('intro','Next',1))}`)}
