@@ -2,6 +2,12 @@
 
 What changed in each test build, newest first. The game's Settings screen shows which build you have.
 
+## Test build 5 (December 21, 2026)
+
+- Song sliders now share a true 100%. A slider stops when it runs out and tells you to lower another one first.
+- A bar under the sliders shows how much you have left. The Start button turns on once all 100% is used.
+- While writing, your producer rolls his chair over to the paper and writes on it, then rolls back.
+
 ## Test build 4 (December 21, 2026)
 
 - New bug log: the game remembers errors and your last clicks so problems are easier to fix.

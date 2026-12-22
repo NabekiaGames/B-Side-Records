@@ -57,7 +57,8 @@ main{flex:1;position:relative;overflow:hidden;background:radial-gradient(circle 
 .acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-top:22px}
 .tin{display:flex;gap:8px}.tin input{flex:1;min-height:44px;border:2px solid var(--soft);border-radius:12px;padding:6px 12px;background:#fff;font-size:16px}
 .sl{margin-top:16px}.sl label{display:flex;justify-content:space-between;gap:8px;font-weight:800}.sl em{font-style:normal;font-weight:600;color:var(--mute);font-size:14px}
-.sl p{font-size:14px;color:var(--mute)}
+.sl p{font-size:14px;color:var(--mute)}.sl p.stop{color:#a8321f;font-weight:700}
+.tot{margin-top:18px}.tot i{display:block;height:10px;margin-top:6px;border-radius:5px;background:var(--soft);overflow:hidden}.tot u{display:block;height:100%;background:var(--red)}.tot.full u{background:#2f7d5b}
 input[type=range]{width:100%;height:34px;accent-color:var(--red);margin:0}
 .rev{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:center;padding:9px 0;border-top:2px solid var(--soft)}
 .rev>b{font-weight:800;font-size:30px;text-align:center;color:var(--red)}
@@ -137,7 +138,7 @@ window.BUGS=(()=>{
 <script>
 {
 /* ---------- Game data: change these to tune the game ---------- */
-const BUILD=4; // shown in Settings, so testers can say which version they played
+const BUILD=5; // shown in Settings, so testers can say which version they played
 const CFG={start:8000,yearMs:600000,years:50,beats:8,stageWeeks:4,grace:2,cushion:.3,moveAgain:24,rescueYears:5,caps:[10,8,6,4]};
 const STAGES=[
  {n:'Writing',s:[['Lyrics','The words and the story',.9],['Melody','The tune people hum',.7],['Hook','The part that gets stuck in your head',.6]]},
@@ -624,7 +625,7 @@ const guitar=()=>`<ellipse cy="2" rx="20" ry="8" fill="#1c1216" opacity=".22"/>`
  ${N_(6,i=>L_(`M${n3(-2.6+i*1.04)}-117L${n3(-3.9+i*1.56)}-23`,i<3?'#d9b98a':'#f5efe2',i<3?.55:.4))}</g>`;
 const amp=()=>box(1,1,0,2.1,1.2,1.9,DARK)+fp(1,2.2,0,R(.1,.12,1.9,1.28,INK,'rx=".04"')+R(.14,.16,1.82,1.2,'#a88e6d','rx=".03"')+N_(22,i=>L_(`M${n3(.18+i*.083)} .18V1.34`,'#8a7254',.018))+N_(14,i=>L_(`M.16 ${n3(.22+i*.082)}H1.94`,'#bfa582',.01))+C(.62,.76,.4,INK,'opacity=".16"')+C(1.48,.76,.4,INK,'opacity=".16"')+R(1.5,1.16,.36,.1,'#cfa24c','rx=".02"')+R(.1,1.48,1.9,.3,'#4b4350','rx=".02"')+N_(6,i=>dial(.55+i*.21,1.63,.075,i*1.3+1,'#dcb566'))+C(.2,1.63,.05,INK)+C(.35,1.63,.05,INK)+C(1.86,1.63,.04,'#d8604c'))+at(2,2.05,1.9,L_('M-19-7q0-6 19 2 19 9 19 15',INK,2.6));
 const turntable=()=>box(7.35,.17,1.9,1.35,.76,.13,WOOD)+tp(7.35,.17,2.03,C(.46,.38,.34,'#8d8494')+C(.46,.38,.32,INK)+[.27,.22,.17].map(r=>C(.46,.38,r,'none','stroke="#4b4350" stroke-width=".012"')).join('')+C(.46,.38,.11,'#a94e40')+C(.46,.38,.018,CREAM)+C(1.08,.17,.075,'#a79fae')+L_('M1.08 .17L1.04 .48.72 .5','#e8e2ea',.034)+R(.66,.46,.1,.075,INK)+dial(1.22,.62,.05,1)+R(.92,.62,.16,.045,CREAM));
-const sheet=()=>tp(3.12,5.72,1.73,R(0,0,.62,.84,'#f6f0e2','transform="rotate(-6)"')+`<g transform="rotate(-6)">${N_(4,s=>N_(5,i=>L_(`M.06 ${n3(.1+s*.19+i*.02)}H.56`,'#8d8494',.007))+N_(5,i=>C(.12+i*.09,.11+s*.19+(i*3+s)%4*.02,.017,INK)+L_(`M${n3(.135+i*.09)} ${n3(.11+s*.19+(i*3+s)%4*.02)}v-.06`,INK,.009)))}${R(.5,.2,.035,.5,'#cfa24c','transform="rotate(14 .5 .4)"')}</g>`);
+const sheet=()=>tp(3.12,5.72,1.73,R(0,0,.62,.84,'#f6f0e2','transform="rotate(-6)"')+`<g transform="rotate(-6)">${N_(4,s=>N_(5,i=>L_(`M.06 ${n3(.1+s*.19+i*.02)}H.56`,'#8d8494',.007))+N_(5,i=>C(.12+i*.09,.11+s*.19+(i*3+s)%4*.02,.017,INK)+L_(`M${n3(.135+i*.09)} ${n3(.11+s*.19+(i*3+s)%4*.02)}v-.06`,INK,.009)))}${R(.5,.2,.035,.5,'#cfa24c','id="o_pencil" transform="rotate(14 .5 .4)"')}</g>`);
 const mug=()=>at(7.1,6.25,1.72,'<ellipse cy="1" rx="8" ry="4" fill="#000" opacity=".2"/><path d="M5-9q7-1 6 3t-6 4" stroke="#8a4338" stroke-width="1.800" fill="none"/><path d="M-6-11V-1q6 4.500 12 0V-11z" fill="#a95a4a"/><path d="M1-9.500V1.500Q4 1 6-1V-11z" fill="#7f392f"/><ellipse cy="-11" rx="6" ry="2.800" fill="#c98071"/><ellipse cy="-10.800" rx="4.800" ry="2" fill="#3b2219"/>');
 const fringe=c=>tp(2.6,3,0,N_(28,i=>L_(`M-.02 ${n3(.1+i*.178)}h-.13M5.42 ${n3(.1+i*.178)}h.13`,c,.03)));
 /* ---------- People ----------
@@ -648,11 +649,15 @@ function puppet(i){
  <g data-p="fore">${arm('ar',b)}<circle data-p="hl" r="3.100" fill="${sk}"/><circle data-p="hr" r="3.100" fill="${sd}"/><g data-p="pen"><path d="M0 0l4-9" stroke="#c4513d" stroke-width="1.800" stroke-linecap="round"/></g><g data-p="cloth"><path d="M-6-3q6-4 12 0l-1 7q-5 3-10 0z" fill="#e8ddc8" stroke="#a79c8d" stroke-width=".7"/></g><g data-p="tamb"><circle r="8" fill="none" stroke="#b58159" stroke-width="3"/><path d="M-8 0h.1M8 0h.1M0-8v.1M0 8v.1M-5.700-5.700v.1M5.700 5.700v.1" stroke="#e8d28a" stroke-width="4" stroke-linecap="round"/></g></g></g></g>`}
 const PROPS=['broom','pad','axe','pen','cloth','tamb','phones','mouth'];
 /* Each pose: hl, hr hands; fl, fr feet; y, lean, nod body; use: what they are holding */
-const S_=Math.sin,POSE={
+const S_=Math.sin,onDesk=(x,y,lean)=>{const a=lean*Math.PI/180,c=Math.cos(a),s=S_(a),X=-x,Y=y+62;return[X*c+Y*s,Y*c-X*s-62]}, // a point on the desk, for someone leaning over it and turned left
+POSE={
  stand:t=>({nod:S_(t*.8)*3}),
  walk:t=>{const p=t*8.5,s=S_(p);return{hl:[-14-s*7,-68],hr:[14+s*-7,-68],fl:[-4+s*10,-2-Math.max(0,Math.cos(p))*5],fr:[4-s*10,-2-Math.max(0,-Math.cos(p))*5],y:-Math.abs(Math.cos(p))*1.5,lean:3}},
  write:t=>{const think=t%9>6.2;return think?{hl:[-7,-76],hr:[5,-107],nod:-7+S_(t*2)*2,use:['pad']}:{hl:[-9,-76],hr:[1+S_(t*2.1)*5,-80+S_(t*13)*1.6],nod:9,use:['pad','pen']}},
- script:t=>{const think=t%8>5.8,a=S_(t*1.9);return think?{hl:[-36,-87],hr:[14,-112],nod:-4+S_(t*2)*2,use:['phones']}:{hl:[-37,-87],hr:[-15+a*5,-97-a*2.5+S_(t*14)*1.4],nod:5,lean:-4,use:['pen','phones']}},
+ script:t=>{ // bent over the sheet: the pen runs along a line, hops back to start the next, and rests now and then
+  const c=t%11,rest=c>9,k=rest?1:c%1.8/1.8,u=k<.86?k/.86:1-(k-.86)/.14,line=rest?2:Math.floor(c/1.8)%3,go=k<.86&&!rest,x=-54+u*15+line*4,y=-102-u*7.5+line*2;
+  return{hr:onDesk(x,y+(go?S_(t*15)*1.1:rest?0:-2),9),hl:onDesk(-27,-96,9),lean:9,nod:rest?-3:10+S_(t*1.8)*1.5,use:['pen','phones']}},
+ roll:()=>({hr:onDesk(-34,-93,5),hl:onDesk(-24,-92,5),lean:5,nod:4,use:['phones']}),
  sing:t=>({hl:[-12,-119],hr:[15+S_(t*1.7)*5,-84+S_(t*2.3)*8],lean:S_(t*2.4)*3,y:-Math.abs(S_(t*4.8))*1.2,nod:S_(t*2.4)*5,open:.8+Math.abs(S_(t*6.5)+S_(t*2.9))*1.5,use:['phones','mouth']}),
  guitar:t=>({hl:[-27+S_(t*1.4)*4,-90-S_(t*1.4)*2],hr:[5,-74+S_(t*12)*5],lean:S_(t*3)*2.5,nod:S_(t*6)*5,y:-Math.abs(S_(t*3))*1,use:['axe']}),
  keys:t=>({hl:[10+S_(t*2)*3,-70+Math.max(0,S_(t*11))*-4],hr:[21+S_(t*1.6)*3,-68+Math.max(0,S_(t*9+1))*-4],lean:6+S_(t*3),nod:4+S_(t*6)*4}),
@@ -679,8 +684,8 @@ function dress(el,name,t,dir,sit,back){ // moves one puppet into a pose
  for(const k of PROPS)set(k,'display',o.use.includes(k)?'inline':'none');set('smile','display',o.open?'none':'inline');if(o.open)set('mouth','ry',f1(o.open));set('eyes','display',(t+dir)%4.3<.13?'none':'inline')}
 /* ---------- Where people go ----------
  Walkways around the furniture, as points joined by straight lines */
-const SPOT={seat:[5.85,5.2],mid:[6.75,4.7],back:[5.9,2.35],right:[8.05,4.3],corner:[8.1,7.3],front:[6.1,7.9],desk2:[4.3,8.95],amp:[3.6,2.55],lane:[2.05,2.6],keys:[2.15,4.4]};
-const WAY={seat:['mid'],mid:['seat','back','right','front'],back:['mid','amp'],right:['mid','corner'],corner:['right','front'],front:['corner','mid','desk2'],desk2:['front'],amp:['back','lane'],lane:['amp','keys'],keys:['lane']};
+const SPOT={seat:[5.85,5.2],page:[5.85,6.95],mid:[6.75,4.7],back:[5.9,2.35],right:[8.05,4.3],corner:[8.1,7.3],front:[6.1,7.9],desk2:[4.3,8.95],amp:[3.6,2.55],lane:[2.05,2.6],keys:[2.15,4.4]};
+const WAY={seat:['mid','page'],page:['seat'],mid:['seat','back','right','front'],back:['mid','amp'],right:['mid','corner'],corner:['right','front'],front:['corner','mid','desk2'],desk2:['front'],amp:['back','lane'],lane:['amp','keys'],keys:['lane']};
 const far=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 // chores: where, what, which way (d), the nearest walkway (n), and b when they face away from us
 const TIDY=[{p:[6.2,1.65],a:'dust',d:1,n:'back',b:1},{p:[2.75,2.65],a:'dust',d:1,n:'amp',b:1},{p:[3.75,1.15],a:'fix',d:1,n:'amp',b:1},{p:[6.9,3.3],a:'sweep',d:1,n:'mid'},{p:[8.3,4.2],a:'sweep',d:-1,n:'right'},{p:[5.75,6.75],a:'wipe',d:-1,n:'front',b:1},{p:[8.7,7.6],a:'sweep',d:1,n:'corner'},{p:[5.8,3.75],a:'wipe',d:-1,n:'mid',b:1},{p:[7.1,8.5],a:'sweep',d:-1,n:'front'},{p:[2.3,5.25],a:'dust',d:-1,n:'keys',b:1},{p:[9.1,3.4],a:'check',d:-1,n:'right'},{p:[6.3,8.95],a:'check',d:1,n:'front'},{p:[7.4,2.4],a:'check',d:1,n:'back'},{p:[6.9,8.95],a:'wipe',d:1,n:'front',garage:1}];
@@ -692,11 +697,12 @@ function jobFor(c,mode){ // the place and pose for each person at each stage; nu
  const own=(n,a,d=1)=>({p:SPOT[n],n,a,d,sit:1,b:1}),at_=(p,n,a,d=1,b=0)=>({p,n,a,d,b});
  if(c.role==='asst')return S.asst.away||mode!=='idle'?own('desk2','type'):null;
  if(mode==='idle')return null;
- if(c.role==='me')return mode==='write'?own('seat','script'):mode==='record'?(cast.size>(S.asst?2:1)?own('seat','faders'):at_([7.85,5.95],'corner','sing')):mode==='mix'?own('seat','faders'):own('seat','master');
+ if(c.role==='me')return mode==='write'?own('page','script',-1):mode==='record'?(cast.size>(S.asst?2:1)?own('seat','faders'):at_([7.85,5.95],'corner','sing')):mode==='mix'?own('seat','faders'):own('seat','master');
  const i=c.slot;
- if(mode==='write')return[at_([7,7.4],'front','write'),at_([8.9,7.2],'corner','write',-1),at_([9.1,3.6],'right','write',-1),at_([6.6,9.1],'front','write')][i];
+ if(mode==='write')return[at_([7.5,4.5],'mid','write',-1),at_([8.9,7.2],'corner','write',-1),at_([9.1,3.6],'right','write',-1),at_([6.6,9.1],'front','write')][i];
  if(mode==='record')return[at_([7.85,5.95],'corner','sing'),at_([9,3.5],'right','guitar',-1),S.lv[0]>2?at_([2.3,5.25],'keys','keys',-1,1):at_([6.4,8.4],'front','shake'),at_([7.5,8.8],'front','shake',-1)][i];
  return[at_([5.9,6.95],'front',mode==='mix'?'check':'listen',-1),at_([8.9,7.2],'corner','listen',-1),at_([9.1,3.6],'right',mode==='mix'?'listen':'check',-1),at_([6.6,9.1],'front','listen')][i]}
+const onRail=c=>c.role==='me'&&c.x===SPOT.seat[0]&&c.y>=SPOT.seat[1]&&c.y<=SPOT.page[1]&&(!c.way.length||c.way[0][0]===c.x); // between the gear and the paper he rolls in his chair
 function route(from,near,job){ // shortest way along the walkways
  const q=[[near]],seen=new Set([near]);let way=[near];while(q.length){const w=q.shift(),l=w[w.length-1];if(l===job.n){way=w;break}for(const n of WAY[l])if(!seen.has(n)){seen.add(n);q.push([...w,n])}}
  return way.map(n=>SPOT[n]).concat([job.p]).filter((p,i,a)=>!i||far(p,a[i-1])>.05)}
@@ -717,7 +723,7 @@ function live(dt){ // moves everybody on by dt seconds
   if(j){if(c.free||c.job.a!==j.a||c.job.p!==j.p&&far(c.job.p,j.p)>.05)next=j;c.free=false}
   else if(!c.free||(!c.way.length&&c.t>c.until)){const taken=[...cast.values()].map(o=>o!==c&&o.free&&o.job),ok=TIDY.filter(k=>!taken.includes(k)&&(k.a!=='sweep'||!taken.some(o=>o&&o.a==='sweep'))&&(!k.garage||S.lv[3]===1)&&!(petter&&NEARCAT.includes(k.p[0]))&&k!==c.job&&(k.n!=='keys'||S.lv[0]>2));next=ok.length?pick(ok):c.job;c.free=true}
   if(next){const same=far(next.p,[c.x,c.y])<.05;if(!same)c.way=calm.matches?[next.p]:route([c.x,c.y],c.near,next);c.job=next;c.goal=next.n;if(calm.matches){[c.x,c.y]=next.p;c.way=[]}c.until=1e9}
-  if(c.way.length){let s=dt*2.3;while(s>0&&c.way.length){const p=c.way[0],d=far(p,[c.x,c.y]);if(d<=s){[c.x,c.y]=p;s-=d;c.way.shift();for(const n in SPOT)if(SPOT[n]===p)c.near=n}else{const sx=(p[0]-c.x)/d,sy=(p[1]-c.y)/d;c.x+=sx*s;c.y+=sy*s;const right=sx-sy;if(Math.abs(right)>.15)c.dir=right>0?1:-1;c.away=sx+sy<-.25;s=0}}
+  if(c.way.length){let s=dt*(onRail(c)?1.5:2.3);while(s>0&&c.way.length){const p=c.way[0],d=far(p,[c.x,c.y]);if(d<=s){[c.x,c.y]=p;s-=d;c.way.shift();for(const n in SPOT)if(SPOT[n]===p)c.near=n}else{const sx=(p[0]-c.x)/d,sy=(p[1]-c.y)/d;c.x+=sx*s;c.y+=sy*s;const right=sx-sy;if(Math.abs(right)>.15)c.dir=right>0?1:-1;c.away=sx+sy<-.25;s=0}}
    if(!c.way.length){c.near=c.job.n;c.until=c.t+4.5+Math.random()*4.5}}}
  if(!cat.pet||cat.t<5)cat.t+=dt;if(cat.t>cat.next){cat.t=0;cat.next=calm.matches?1e9:16+Math.random()*22}}
 /* The cat sleeps, then now and then gets up for a long stretch and curls up again */
@@ -734,8 +740,9 @@ function stage(){ // puts every puppet where it belongs and keeps nearer things 
  let axe=false,sat=false;
  for(const c of cast.values()){
   if(!c.el||c.el.parentNode!==sc){c.el=document.createElementNS(SVGNS,'g');c.el.innerHTML=puppet(c.look);c.el.parts={};c.el.querySelectorAll('[data-p]').forEach(e=>c.el.parts[e.dataset.p]=e);sc.append(c.el)}
-  const w=c.way.length>0,sit=!w&&c.job.sit,name=w?'walk':c.job.a;c.el.setAttribute('transform',`translate(${P(c.x,c.y).replace(',',' ')}) scale(${c.role==='me'?1:.95})`);
-  dress(c.el,name,c.t,w?c.dir:c.job.d||1,sit,w?c.away:c.job.b);c.el.dataset.k=depth(c.x,c.y);if(name==='guitar')axe=true;if(c.role==='asst'&&sit)sat=true}
+  const rail=c.way.length>0&&onRail(c),w=c.way.length>0&&!rail,sit=rail||!w&&c.job.sit,name=rail?'roll':w?'walk':c.job.a;
+  if(c.role==='me'){const y=onRail(c)?c.y:SPOT.seat[1],h=$('mychair');if(h){h.setAttribute('transform',`translate(${P(0,y-SPOT.seat[1]).replace(',',' ')})`);h.dataset.k=11.3+y-SPOT.seat[1]}const o=$('o_pencil');if(o)o.setAttribute('display',name==='script'?'none':'inline')}c.el.setAttribute('transform',`translate(${P(c.x,c.y).replace(',',' ')}) scale(${c.role==='me'?1:.95})`);
+  dress(c.el,name,c.t,rail?-1:w?c.dir:c.job.d||1,sit,rail||(w?c.away:c.job.b));c.el.dataset.k=depth(c.x,c.y);if(name==='guitar')axe=true;if(c.role==='asst'&&sit)sat=true}
  const g=$('o_guitar');if(g)g.setAttribute('display',axe?'none':'inline');const m=$('ascreen');if(m)m.setAttribute('class',sat?S.asst&&S.asst.away?'study':'mail':'off');
  const kids=[...sc.children],want=kids.slice().sort((a,b)=>a.dataset.k-b.dataset.k);if(want.some((e,i)=>e!==kids[i]))sc.append(...want);
  const ce=$('cat');if(ce)drawCat(ce)}
@@ -749,7 +756,7 @@ function desk2(){
  +fp(old?3.35:3.33,old?9.1:8.79,old?1.48:1.6,`<g id="ascreen" class="off" transform="${old?'translate(.09 .13) scale(.82 .58)':'translate(.05 .08) scale(.98 .62)'}"><clipPath id="ac"><rect width="1" height="1"/></clipPath><rect width="1" height="1" fill="#17282c"/><g clip-path="url(#ac)"><g class="mail"><g class="roll">${lines}<g transform="translate(0 .8)">${lines}</g></g></g><g class="study">${wave}${R(0,.08,.025,.66,'#f0e6d0','class="scan"')}${R(.08,.84,.84,.05,'#2f4a4f')}${R(.08,.84,.84,.05,'#d9b765','class="load"')}</g><circle class="rest" cx=".5" cy=".5" r=".035" fill="#8fd0c6"/></g></g>`)
  +box(4.45,8.95,1.48,.5,.35,.14,['#f6f0e2','#d9cdb8','#bfb19a'])+at(4.95,8.65,1.48,'<path d="M-4-9V-1q4 3 8 0V-9z" fill="#3f6478"/><path d="M-2-9l-3-9M1-9l1-10M3-9l4-7" stroke="#cfa24c" stroke-width="1.500"/>')
  +box(3.42,9.13,1.48,.85,.26,.05,PALE)+tp(3.42,9.13,1.53,N_(3,r=>N_(9,c=>R(.04+c*.088,.03+r*.075,.068,.055,'#a79c8d'))))}
-const chair=(x,y,k)=>`<g data-k="${k}">${at(x,y,0,'<ellipse rx="22" ry="9" fill="#1c1216" opacity=".2"/><path d="M0-30V-4M-13 1L0-6 13 1M-9-9L0-6 9-9" stroke="#1d181f" stroke-width="3" fill="none"/><ellipse cy="-31" rx="18" ry="7.500" fill="#39323d"/><rect x="-15" y="-66" width="32" height="33" rx="8" fill="#332c36"/><rect x="-15" y="-66" width="32" height="33" rx="8" fill="url(#fade)"/><path d="M-10-60h22M-10-54h22M-10-48h22" stroke="#4b4350" stroke-width="1.500" stroke-linecap="round"/>')}</g>`;
+const chair=(x,y,k,id='')=>`<g ${id} data-k="${k}">${at(x,y,0,'<ellipse rx="22" ry="9" fill="#1c1216" opacity=".2"/><path d="M0-30V-4M-13 1L0-6 13 1M-9-9L0-6 9-9" stroke="#1d181f" stroke-width="3" fill="none"/><ellipse cy="-31" rx="18" ry="7.500" fill="#39323d"/><rect x="-15" y="-66" width="32" height="33" rx="8" fill="#332c36"/><rect x="-15" y="-66" width="32" height="33" rx="8" fill="url(#fade)"/><path d="M-10-60h22M-10-54h22M-10-48h22" stroke="#4b4350" stroke-width="1.500" stroke-linecap="round"/>')}</g>`;
 function shell(sp){ // floor, walls, doors and windows for each studio space
  const [Lc,Rc,tl,tr,fl,fd]=LOOK[sp-1];let h='';
  h+=poly([P(0,10,-.35),P(10,10,-.35),P(10,10),P(0,10)],'#0a3638')+poly([P(10,0,-.35),P(10,10,-.35),P(10,10),P(10,0)],'#082c2e');
@@ -792,7 +799,7 @@ function room(){
  // your desk faces the door
  if(spk>3)h+=put(2,oneSpeaker(spk,4.25,.15))+put(9,turned([0,0],()=>oneSpeaker(spk,-9.5,.25))); // the big ones stand along the walls
  h+=put(10.9,turned([-1.6,10.4],()=>flat(2.9,5,4.6,1.9,'#1c1216',0,'opacity=".2"')+box(6.9,5.1,0,.25,1.5,1.5,WOOD)+box(3.3,5.1,0,.25,1.5,1.5,WOOD)+box(3,5,1.5,4.4,1.7,.22,sp>3?PALE:WOOD)
-  +(spk===1?radio():spk<4?oneSpeaker(spk,6.68,5.05):'')+mug()+gearDesk(eq)+(spk<4&&spk>1?oneSpeaker(spk,3.1,5.05):'')+sheet()+(eq>3?tower(2.4,5.3):'')))+chair(5.85,5.2,11.3)+put(14.4,at(8.9,5.4,0,mics(mic)));
+  +(spk===1?radio():spk<4?oneSpeaker(spk,6.68,5.05):'')+mug()+gearDesk(eq)+(spk<4&&spk>1?oneSpeaker(spk,3.1,5.05):'')+sheet()+(eq>3?tower(2.4,5.3):'')))+chair(5.85,5.2,11.3,'id="mychair"')+put(14.4,at(8.9,5.4,0,mics(mic)));
  if(S.asst)h+=put(12.2,turned([-5.95,12.9],desk2))+chair(4.3,8.95,13.4);
  if(sp===1)h+=put(16.6,box(7.4,8.2,0,1.5,1.2,.9,['#4b2e1d','#a94e40','#7f392f'])+N_(5,i=>box(7.52+i*.27,8.3,.5,.12,1,.75,[CS[i],CS[i],CS[i]])));
  h+='</g>';
@@ -887,11 +894,22 @@ function askRelease(){
  const o=S.song;save();o.asked=1;sfx('done');
  open(`<h2 id="dh">${esc(o.title)} is done, would you like to release it?</h2>${acts(btn('close','Not yet')+btn('rel','Release it',1))}`)}
 function askStage(){
- const o=S.song,k=o.stage,kn=S.know[o.genre]||[];
- open(`<h2 id="dh">${STAGES[k].n}</h2><p>Where does your time go on this ${GENRES[o.genre].n} song? Raising one thing leaves less time for the others.</p>
- ${STAGES[k].s.map((x,i)=>{const j=k*3+i;return `<div class="sl"><label for="sl${j}"><span>${x[0]}</span><em>${kn.includes(j)?imp(GENRES[o.genre].w[j])+' for '+GENRES[o.genre].n+', ':''}<span id="sh${j}"></span></em></label><input type="range" id="sl${j}" data-s="${j}" min="0" max="100" value="${o.sl[j]}"><p>${x[1]}</p></div>`}).join('')}
+ const o=S.song,k=o.stage,kn=S.know[o.genre]||[];fit100(o.sl,k*3);
+ open(`<h2 id="dh">${STAGES[k].n}</h2><p>Where does your time go on this ${GENRES[o.genre].n} song? You have 100% to share out.</p>
+ ${STAGES[k].s.map((x,i)=>{const j=k*3+i;return `<div class="sl"><label for="sl${j}"><span>${x[0]}</span><em>${kn.includes(j)?imp(GENRES[o.genre].w[j])+' for '+GENRES[o.genre].n+', ':''}<span id="sh${j}"></span></em></label><input type="range" id="sl${j}" data-s="${j}" min="0" max="100" value="${o.sl[j]}" aria-describedby="sd${j}"><p id="sd${j}" data-t="${x[1]}">${x[1]}</p></div>`}).join('')}
+ <div class="tot" id="tot"><b id="totn" role="status"></b><i><u id="totb"></u></i></div>
  ${acts(btn('stage','Start '+STAGES[k].n.toLowerCase(),1))}`);shares()}
-function shares(){const o=S.song,k=o.stage*3,a=o.sl.slice(k,k+3),t=a[0]+a[1]+a[2];a.forEach((v,i)=>$('sh'+(k+i)).textContent=(t?Math.round(v/t*100):33)+'% of time')}
+// The three sliders are real percentages that add up to 100 at most. Songs from older saves are scaled to fit
+function fit100(sl,k){const a=sl.slice(k,k+3),t=a[0]+a[1]+a[2];if(t<=100)return;const f=a.map(v=>Math.floor(v/t*100));for(let i=0;f[0]+f[1]+f[2]<100;i++)f[i]++;f.forEach((v,i)=>sl[k+i]=v)}
+function shares(){const o=S.song,k=o.stage*3,a=o.sl.slice(k,k+3),t=a[0]+a[1]+a[2];
+ a.forEach((v,i)=>{$('sh'+(k+i)).textContent=v+'%';$('sl'+(k+i)).setAttribute('aria-valuetext',v+'%')});
+ const n=t<100?`${100-t}% left to use`:'All 100% used';if($('totn').textContent!==n)$('totn').textContent=n;
+ $('totb').style.width=t+'%';$('tot').classList.toggle('full',t===100);$('dlg').querySelector('[data-a=stage]').disabled=t<100}
+function slide(t){ // a slider stops where the 100% runs out, and says why
+ const o=S.song,j=+t.dataset.s,k=o.stage*3,rest=o.sl[k]+o.sl[k+1]+o.sl[k+2]-o.sl[j],max=100-rest,over=+t.value>max;
+ if(over)t.value=max;o.sl[j]=+t.value;
+ for(let i=k;i<k+3;i++){const p=$('sd'+i),on=over&&i===j;if(on===p.classList.contains('stop'))continue;p.classList.toggle('stop',on);p.textContent=on?'You are already at 100%. Lower another slider to add more here.':p.dataset.t;on?p.setAttribute('role','alert'):p.removeAttribute('role')}
+ shares()}
 function showReviews(r,rev,x){
  draw();sfx(r.avg>=7.5?'hit':r.avg>=4.5?'okay':'flop');const g=GENRES[r.genre].n,c=chart(),at_=c.findIndex(e=>e.r===r),b=at_+1;
  const near=[...new Set((at_<0?[0,97,98,99]:[0,at_-1,at_,at_+1,at_+2]).filter(i=>i>=0&&i<100))].sort((a,b)=>a-b);
@@ -939,7 +957,7 @@ function askChart(){const c=chart(),me=c.filter(e=>e.me).length;
  open(`<div class="cathead"><h2 id="dh">Jukebox 100</h2><span>${me?me+' of your songs this week':'None of your songs this week'}</span><button class="x" data-a="close" aria-label="Close"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div><div class="chart full">${c.map(chartRow).join('')}</div>`,'wide')}
 function askMenu(){open(`<h2 id="dh">Settings</h2><p>The game saves by itself in this browser. Time stops while a menu like this is open.</p><p>Test build ${BUILD}</p>${[['vs','Sound','Clicks, points, chart results and money'],['vm','Music','Background music that changes with the decades']].map(([k,n,d])=>`<div class="sl"><label for="${k}"><span>${n}</span><em id="${k}n">${S[k]?S[k]+'%':'Off'}</em></label><input type="range" id="${k}" data-vol="${k}" min="0" max="100" step="5" value="${S[k]}"><p>${d}</p></div>`).join('')}${acts(btn('ask','Start over')+btn('how','How to play')+btn('bug','Report a bug')+btn('close','Back to the studio',1))}`)}
 /* Shown once, before somebody's first song, and any time from Settings */
-const HOW=[['Open the menu','Click anywhere in the studio.'],['Make a song','Pick a genre and a theme that go well together.'],['Set the sliders','Put your time where that genre needs it most.'],['Fix the bad takes','Wait until Bad is 0, then release your song.'],['Climb the Jukebox 100','The higher a song charts, the more money and fans you get.'],['Learn what works','Hire an assistant to study your songs. Gold themes are a great match, red ones are not, and orange means you used it recently.'],['Keep up with the times','Buy upgrades as they come out, or your songs get stuck lower on the chart.'],['Pay your bills','Rent and staff pay go out every month. Too much debt closes the label.']];
+const HOW=[['Open the menu','Click anywhere in the studio.'],['Make a song','Pick a genre and a theme that go well together.'],['Set the sliders','Share out 100% of your time, with the most where that genre needs it.'],['Fix the bad takes','Wait until Bad is 0, then release your song.'],['Climb the Jukebox 100','The higher a song charts, the more money and fans you get.'],['Learn what works','Hire an assistant to study your songs. Gold themes are a great match, red ones are not, and orange means you used it recently.'],['Keep up with the times','Buy upgrades as they come out, or your songs get stuck lower on the chart.'],['Pay your bills','Rent and staff pay go out every month. Too much debt closes the label.']];
 const HOWSEEN='bside-how-to-play';
 function askBug(){const n=BUGS.count();
  open(`<h2 id="dh">Report a bug</h2><p>Write what happened, then send the report to whoever gave you the game. It includes your last clicks and how your label is doing.</p><label class="lab" for="bugtext">What happened?</label><textarea id="bugtext" maxlength="600" placeholder="Example: I pressed Release it and nothing happened"></textarea><p class="bugn" id="bugn">${n?`The game noticed ${n} error${n>1?'s':''} on its own. ${n>1?'They are':'It is'} in the report.`:'The game has not noticed any errors on its own.'}</p>${acts(btn('settings','Back')+btn('bugcopy','Copy report',!canSave)+(canSave?btn('bugsave','Save report',1):''))}`)}
@@ -955,7 +973,7 @@ const ACT={close,study(){study(S.songs.length-1);close()},hire:askHire,staff:ask
 up:askUp,rel:release,
  ack(){S.q.shift();save();close()},
  title(){N.title=newTitle();N.auto=1;askSong()},
- begin(){S.cash-=fmtCost(N.format);S.song={title:N.title.trim()||newTitle(),genre:N.genre,theme:N.theme,format:N.format,sl:Array(9).fill(50),stage:0,beat:0,c:0,s:0,takes:0,wait:1};N=null;save();askStage()},
+ begin(){S.cash-=fmtCost(N.format);S.song={title:N.title.trim()||newTitle(),genre:N.genre,theme:N.theme,format:N.format,sl:Array(9).fill(20),stage:0,beat:0,c:0,s:0,takes:0,wait:1};N=null;save();askStage()},
  stage(){sfx('tape');S.song.wait=0;save();close()},
  intro(){let seen=0;try{seen=localStorage.getItem(HOWSEEN)}catch(e){}if(seen)ACT.first();else askHow(true)},
  first(){try{localStorage.setItem(HOWSEEN,1)}catch(e){}S.intro=1;save();askSong()},
@@ -973,7 +991,7 @@ $('dlg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(d.f){if(d.f==='a')S.asst=null;else S.staff.splice(+d.f,1);re=askStaff}
  else if(d.tr){const p=who(d.tr),r=trainRp(p);if(S.rp<r)return;S.rp-=r;p.skill=Math.min(100,p.skill+5);re=askStaff}
  save();draw();re?.();$('dlg').scrollTop=y});
-$('dlg').addEventListener('input',e=>{const t=e.target;if(t.id==='title'){N.title=t.value;N.auto=0}else if(t.dataset.vol){const k=t.dataset.vol;S[k]=+t.value;$(k+'n').textContent=S[k]?S[k]+'%':'Off';setVol()}else if(t.dataset.s){S.song.sl[+t.dataset.s]=+t.value;shares()}});
+$('dlg').addEventListener('input',e=>{const t=e.target;if(t.id==='title'){N.title=t.value;N.auto=0}else if(t.dataset.vol){const k=t.dataset.vol;S[k]=+t.value;$(k+'n').textContent=S[k]?S[k]+'%':'Off';setVol()}else if(t.dataset.s)slide(t)});
 $('dlg').addEventListener('change',e=>{save();if(e.target.id==='vs')sfx('done')});
 addEventListener('keydown',e=>{if(!modal)return;
  if(e.key==='Escape'){const b=$('dlg').querySelector('[data-a=close],[data-a=ack]');if(b)ACT[b.dataset.a]()}
