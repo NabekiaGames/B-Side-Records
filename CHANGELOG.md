@@ -1,0 +1,25 @@
+# B-Side Records change log
+
+What changed in each test build, newest first. The game's Settings screen shows which build you have.
+
+## Test build 3 (December 21, 2026)
+
+- Themes on the New song screen now use three colors: gold for a great match, red for a bad one, and orange for a pairing used in your last three songs.
+- When two of those apply, the button is split in half.
+- How to play explains the new colors.
+
+## Test build 2 (December 21, 2026)
+
+- The Windows app is now built and tested automatically, and it updates itself each time it opens.
+- No changes to the game itself.
+
+## Test build 1 (December 21, 2026)
+
+The first version for testers.
+
+- A 50-year campaign from 1970 to 2020, with 33 genres, 10 themes and four formats.
+- The Jukebox 100, a weekly chart of your songs and made-up rivals.
+- Upgrades for equipment, mics and speakers, and five studio spaces.
+- Staff to hire and train, an assistant who studies songs, and random events.
+- Animated studio, music for each decade, and a cat you can catch people petting.
+- A How to play page.
