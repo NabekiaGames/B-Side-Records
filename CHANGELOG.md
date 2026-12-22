@@ -2,6 +2,15 @@
 
 What changed in each test build, newest first. The game's Settings screen shows which build you have.
 
+## Test build 12 (December 22, 2026)
+
+- Music: every decade now has its own clear style, and it changes as soon as the decade starts.
+- Not yet: when a song is done, picking Not yet keeps working on it for a month. It adds 10 to 15% to C and S, but new bad takes can appear and need fixing.
+- New mute button next to the speed buttons. M also mutes, and the space bar pauses and carries on at the same speed.
+- Nothing appears or vanishes in people's hands anymore. Coffee comes from the shelf, the broom from the wall, and small things from a pocket.
+- People turn, sit and stand smoothly, and headphones hang around their necks when not in use.
+- Cell phones only show up from 1996.
+
 ## Test build 11 (December 22, 2026)
 
 - Fixed the stack of papers on your assistant's desk cutting into the computer.
