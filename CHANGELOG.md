@@ -2,6 +2,12 @@
 
 What changed in each test build, newest first. The game's Settings screen shows which build you have.
 
+## Test build 6 (December 21, 2026)
+
+- Report a bug now has a Send button. Your report goes straight to the game's private inbox, with no account needed.
+- The report includes what you wrote, your last clicks, your saved game and your Windows version. Nothing is sent unless you press Send.
+- If you are offline, you can try again or save the report as a file.
+
 ## Test build 5 (December 21, 2026)
 
 - Song sliders now share a true 100%. A slider stops when it runs out and tells you to lower another one first.

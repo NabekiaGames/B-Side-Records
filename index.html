@@ -138,7 +138,7 @@ window.BUGS=(()=>{
 <script>
 {
 /* ---------- Game data: change these to tune the game ---------- */
-const BUILD=5; // shown in Settings, so testers can say which version they played
+const BUILD=6; // shown in Settings, so testers can say which version they played
 const CFG={start:8000,yearMs:600000,years:50,beats:8,stageWeeks:4,grace:2,cushion:.3,moveAgain:24,rescueYears:5,caps:[10,8,6,4]};
 const STAGES=[
  {n:'Writing',s:[['Lyrics','The words and the story',.9],['Melody','The tune people hum',.7],['Hook','The part that gets stuck in your head',.6]]},
@@ -959,9 +959,19 @@ function askMenu(){open(`<h2 id="dh">Settings</h2><p>The game saves by itself in
 /* Shown once, before somebody's first song, and any time from Settings */
 const HOW=[['Open the menu','Click anywhere in the studio.'],['Make a song','Pick a genre and a theme that go well together.'],['Set the sliders','Share out 100% of your time, with the most where that genre needs it.'],['Fix the bad takes','Wait until Bad is 0, then release your song.'],['Climb the Jukebox 100','The higher a song charts, the more money and fans you get.'],['Learn what works','Hire an assistant to study your songs. Gold themes are a great match, red ones are not, and orange means you used it recently.'],['Keep up with the times','Buy upgrades as they come out, or your songs get stuck lower on the chart.'],['Pay your bills','Rent and staff pay go out every month. Too much debt closes the label.']];
 const HOWSEEN='bside-how-to-play';
-function askBug(){const n=BUGS.count();
- open(`<h2 id="dh">Report a bug</h2><p>Write what happened, then send the report to whoever gave you the game. It includes your last clicks and how your label is doing.</p><label class="lab" for="bugtext">What happened?</label><textarea id="bugtext" maxlength="600" placeholder="Example: I pressed Release it and nothing happened"></textarea><p class="bugn" id="bugn">${n?`The game noticed ${n} error${n>1?'s':''} on its own. ${n>1?'They are':'It is'} in the report.`:'The game has not noticed any errors on its own.'}</p>${acts(btn('settings','Back')+btn('bugcopy','Copy report',!canSave)+(canSave?btn('bugsave','Save report',1):''))}`)}
-const canSave=location.protocol==='file:'; // the web version cannot save files, so it only offers Copy
+function askBug(){const n=BUGS.count();bugId=crypto.randomUUID();
+ open(`<h2 id="dh">Report a bug</h2><p>${canSave?'Write what happened and press Send. The report includes your last clicks, your saved game and your Windows version.':'Write what happened, then copy the report and send it to whoever gave you the game.'}</p><label class="lab" for="bugtext">What happened?</label><textarea id="bugtext" maxlength="600" placeholder="Example: I pressed Release it and nothing happened"></textarea><p class="bugn" id="bugn">${n?`The game noticed ${n} error${n>1?'s':''} on its own. ${n>1?'They are':'It is'} in the report.`:'The game has not noticed any errors on its own.'}</p>${acts(btn('settings','Back')+btn('bugcopy','Copy report',!canSave)+(canSave?btn('bugsave','Save report')+btn('bugsend','Send report',1):''))}`);if(canSave)$('dlg').querySelector('[data-a=bugsave]').hidden=true}
+const canSave=location.protocol==='file:'; // the web version cannot send or save files, so it only offers Copy
+const INBOX='https://bside-bugs.nabekiagames.workers.dev/';let bugId='';
+async function bugSend(){ // the same report keeps its id, so trying again never sends it twice
+ const b=$('dlg').querySelector('[data-a=bugsend]'),said=$('bugtext').value.trim(),here=()=>b.isConnected;
+ if(!said&&!BUGS.count()){bugDone('Write what happened first.');$('bugtext').focus();return}
+ b.disabled=true;b.textContent='Sending';let ok=0,code=0;
+ try{const c=new AbortController(),t=setTimeout(()=>c.abort(),12000),r=await fetch(INBOX,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({id:bugId,build:BUILD,said,report:BUGS.report(said,1)}),signal:c.signal});clearTimeout(t);ok=r.ok;code=r.status}catch(e){}
+ if(!here())return;
+ if(ok){b.textContent='Sent';$('bugtext').disabled=true;bugDone('Sent. Thank you for helping fix the game.');return}
+ b.disabled=false;b.textContent='Try again';$('dlg').querySelector('[data-a=bugsave]').hidden=false;
+ bugDone(code===429?'Too many reports right now. Wait a minute and try again.':'Could not send. Check your internet and try again, or save the report and send the file to whoever gave you the game.')}
 function bugDone(t){$('bugn').textContent=t}
 function bugCopy(){const t=BUGS.report($('bugtext').value.trim()),ok=()=>bugDone('Copied. Paste it in a message.'),old=()=>{const x=document.createElement('textarea');x.value=t;$('dlg').append(x);x.select();let k=false;try{k=document.execCommand('copy')}catch(e){}x.remove();k?ok():bugDone('Copying was blocked. Try Save report, or send a screenshot of this screen.')};
  navigator.clipboard?.writeText?navigator.clipboard.writeText(t).then(ok,old):old()}
@@ -977,7 +987,7 @@ up:askUp,rel:release,
  stage(){sfx('tape');S.song.wait=0;save();close()},
  intro(){let seen=0;try{seen=localStorage.getItem(HOWSEEN)}catch(e){}if(seen)ACT.first();else askHow(true)},
  first(){try{localStorage.setItem(HOWSEEN,1)}catch(e){}S.intro=1;save();askSong()},
- how:()=>askHow(),bug:askBug,bugcopy:bugCopy,bugsave:bugSave,settings:askMenu,
+ how:()=>askHow(),bug:askBug,bugcopy:bugCopy,bugsave:bugSave,bugsend:bugSend,settings:askMenu,
  ask(){open(`<h2 id="dh">Start over?</h2><p>This erases your current label and all of its songs.</p>${acts(btn('close','Keep my label')+btn('new','Erase and start over',1))}`)},
  new(){const {vs,vm}=S;S=fresh();S.tick=0;S.vs=vs;S.vm=vm;N=null;clock=0;save();draw();intro()}};
 $('dlg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(!d.u&&d.a!=='move'&&d.a!=='rel'&&d.a!=='stage')sfx('click');
