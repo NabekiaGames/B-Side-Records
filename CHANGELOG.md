@@ -2,6 +2,14 @@
 
 What changed in each test build, newest first. The game's Settings screen shows which build you have.
 
+## Test build 13 (December 22, 2026)
+
+- Every studio now has a world around it instead of a plain background. You can't go there, it is just for the look.
+- The garage is attached to a house, with a yard, a driveway and a street.
+- The rented room and the two bigger studios are in buildings with other rooms next door and the town outside.
+- Headquarters has offices and a meeting room next door, high above the city.
+- The view is zoomed out a little to make room for it.
+
 ## Test build 12 (December 22, 2026)
 
 - Music: every decade now has its own clear style, and it changes as soon as the decade starts.

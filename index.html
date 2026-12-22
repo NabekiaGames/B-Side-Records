@@ -26,7 +26,7 @@ header h1{font-size:28px;color:var(--sun);margin-right:auto}
 .stat{line-height:1.15}.stat b{display:block;font-size:19px;font-variant-numeric:tabular-nums}.stat span{font-size:13px;opacity:.85}
 .neg{color:#ffa793}
 main{flex:1;position:relative;overflow:hidden;background:radial-gradient(circle at 50% 55%,#36706f,var(--teal) 70%)}
-#room{position:absolute;inset:0;width:100%;height:100%;padding:62px 8px 8px}
+#room,#out{position:absolute;inset:0;width:100%;height:100%;padding:44px 0 0;overflow:visible}#out{pointer-events:none;will-change:transform}
 #work{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:min(560px,calc(100% - 24px));background:var(--paper);border-radius:14px;padding:9px 14px 11px;box-shadow:0 4px 14px rgba(0,0,0,.28)}
 #work .row{display:flex;gap:12px;align-items:center;justify-content:space-between}
 #wtitle{font-weight:800;line-height:1.25;overflow-wrap:anywhere}
@@ -109,7 +109,7 @@ input[type=range]{width:100%;height:34px;accent-color:var(--red);margin:0}
 <div class="stat"><b id="rp"></b><span>Research</span></div><div class="stat"><div class="when"><b id="date"></b><i id="weeks" aria-hidden="true"><i></i><i></i><i></i><i></i></i></div><span id="wk"></span></div>
 <div id="speed" role="group" aria-label="Game speed"><button data-v="0" aria-label="Pause"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h3.500v12H3zM9.500 2H13v12H9.500z" fill="currentColor"/></svg></button><button data-v="1">1x</button><button data-v="2">2x</button><button data-v="3">3x</button></div><button id="mute" aria-label="Mute" title="Mute (M)" aria-pressed="false"><svg viewBox="0 0 18 16" aria-hidden="true"><path d="M1 5.500h3L8.500 2v12L4 10.500H1z" fill="currentColor"/><g class="on" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round"><path d="M11 5.500q2 2.500 0 5M13.500 3.500q3.800 4.500 0 9"/></g><path class="off" d="M11.500 5.500l5 5M16.500 5.500l-5 5" stroke="currentColor" stroke-width="1.900" stroke-linecap="round"/></svg></button></header>
 <div id="year"><i id="gbar"></i></div>
-<main><svg id="room" viewBox="-400 -245 800 640" role="button" tabindex="0" aria-haspopup="menu" aria-label="Your studio. Open the menu"></svg>
+<main><svg id="out" viewBox="-440 -300 880 706" aria-hidden="true"></svg><svg id="room" viewBox="-440 -300 880 706" role="button" tabindex="0" aria-haspopup="menu" aria-label="Your studio. Open the menu"></svg>
 <div id="work"><div class="row"><span id="wtitle"></span><span class="pts" id="pts"><span id="pc" data-tip tabindex="0" aria-describedby="ptip"></span><span id="ps" class="s" data-tip tabindex="0" aria-describedby="ptip"></span><span id="pt" class="t" data-tip tabindex="0" aria-describedby="ptip"></span></span></div><div class="bar" id="wbar"><i></i></div><div id="ptip" role="tooltip" hidden></div></div><div id="sales"></div><div id="tip" hidden>Click the studio to open the menu</div><div id="due" role="status" hidden></div><section id="crisis" role="alertdialog" aria-label="Trouble" hidden></section><div id="side"><section id="evt" aria-live="polite" hidden></section><div id="notes" role="status"></div></div></main>
 </div>
 <div id="pop" role="menu" aria-label="Studio menu" hidden><button class="go" id="bmain" role="menuitem"></button><button id="bup" role="menuitem"></button><button id="bstaff" role="menuitem"></button><button id="bbills" role="menuitem">Bills</button><button id="bres" role="menuitem">Research</button><button id="bchart" role="menuitem">Jukebox 100</button><button id="bcat" role="menuitem">Catalog</button><button id="bmenu" role="menuitem">Settings</button><span id="gtext"></span></div>
@@ -139,7 +139,7 @@ window.BUGS=(()=>{
 <script>
 {
 /* ---------- Game data: change these to tune the game ---------- */
-const BUILD=12; // shown in Settings, so testers can say which version they played
+const BUILD=13; // shown in Settings, so testers can say which version they played
 const CFG={start:8000,yearMs:600000,years:50,beats:8,stageWeeks:4,grace:2,cushion:.3,moveAgain:24,rescueYears:5,caps:[10,8,6,4]};
 const STAGES=[
  {n:'Writing',s:[['Lyrics','The words and the story',.9],['Melody','The tune people hum',.7],['Hook','The part that gets stuck in your head',.6]]},
@@ -852,7 +852,7 @@ const PET={p:[3.52,1.72],n:'amp',a:'pet',d:-1},NEARCAT=[3.75,2.75]; // chores th
 const studioMode=()=>{const o=S.song;return!o||o.wait||(o.stage>2&&!o.takes&&!extra(o))?'idle':extra(o)?'mix':['write','record','mix','master'][o.stage]};
 const micSpot=()=>[[8.43,5.77],[8.14,6.06],[7.85,6.32]][Math.min(3,S.lv[1])-1]; // where a singer's mouth meets the mic
 // Bigger things have a home. People walk there, take them, and bring them back
-const HOME={axe:{p:[8.72,2.42],n:'right',d:1,g:[31,-80],max:1},cup:{p:[5.8,1.75],n:'back',d:1,b:1,g:[33,-93],max:3},broom:{p:[4.45,1.35],n:'back',d:1,b:1,g:[33,-84],max:1},tamb:{p:[5.1,1.3],n:'back',d:1,b:1,g:[34,-101],max:2}};
+const HOME={axe:{p:[8.72,2.42],n:'right',d:1,g:[31,-80],max:1},cup:{p:[5.8,1.75],n:'back',d:1,b:1,g:[33,-93],max:3},broom:{p:[9.45,1.35],n:'right',d:1,b:1,g:[33,-86],max:1},tamb:{p:[1.05,2.75],n:'lane',d:-1,b:1,g:[28,-112],max:2}};
 for(const k in HOME)Object.assign(HOME[k],{a:'grab',item:k});
 const needs=j=>({guitar:'axe',sweep:'broom',sip:'cup',shake:'tamb'})[j.a]||null,held=k=>[...cast.values()].filter(c=>c.item===k).length;
 function jobFor(c,mode){ // the place and pose for each person at each stage; null means free to tidy up
@@ -939,17 +939,76 @@ function shell(sp){ // floor, walls, doors and windows for each studio space
  if(sp===2)h+=N_(9,i=>wl(.8+i,1.1+i,.3,6,'#7d4957')+wr(.8+i,1.1+i,.3,6,'#925a68'));
  h+=shade([P(0,0),P(0,10),P(0,10,6),P(0,0,6)],'wa')+shade([P(0,0),P(10,0),P(10,0,6),P(0,0,6)],'wb')+wl(0,10,0,.3,tl)+wr(0,10,0,.3,tr);
  // left wall
- if(sp===1)h+=wl(3.4,9.2,0,4.6,'#6b4230')+N_(4,i=>wl(3.6,9,.05+i*1.1,1.08+i*1.1,i%2?'#d9ccb4':'#e3d8c2'))+N_(4,i=>wl(3.95+i*1.25,4.85+i*1.25,3.6,4.2,'#8fb3b5'));
- if(sp===2)h+=wl(7,9,0,4.6,'#57313c')+wl(7.15,8.85,0,4.45,'#e8ddc8')+wl(7.4,8.6,2.5,4.1,'#e6d3ae')+wl(7.4,8.6,.4,2.1,'#e6d3ae')+wl(7.35,7.55,2.15,2.35,'#9a7836')+wl(3.4,6.2,2.3,4.8,'#e8ddc8')+wl(3.55,4.75,2.45,4.65,'#a9c9ca')+wl(4.9,6.05,2.45,4.65,'#a9c9ca')+wl(3.6,6,.4,1.7,'#e9dfd0')+N_(6,i=>wl(3.75+i*.39,3.88+i*.39,.5,1.6,'#bfb19a'));
+ if(sp===1)h+=wl(3.4,9.2,0,4.6,'#6b4230')+N_(4,i=>wl(3.6,9,.05+i*1.1,1.08+i*1.1,i%2?'#d9ccb4':'#e3d8c2'))+N_(4,i=>wl(3.95+i*1.25,4.85+i*1.25,3.6,4.2,'#6d93a4'));
+ if(sp===2)h+=wl(7,9,0,4.6,'#57313c')+wl(7.15,8.85,0,4.45,'#e8ddc8')+wl(7.4,8.6,2.5,4.1,'#e6d3ae')+wl(7.4,8.6,.4,2.1,'#e6d3ae')+wl(7.35,7.55,2.15,2.35,'#9a7836')+wl(3.4,6.2,2.3,4.8,'#e8ddc8')+wl(3.55,4.75,2.45,4.65,'#6d93a4')+wl(4.9,6.05,2.45,4.65,'#6d93a4')+wl(3.6,6,.4,1.7,'#e9dfd0')+N_(6,i=>wl(3.75+i*.39,3.88+i*.39,.5,1.6,'#bfb19a'));
  if(sp===3||sp===4)h+=wl(3,9,1.5,5,sp===3?'#3c2010':'#0f3645')+wl(3.2,8.8,1.7,4.8,'#143a42')+wl(3.2,8.8,1.7,2.4,'#0d2a30')+`<g transform="translate(${P(0,4.9,1.72)}) skewY(-26.57)"><path d="M-17 0C-19-34-19-48-7-53L7-53C19-48 19-34 17 0z" fill="#8a4a42"/><path d="M2-53h5C19-48 19-34 17 0H6z" fill="#000" opacity=".2"/><rect x="-4" y="-59" width="8" height="8" fill="#8a5f47"/><ellipse cy="-67" rx="8" ry="10.500" fill="#a87355"/><path d="M-9-66C-11-82 11-82 9-66 7-73 3-75-2-75-7-74-8-71-9-66z" fill="#2b2020"/><path d="M-9.500-66C-10-83 10-83 9.500-66" stroke="#17141a" stroke-width="2.200" fill="none"/><path d="M-30 0v-62l9-4" stroke="#17141a" stroke-width="2.200" fill="none"/><rect x="-23" y="-71" width="7" height="12" rx="3.500" fill="#8d8094"/></g>`+poly([P(0,3.2,4.8),P(0,4.6,4.8),P(0,7.2,1.7),P(0,5.8,1.7)],'#fff','opacity=".12"')+(sp===4?wl(4.6,7.4,5.15,5.6,'#a94e40')+wl(4.8,7.2,5.25,5.5,'#f3dfae'):'');
- if(sp===5)h+=wl(2.8,9.4,.9,5.4,'#b98d3e')+wl(3,9.2,1.1,5.2,'#a8c6cd')+N_(9,i=>{const t=[2.8,3.9,2.4,4.4,3.2,2.6,3.7,2.9,4][i];return wl(3+i*.69,3.66+i*.69,1.1,t,i%2?'#4d7181':'#688d99')+N_(3,j=>wl(3.15+i*.69,3.3+i*.69,1.4+j*.4,1.55+j*.4,'#f3dfae'))})+wl(6.05,6.15,1.1,5.2,'#b98d3e');
+ if(sp===5)h+=wl(2.8,9.4,.9,5.4,'#b98d3e')+wl(3,9.2,1.1,5.2,'#6b90a4')+N_(9,i=>{const t=[2.8,3.9,2.4,4.4,3.2,2.6,3.7,2.9,4][i];return wl(3+i*.69,3.66+i*.69,1.1,t,i%2?'#35525f':'#46646f')+N_(3,j=>wl(3.15+i*.69,3.3+i*.69,1.4+j*.4,1.55+j*.4,'#f3dfae'))})+wl(6.05,6.15,1.1,5.2,'#b98d3e');
  // right wall window
- if(sp<3)h+=wr(5.4,8.8,2.5,5,'#e8ddc8')+wr(5.6,7.02,2.7,4.8,'#a9c9ca')+wr(7.18,8.6,2.7,4.8,'#a9c9ca')+wr(5.6,7.02,2.7,3.3,'#7d9a80')+wr(7.18,8.6,2.7,3.05,'#7d9a80')+poly([P(5.2,2),P(8.6,2),P(7.6,7.6),P(4.2,7.6)],'#fff0cc','opacity=".3"');
+ if(sp<3)h+=wr(5.4,8.8,2.5,5,'#e8ddc8')+wr(5.6,7.02,2.7,4.8,'#6d93a4')+wr(7.18,8.6,2.7,4.8,'#6d93a4')+wr(5.6,7.02,2.7,3.3,'#4c7061')+wr(7.18,8.6,2.7,3.05,'#4c7061')+poly([P(5.2,2),P(8.6,2),P(7.6,7.6),P(4.2,7.6)],'#cfe0e8','opacity=".1"');
  else if(sp<5)h+=N_(4,i=>N_(3,j=>wr(5.4+i*1.05,6.35+i*1.05,2.2+j*1.05,3.15+j*1.05,(i+j)%2?tr:'#2f2735')));
  else h+=wr(5.6,9.2,2.6,5,'#a94e40')+`<g transform="translate(${P(7.4,0,3.62)}) skewY(27)"><text text-anchor="middle" font-family="Shrikhand,Georgia,serif" font-size="37" fill="#e8ddc8">B-Side</text></g>`;
  return h}
+/* ---------- What is around the studio ---------- 
+ Drawn once per place on its own layer behind the room. Nobody can go there, it is only for the look */
+const fx=(x,a,b,z,y,f,e)=>poly([P(x,a,z),P(x,b,z),P(x,b,y),P(x,a,y)],f,e),fy=(y,a,b,z,t,f,e)=>poly([P(a,y,z),P(b,y,z),P(b,y,t),P(a,y,t)],f,e); // a wall facing right, and one facing left
+const blob=(x,y,s=1,c=['#3f6b4d','#4d7d59','#5d8f67'])=>at(x,y,0,`<ellipse rx="${30*s}" ry="${13*s}" fill="#14201c" opacity=".28"/><g transform="scale(${s})"><path d="M-4 0h8l-2-44h-4z" fill="#5b4030"/><circle cx="-14" cy="-58" r="22" fill="${c[0]}"/><circle cx="15" cy="-56" r="21" fill="${c[0]}"/><circle cx="0" cy="-78" r="26" fill="${c[1]}"/><circle cx="-8" cy="-84" r="14" fill="${c[2]}" opacity=".7"/></g>`);
+const bush=(x,y,s=1,f='')=>at(x,y,0,`<g transform="scale(${s})"><ellipse rx="24" ry="8" fill="#14201c" opacity=".25"/><circle cx="-11" cy="-8" r="11" fill="#3f6b4d"/><circle cx="11" cy="-8" r="11" fill="#3f6b4d"/><circle cy="-13" r="13" fill="#4d7d59"/>${f?[[-10,-13],[2,-19],[11,-11],[-2,-7]].map(([a,b])=>`<circle cx="${a}" cy="${b}" r="2.400" fill="${f}"/>`).join(''):''}</g>`);
+const lampPost=(x,y)=>at(x,y,0,'<ellipse rx="60" ry="26" fill="#ffe2a0" opacity=".10"/><path d="M0 0V-118" stroke="#20282c" stroke-width="4"/><circle cy="-122" r="26" fill="#ffe2a0" opacity=".22"/><circle cy="-122" r="8" fill="#fff0c8"/>');
+const litWin=(f,a,b,z,t,on=1)=>f(a,b,z,t,'#e8ddc8')+f(a+.12,b-.12,z+.12,t-.12,on?'#f0cf8a':'#4f6f78')+f((a+b)/2-.04,(a+b)/2+.04,z+.1,t-.1,'#e8ddc8')+f(a+.1,b-.1,(z+t)/2-.04,(z+t)/2+.04,'#e8ddc8');
+function car(x,y,c){ // parked along x
+ const w=(a,b)=>at(a,b,.28,'<ellipse rx="9" ry="11" fill="#15131a"/><ellipse rx="4.500" ry="5.500" fill="#8d8494"/>');
+ return flat(x-.1,y-.1,4.8,2.4,'#14201c',0,'opacity=".3"')+box(x,y,.3,4.5,2,.85,c)+box(x+1,y+.12,1.15,2.3,1.76,.75,['#e8ddc8','#6d8f99','#54737d'])+fy(y+2,x+4.1,x+4.45,.6,.85,'#c4513d')+fy(y+2,x+.05,x+.4,.6,.85,'#fff0c8')+w(x+.9,y+2)+w(x+3.6,y+2)}
+const plantPot=(x,y,s=1)=>at(x,y,0,`<g transform="scale(${s})"><ellipse rx="12" ry="5" fill="#000" opacity=".2"/><path d="M-9-16h18l-3 16h-12z" fill="#a95a4a"/><path d="M0-14C-22-24-20-46-12-50-6-40-2-30 0-14 0-38 6-56 16-58 20-42 12-26 0-14z" fill="#567a5c"/></g>`);
+const sofa=(x,y,w,c)=>box(x,y,0,w,1.3,.7,c)+box(x,y,.7,w,.35,.8,c)+box(x,y+.35,.7,.3,.95,.35,c)+box(x+w-.3,y+.35,.7,.3,.95,.35,c);
+const drums=(x,y)=>at(x,y,0,'<ellipse rx="66" ry="28" fill="#8f4a6a" opacity=".55"/><g stroke="#1c1216" stroke-width="1.500"><path d="M-48-4L-44-62M50-2L46-66" stroke="#cfc8d2" stroke-width="2"/><ellipse cx="-44" cy="-62" rx="20" ry="6" fill="#dcb566"/><ellipse cx="46" cy="-66" rx="21" ry="6" fill="#dcb566"/><circle cy="-22" r="24" fill="#a94e40"/><circle cy="-22" r="18" fill="#e8ddc8"/><path d="M-26-52h22v16h-22zM4-52h22v16H4z" fill="#a94e40"/><ellipse cx="-15" cy="-52" rx="11" ry="4" fill="#e8ddc8"/><ellipse cx="15" cy="-52" rx="11" ry="4" fill="#e8ddc8"/><path d="M28-26h24v18H28z" fill="#a94e40"/><ellipse cx="40" cy="-26" rx="12" ry="4.500" fill="#e8ddc8"/><path d="M-46-26h22v12h-22z" fill="#cfc8d2"/><ellipse cx="-35" cy="-26" rx="11" ry="4" fill="#e8ddc8"/></g>');
+const deskSet=(x,y)=>box(x,y,0,.12,1.1,1.3,DARK)+box(x+2,y,0,.12,1.1,1.3,DARK)+box(x-.1,y-.05,1.3,2.35,1.2,.1,PALE)+box(x+.55,y+.2,1.4,1.1,.08,.75,DARK)+fy(y+.28,x+.62,x+1.58,1.48,2.08,'#5f8f86')+box(x+.6,y+.65,1.4,.9,.28,.04,['#8d8494','#6a6070','#5a5260']);
+const doorX=(a,z,c,n)=>wl(a,a+1.7,z,4.4,'#241d29')+wl(a+.12,a+1.58,z,4.28,c)+wl(a+1.25,a+1.42,2.05,2.25,'#cfa24c')+wl(a+.45,a+1.25,3.1,3.6,'#e8ddc8')+(n||'');
+function cityBlock(x,y,w,d,h,c,seed){ // a city building with some lights on
+ let s=poly([P(x,y+d,-30),P(x+w,y+d,-30),P(x+w,y+d,h),P(x,y+d,h)],c[1])+poly([P(x+w,y,-30),P(x+w,y+d,-30),P(x+w,y+d,h),P(x+w,y,h)],c[2])+flat0(x,y,w,d,c[0],h);
+ for(let z=h-1.3,r=0;z>-26;z-=1.7,r++){for(let i=0;i<Math.floor(w/1.1);i++){const on=(i*7+r*5+seed)%4===0;s+=fy(y+d,x+.3+i*1.1,x+.95+i*1.1,z,z+.9,on?'#f0cf8a':'#26414c',on?'':'opacity=".7"')}for(let i=0;i<Math.floor(d/1.1);i++){const on=(i*5+r*3+seed)%5===0;s+=fx(x+w,y+.3+i*1.1,y+.95+i*1.1,z,z+.9,on?'#e0b872':'#1f3640',on?'':'opacity=".7"')}}
+ return s}
+const CITY=[['#4a6a74','#35525d','#2a434d'],['#5b6070','#454a5a','#383c4a'],['#6b5a58','#524443','#433736'],['#3f5f62','#2f4b4f','#263d41']];
+function neighbours(o){ // the rooms next door: the same walls carry on, with low cut walls in between
+ return wl(10,24,0,6,o.l)+wl(10,24,0,.3,o.lt)+wr(10,24,0,6,o.r)+wr(10,24,0,.3,o.rt)+flat(0,10,10,16,o.fa)+N_(15,i=>flat(0,11+i,10,.03,o.fd))+flat(10,0,16,10,o.fb)+N_(15,i=>flat(11+i,0,.03,10,o.fd2||o.fd))+flat(10,10,16,16,o.fc||o.fa)+shade([P(0,10),P(0,24),P(0,24,6),P(0,10,6)],'wa')
+ +o.right+o.left}
+const lowWalls=(c,sp)=>box0(0,10,0,10.3,.3,.55,c)+box0(10,0,0,.3,10,.55,c);
+function outside(sp){
+ let h='';const w0=(a,b,z,t,f,e)=>fy(0,a,b,z,t,f,e);
+ if(sp===1){ // a quiet street: the garage belongs to the house next to it
+  h+=flat(-45,-45,100,100,'#46664f')+N_(24,i=>flat(-44+i*4,-45,2,100,'#4b6c54'));
+  h+=flat(-15,-45,6,100,'#4b4f55')+N_(26,i=>flat(-12.1,-44+i*4,.2,2,'#cfc8b0'))+flat(-9,-45,1.4,100,'#8f9088')+N_(50,i=>flat(-9,-45+i*2,1.4,.05,'#74756e'));
+  h+=flat(-9,2.8,9,7,'#9a978b')+N_(2,i=>flat(-6+i*3,2.8,.06,7,'#7f7c71'))+flat(-9,.6,5,1.2,'#a39f91')+flat(-4.9,.05,1.7,1.7,'#a39f91');
+  h+=N_(14,i=>box(4.8+i*1.35,-9.2,0,1.25,.12,1.9,['#d9cdb8','#b8ab95','#9c907c']))+blob(8,-5.5,1.25)+blob(17,-6,1.4)+blob(-7.8,-4,1.1);
+  // the house
+  const S1='#c9bda4',S2='#a99c84';h+=fy(0,-6.5,4.6,0,5.6,S1)+N_(13,i=>fy(0,-6.5,4.6,.42*i+.36,.42*i+.4,'#b0a48c'))+fx(4.6,-9,0,0,5.6,S2)+N_(13,i=>fx(4.6,-9,0,.42*i+.36,.42*i+.4,'#92866f'));
+  h+=litWin(w0,-6,-4.95,1.9,4.2)+litWin(w0,-2.6,-.7,1.9,4.2)+w0(-4.7,-3.2,0,3.9,'#e8ddc8')+w0(-4.55,-3.35,0,3.75,'#a94e40')+w0(-4.3,-3.6,2.5,3.4,'#f0cf8a')+w0(-3.62,-3.48,1.7,1.9,'#cfa24c')+box(-4.9,0,0,1.9,.8,.22,['#a39f91','#85816f','#747060'])+litWin((a,b,z,t,f)=>fx(4.6,a,b,z,t,f),-3.6,-1.8,2,4.3)+litWin((a,b,z,t,f)=>fx(4.6,a,b,z,t,f),-7,-5.2,2,4.3,0);
+  h+=poly([P(-7.1,.6,5.3),P(5.2,.6,5.3),P(5.2,-4.5,8.4),P(-7.1,-4.5,8.4)],'#6d4a42')+N_(6,i=>{const k=i/6;return poly([P(-7.1,.6-5.1*k,5.3+3.1*k),P(5.2,.6-5.1*k,5.3+3.1*k),P(5.2,.6-5.1*k-.08,5.3+3.1*k+.05),P(-7.1,.6-5.1*k-.08,5.3+3.1*k+.05)],'#5a3b35')})+poly([P(5.2,.6,5.3),P(5.2,-9.6,5.3),P(5.2,-4.5,8.4)],'#8c7f68')+fy(.6,-7.1,5.2,5.1,5.35,'#e8ddc8')+box(-1.6,-3.4,6.4,1.1,1.1,2.6,['#9a6a58','#844f42','#6f4238']);
+  h+=at(-3,.15,3.6,'<circle r="24" fill="#ffe2a0" opacity=".25"/><rect x="-4" y="-7" width="8" height="12" rx="2" fill="#fff0c8"/>')+bush(-5.6,.7,.8,'#d9a0a0')+bush(-1.7,.7,.9)+bush(-.6,.7,.7,'#e0c070');
+  h+=car(-7.6,4.7,['#5f8a8c','#456a6d','#38585b'])+lampPost(-8,11.5)+blob(-6,13.5,1.15)+bush(-1.2,10.6,.9);
+  // the yard on the near sides
+  h+=blob(15,.5,1.2)+bush(11.2,1.2,1,'#d9a0a0')+bush(11.2,3.2,.85)+bush(11.3,8.2,.9,'#e0c070')+blob(17.5,7,1.1)+N_(7,i=>flat(11.2+(i%2)*.3,4.2+i*.0+i*1.3,.9,.8,'#9a978b'));
+  h+=box(1.2,10.7,0,.8,.8,1.35,['#7b8a88','#5d6b69','#4c5957'])+box(2.3,10.7,0,.8,.8,1.35,['#7b8a88','#5d6b69','#4c5957'])+at(14,5.2,0,'<path d="M-26 0L-14-62M-2 0L-14-62M30-8L42-70M54-8L42-70M-14-62L42-70" stroke="#a94e40" stroke-width="4" fill="none"/><path d="M4-64L6-22M18-66L20-24" stroke="#cfc8d2" stroke-width="1.500"/><path d="M2-20h22" stroke="#cfa24c" stroke-width="4"/>')+bush(5,11.2,.8)+bush(8.2,11.3,1,'#d9a0a0')}
+ else{
+  // the town outside the building
+  h+=flat(-45,-45,100,100,sp<3?'#3d4a4c':'#22363f',-30);
+  if(sp<5)h+=flat(-45,-45,100,100,sp===2?'#41494c':'#33454c')+flat(-7,-45,4.5,100,'#363c42')+flat(-45,-7,100,4.5,'#363c42')+N_(22,i=>flat(-4.9,-44+i*4,.16,2,'#a79f88')+flat(-44+i*4,-4.9,2,.16,'#a79f88'))+N_(5,i=>cityBlock(-17-(i%2)*2,-14+i*8.5,7,7,6+(i*3%4)*1.5,CITY[(i+sp)%4],i+sp))+N_(4,i=>cityBlock(-4+i*9,-17-(i%2),7.5,7,6+(i*5%3)*1.8,CITY[(i+sp+2)%4],i*3+sp))+cityBlock(-17,-17,8,8,9,CITY[sp%4],2)+(sp===2?car(3,-6.6,['#a94e40','#8a4338','#6f342b']):car(4,-6.6,['#cfa24c','#a8823a','#8f6e30']));
+  else h+=N_(6,i=>cityBlock(-20+(i%2)*4,-22+i*9,7,7,-2+(i*7%5)*2.6,CITY[i%4],i))+N_(5,i=>cityBlock(-7+i*9,-19-(i%2)*4,7,7,-1+(i*5%4)*2.8,CITY[(i+2)%4],i*3))+cityBlock(-13,-13,7,7,9,CITY[1],1);
+  if(sp===2)h+=neighbours({l:'#7c7f6a',lt:'#565848',r:'#8f927b',rt:'#676a57',fa:'#a08a6c',fd:'#8c785c',fb:'#9a8368',
+   left:litWin((a,b,z,t,f)=>wl(a,b,z,t,f),11.5,14,2.4,4.8,0)+wl(15.5,17.3,2.6,4.6,'#cfa24c')+wl(15.7,17.1,2.8,4.4,'#a94e40')+flat(2,12.5,5,4,'#cfc3a8')+at(4,13.4,0,'<path d="M-20 0L0-92 20 0M0-92V-10" stroke="#8b5c3a" stroke-width="3.500" fill="none"/><path d="M-25-82h50v46h-50z" fill="#f3ecdd"/><circle cx="-6" cy="-60" r="10" fill="#cfa24c"/><path d="M-25-46q14-12 26-4t24-6v20h-50z" fill="#567a5c"/><path d="M-28-34h56" stroke="#8b5c3a" stroke-width="4"/>')+box(6.6,12.6,0,1.2,1.2,1.2,WOOD)+at(7.2,13.1,1.2,'<path d="M-12-1h7v-10h-7zM-2 3h7v-10h-7zM7-2h7v-10H7z" fill="#e8ddc8"/><path d="M-12-6h7v5h-7z" fill="#a94e40"/><path d="M-2-2h7v5h-7z" fill="#3f6478"/><path d="M7-7h7v5H7z" fill="#cfa24c"/>')+plantPot(1,11.2,1),
+   right:wr(11.5,15.5,.8,5,'#3a3440')+wr(11.7,15.3,1,4.8,'#93b1b5')+wr(12.8,13.2,1,4.8,'#fff','opacity=".18"')+N_(1,()=>wr(11,16,2.1,2.25,'#8b5c3a'))+flat(12,3,4.6,3.6,'#a95a4a')+at(17,2.2,0,'<path d="M-10 0V-40h20V0" fill="#4b4050"/><circle cy="-26" r="6" fill="#8d8494"/>')+plantPot(11.2,8.6,1)+box(13,7.6,0,2.6,.7,.8,WOOD)});
+  if(sp===3)h+=neighbours({l:'#5f4a3c',lt:'#3c2a1e',r:'#73584a',rt:'#4b3628',fa:'#5f4640',fd:'#50392f',fb:'#7a6350',fd2:'#6a5443',
+   left:N_(10,i=>wl(10.6+i*.7,10.95+i*.7,.3,6,'#4e3b30'))+flat(1.5,11.6,7,5.4,'#8f4a6a')+drums(5,14)+box(1.2,11.4,0,1.5,1.1,1.7,DARK)+front(1.35,12.5,1.2,.2,1.2,'#a88e6d')+at(8.3,12.4,0,'<path d="M-14 2L0-4 14 2M0-4V-90" stroke="#1d181f" stroke-width="3" fill="none"/><circle cy="-94" r="6" fill="#b9b0bf"/>'),
+   right:wr(11.4,14.4,2.6,4.8,'#e8ddc8')+wr(11.6,14.2,2.8,4.6,'#a94e40')+wr(12.2,13.6,3.5,3.9,'#e8ddc8')+sofa(12,1,4,['#a95a4a','#8a4338','#6f342b'])+flat(12,3,4,3,'#cfa95a')+box(13,3.8,0,1.8,1.1,.6,WOOD)+plantPot(11,1,1.1)+box(11.5,7,0,4,.9,1.6,WOOD)+at(13,7.4,1.6,'<path d="M-8 0h16v-16h-16z" fill="#2f2735"/><path d="M-6-14h12v9h-12z" fill="#5f8f86"/>')});
+  if(sp===4)h+=neighbours({l:'#41697a',lt:'#1f3c47',r:'#527f8f',rt:'#284a57',fa:'#a98f72',fd:'#957c61',fb:'#9a8a78',fd2:'#877866',
+   left:N_(4,i=>wl(11+i*2.4,12.8+i*2.4,1.6,5.2,'#2f4c59')+wl(11.2+i*2.4,12.6+i*2.4,1.8,5,'#38596a'))+flat(1.2,11.4,7.6,5.8,'#a04d3f')+N_(3,i=>box([2.1,5.3,3.6][i],[13.8,13.8,11.9][i],0,.18,.18,.9,DARK))+box(2,11.8,.9,3.6,2.3,.5,['#2f2735','#1d181f','#15131a'])+poly([P(2,11.8,1.4),P(2,14.1,1.4),P(3.4,14.1,3.2),P(3.4,11.8,3.2)],'#3a333e')+box(5.6,12,.9,.55,2,.3,PALE)+at(7.6,14.6,0,'<path d="M-14 2L0-4 14 2M0-4V-84L-22-100" stroke="#1d181f" stroke-width="3" fill="none"/><rect x="-32" y="-112" width="13" height="22" rx="6" fill="#dcb566"/>')+box(1,16.4,0,1.6,1,1.5,DARK),
+   right:wr(11.6,13.2,0,4.2,'#a94e40')+wr(11.8,13,1.4,4,'#f0cf8a')+N_(6,i=>wr(11.9+(i%2)*.55,12.3+(i%2)*.55,1.6+Math.floor(i/2)*.8,2.1+Math.floor(i/2)*.8,['#a94e40','#3f6478','#567a5c'][i%3]))+box(14.5,.4,0,1.4,1.4,1.4,['#cfa24c','#a8823a','#8f6e30'])+box(14.5,.4,1.4,1.4,.8,1.7,['#cfa24c','#2f2735','#8f6e30'])+fy(1.2,14.65,15.75,1.7,2.8,'#5f8f86')+sofa(11.6,4.2,3.6,['#3f6478','#2f4f60','#264250'])+flat(11.6,6,4,2.6,'#ddd2bd')+box(12.6,6.7,0,1.8,1.1,.55,WOOD)+plantPot(16.4,4.4,1.2)});
+  if(sp===5)h+=neighbours({l:'#b9ab90',lt:'#94784a',r:'#cbbfa6',rt:'#a78a58',fa:'#5a4a54',fd:'#4d3e49',fb:'#8a7a66',fd2:'#786954',
+   left:N_(4,i=>wl(11+i*3.1,13.7+i*3.1,1,5.2,'#b98d3e')+wl(11.15+i*3.1,13.55+i*3.1,1.15,5.05,'#7fa3ad'))+deskSet(1.5,11.8)+deskSet(5.6,11.8)+deskSet(1.5,15)+deskSet(5.6,15)+plantPot(.8,11,1.2),
+   right:wr(11,20,1,5.4,'#b98d3e')+wr(11.2,19.8,1.2,5.2,'#6f97a3')+N_(3,i=>wr(13.3+i*2.2,13.45+i*2.2,1.2,5.2,'#b98d3e'))+flat(11.6,2.6,6,4.6,'#a04d3f')+box(12.6,3.4,0,3.8,2,1.1,PALE)+N_(3,i=>box(12.9+i*1.2,2.4,0,.8,.7,.7,DARK)+box(12.9+i*1.2,5.9,0,.8,.7,.7,DARK))+plantPot(11,1,1.3)+plantPot(18.4,1,1.3)+box(11.4,8,0,4.4,.8,1.7,WOOD)})}
+ return defs().replace(/id="/g,'id="z').replace(/url\(#/g,'url(#z')+`<g>${h.replace(/url\(#/g,'url(#z')}</g><rect x="-1400" y="-900" width="2800" height="2000" fill="#12363a" opacity=".16"/><rect x="-1400" y="-900" width="2800" height="2000" fill="url(#vig)"/><defs><radialGradient id="vig" gradientUnits="userSpaceOnUse" cx="0" cy="70" r="760" gradientTransform="matrix(1 0 0 .72 0 20)"><stop offset=".5" stop-color="#0d2628" stop-opacity="0"/><stop offset="1" stop-color="#0d2628" stop-opacity=".62"/></radialGradient></defs>`}
 function room(){
- const [eq,mic,spk,sp]=S.lv,rug=LOOK[sp-1][6];let h=shell(sp);
+ if($('out')._sp!==S.lv[3]){$('out')._sp=S.lv[3];$('out').innerHTML=outside(S.lv[3])}
+ const [eq,mic,spk,sp]=S.lv,rug=LOOK[sp-1][6];let h=shell(sp)+(sp>1?lowWalls([['#a8977a','#7c6d57','#6a5c49'],['#a8977a','#5c4636','#4a372a'],['#c9c0b0','#3b5e6d','#2f4d5a'],['#efe6d4','#b9ab90','#a3957a']][sp-2]):'');
  // posters become gold records
  const gold=Math.min(3,S.songs.filter(r=>best(r)&&best(r)<=10).length);
  h+=wl(.7,2.4,2.5,4.9,sp>2?'#2a2230':'#2f5b60')+wl(.9,2.2,2.7,4.7,gold?'#e8ddc8':'#cfa24c')+`<g transform="translate(${P(0,1.55,3.8)}) skewY(-27)"><circle r="17" fill="${gold?'#c89b3e':'#2a2230'}"/><circle r="6" fill="#a94e40"/></g>`;
@@ -963,7 +1022,7 @@ function room(){
  // amp and cat
  h+=turntable()+amp();
  h+=flat(2.6,3,5.4,5,rug[0])+flat(2.9,3.3,4.8,4.4,rug[1])+flat(3.15,3.55,4.3,3.9,rug[2])+fringe(rug[0]);
- h+=at(9.2,1.9,0,guitar())+N_(3,i=>`<g id="o_cup${i}">${at(...[[5.86,.86],[5.86,.5],[5.86,.22]][i],1.9,MUG)}</g>`)+`<g id="o_broom">${at(4.62,.32,0,'<ellipse rx="9" ry="3" fill="#1c1216" opacity=".2"/><path d="M0-14L3-92" stroke="#b58159" stroke-width="2.200"/><path d="M-7-16h14l3 14h-20z" fill="#cfa24c"/><path d="M-5-12v9M0-12v9M5-12v9" stroke="#8a6a2c"/>')}</g>`+N_(2,i=>`<g id="o_tamb${i}">${at(5.12,.02,[2.35,2.75][i],'<circle r="8" fill="none" stroke="#b58159" stroke-width="3"/><path d="M-8 0h.1M8 0h.1M0-8v.1M0 8v.1M-5.700-5.700v.1M5.700 5.700v.1" stroke="#e8d28a" stroke-width="4" stroke-linecap="round"/><circle cy="-9" r="1" fill="#1c1216"/>')}</g>`);
+ h+=at(9.2,1.9,0,guitar())+N_(3,i=>`<g id="o_cup${i}">${at(...[[5.86,.86],[5.86,.5],[5.86,.22]][i],1.9,MUG)}</g>`)+`<g id="o_broom">${at(9.6,.35,0,'<ellipse rx="9" ry="3" fill="#1c1216" opacity=".2"/><path d="M0-14L3-92" stroke="#b58159" stroke-width="2.200"/><path d="M-7-16h14l3 14h-20z" fill="#cfa24c"/><path d="M-5-12v9M0-12v9M5-12v9" stroke="#8a6a2c"/>')}</g>`+N_(2,i=>`<g id="o_tamb${i}">${at(.02,2.6,[2.45,2.95][i],'<circle r="8" fill="none" stroke="#b58159" stroke-width="3"/><path d="M-8 0h.1M8 0h.1M0-8v.1M0 8v.1M-5.700-5.700v.1M5.700 5.700v.1" stroke="#e8d28a" stroke-width="4" stroke-linecap="round"/><circle cy="-9" r="1" fill="#1c1216"/>')}</g>`);
  // cables across the floor
  h+=`<path d="M${P(8.9,5.4)}C${P(9.1,7)} ${P(7.2,7.6)} ${P(5.2,6.9)}M${P(3.1,1.9)}C${P(4.4,1.6)} ${P(4.6,3)} ${P(5.6,2.3)}S${P(8.2,2.6)} ${P(9.2,1.9)}" fill="none" stroke="#1c1216" stroke-width="1.8" stroke-linecap="round" opacity=".75"/>`;
  if(eq>2)h+=rack(eq)+synths(eq);
