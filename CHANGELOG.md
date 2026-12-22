@@ -2,6 +2,13 @@
 
 What changed in each test build, newest first. The game's Settings screen shows which build you have.
 
+## Test build 4 (December 21, 2026)
+
+- New bug log: the game remembers errors and your last clicks so problems are easier to fix.
+- Report a bug, in Settings, lets you write what happened, then copy the report or save it as a file to send.
+- A message appears if the game notices an error on its own.
+- If the game cannot start, it now shows the details instead of an empty screen.
+
 ## Test build 3 (December 21, 2026)
 
 - Themes on the New song screen now use three colors: gold for a great match, red for a bad one, and orange for a pairing used in your last three songs.

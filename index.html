@@ -92,7 +92,7 @@ input[type=range]{width:100%;height:34px;accent-color:var(--red);margin:0}
 .big{font-weight:800;font-size:50px;line-height:1;margin:18px 0;color:var(--red)}.big span{display:block;font:800 16px Figtree,sans-serif;color:var(--ink);margin-top:8px}
 .item .th{width:104px;height:92px;background:#d9d0bf;border-radius:12px;padding:4px}.item.next{background:var(--soft);border-radius:14px;padding:10px;margin-top:4px}.item.next .th{background:var(--paper)}
 .moves{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:16px 0}.moves div{background:var(--soft);border-radius:14px;padding:10px;text-align:center}.moves .th{width:100%;height:150px}
-.sum{font-size:20px}.how{list-style:none;counter-reset:h;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px}.how li{counter-increment:h;position:relative;background:var(--soft);border-radius:12px;padding:10px 14px 11px 50px;font-size:15px;line-height:1.35}.how b{display:block;font-size:16px}.how li::before{content:counter(h);position:absolute;left:13px;top:11px;width:26px;height:26px;border-radius:50%;background:var(--teal);color:#fff;font-weight:800;font-size:14px;display:grid;place-items:center}#dlg .hint2{margin-top:14px;font-size:14px;color:var(--mute)}#crisis button.go{text-align:left}#crisis button[data-e=ok]{text-align:center}
+.sum{font-size:20px}#bugtext{width:100%;min-height:110px;margin-top:6px;border:2px solid var(--soft);border-radius:12px;padding:10px 12px;background:#fff;font:16px/1.4 Figtree,system-ui,sans-serif;color:var(--ink);resize:vertical}#dlg .lab{display:block;font-weight:800;margin-top:16px}#dlg .bugn{margin-top:10px;font-size:14px;color:var(--mute)}.how{list-style:none;counter-reset:h;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px}.how li{counter-increment:h;position:relative;background:var(--soft);border-radius:12px;padding:10px 14px 11px 50px;font-size:15px;line-height:1.35}.how b{display:block;font-size:16px}.how li::before{content:counter(h);position:absolute;left:13px;top:11px;width:26px;height:26px;border-radius:50%;background:var(--teal);color:#fff;font-weight:800;font-size:14px;display:grid;place-items:center}#dlg .hint2{margin-top:14px;font-size:14px;color:var(--mute)}#crisis button.go{text-align:left}#crisis button[data-e=ok]{text-align:center}
 #dlg.wide{width:min(1040px,100%);padding-top:0}.cathead{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:4px 14px;background:var(--paper);padding:18px 0 12px}#dlg .cathead h2{margin:0;flex:none}.cathead span{font-size:14px;color:var(--mute)}.x{margin-left:auto;flex:none;width:44px;padding:0;display:grid;place-items:center}.x svg{width:18px;height:18px}
 .songs{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:8px}.songs>div{display:flex;align-items:center;gap:10px;background:var(--soft);border-radius:10px;padding:7px 12px 7px 7px}.songs svg{width:42px;height:42px;flex:none;border-radius:5px}#dlg .songs p{flex:1;margin:0;font-size:13px;line-height:1.3;color:var(--mute)}.songs p b{display:block;font-size:14px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.songs button{min-height:36px;padding:4px 10px;font-size:13px;background:var(--sun);flex:none}.songs em{font-size:13px;font-style:normal;font-weight:600}#notes ul{margin:6px 0 0;padding-left:18px}#notes button{width:100%;min-height:38px;margin-top:9px;font-size:14px;padding:5px}
 .chart{display:grid;gap:4px;margin-top:14px}.chart.full{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));margin-top:0;gap:5px 8px}.chart>div{display:grid;grid-template-columns:34px 44px minmax(0,1fr);align-items:center;gap:6px;background:var(--soft);border-radius:9px;padding:6px 10px}.chart>div>b{font-size:18px;text-align:right;font-variant-numeric:tabular-nums}.chart i{font-style:normal;font-size:13px;text-align:center;color:var(--mute);white-space:nowrap}.chart .up{color:#1d6a53}.chart .down{color:#b3301b}#dlg .chart p{margin:0;font-size:13px;line-height:1.3;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chart p b{display:block;font-size:15px;color:var(--ink);overflow:hidden;text-overflow:ellipsis}.chart .me{background:var(--sun)}#dlg .chart .me p,.chart .me i{color:var(--ink)}#dlg .say{margin-top:14px}.say span{display:block;font-size:14px;color:var(--mute)}
@@ -113,9 +113,31 @@ input[type=range]{width:100%;height:34px;accent-color:var(--red);margin:0}
 <div id="pop" role="menu" aria-label="Studio menu" hidden><button class="go" id="bmain" role="menuitem"></button><button id="bup" role="menuitem"></button><button id="bstaff" role="menuitem"></button><button id="bbills" role="menuitem">Bills</button><button id="bres" role="menuitem">Research</button><button id="bchart" role="menuitem">Jukebox 100</button><button id="bcat" role="menuitem">Catalog</button><button id="bmenu" role="menuitem">Settings</button><span id="gtext"></span></div>
 <div id="veil" hidden><div id="dlg" role="dialog" aria-modal="true" aria-labelledby="dh" tabindex="-1"></div></div>
 <script>
+/* Bug log: remembers errors and the last clicks on this computer only. Nothing is sent anywhere by itself */
+window.BUGS=(()=>{
+ const K='bside-bug-log',clean=s=>String(s||'').replace(/(file|https?|blob):[^\s)]*?([^\/\s):]*)(:\d+:\d+)/g,'game$3').replace(/(file|https?|blob):\/\/\S+/g,'game'); // no folder names, since they can hold somebody's name
+ let log={a:[],e:[]};try{const x=JSON.parse(localStorage.getItem(K));if(x&&x.a&&x.e)log=x}catch(e){}
+ const keep=()=>{try{localStorage.setItem(K,JSON.stringify(log))}catch(e){}},now=()=>new Date().toLocaleString(),B={ready:0,info:()=>({}),state:()=>null,tell:()=>{}};
+ const when=()=>{try{return B.info().date||''}catch(e){return''}};
+ B.did=t=>{log.a.push(when()+' '+t);log.a=log.a.slice(-40);keep()};
+ B.oops=(m,st)=>{m=clean(m).slice(0,300);const l=log.e.find(x=>x.m===m&&x.b===B.build);if(l){l.n++;if(l.n<5||l.n%200===0)keep();return}
+  log.e.push({m,s:clean(st).split('\n').slice(0,6).join('\n').slice(0,700),t:now(),g:when(),b:B.build,n:1});log.e=log.e.slice(-10);keep();try{B.tell()}catch(e){}};
+ addEventListener('error',e=>{if(e.message)B.oops(e.message,e.error&&e.error.stack)});addEventListener('unhandledrejection',e=>B.oops('Promise: '+(e.reason&&e.reason.message||e.reason),e.reason&&e.reason.stack));
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(b){const h=document.querySelector('#veil:not([hidden]) #dh');B.did((h?h.textContent.slice(0,40)+' > ':'')+(b.getAttribute('aria-label')||b.textContent).trim().replace(/\s+/g,' ').slice(0,50))}},true);
+ B.count=()=>log.e.length;
+ B.report=(said,full)=>{let i={};try{i=B.info()}catch(e){}
+  const head=['B-Side Records bug report','What happened: '+(said||'(not filled in)'),'',...Object.entries({'Test build':B.build,Sent:now(),...i}).map(([k,v])=>(k==='date'?'Game date':k)+': '+v)],
+   errs=log.e.slice().reverse().map(x=>`- ${x.m}${x.n>1?' (x'+x.n+')':''} [build ${x.b}, ${x.g}, ${x.t}]`+(full&&x.s?'\n'+x.s:'')),acts=log.a.slice(full?-40:-10).map(x=>'- '+x);
+  let t=[...head,'','Errors: '+(errs.length||'none recorded'),...(full?errs:errs.slice(0,3)),'','Last clicks:',...acts].join('\n');
+  if(full){let s='';try{s=JSON.stringify(B.state())}catch(e){}t+='\n\nSave data (for finding the bug):\n'+s}else t=t.slice(0,1900);return t};
+ // if the game never starts, say so instead of leaving an empty screen
+ setTimeout(()=>{if(B.ready)return;const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:99;background:#12363a;color:#fbf6ec;padding:32px;font:16px/1.5 system-ui;overflow:auto';const h=document.createElement('p'),x=document.createElement('pre');h.textContent='The game could not start. Please copy the text below and send it to whoever gave you the game. Your save is still there.';x.textContent=B.report('The game did not start');x.style.whiteSpace='pre-wrap';d.append(h,x);document.body.append(d)},4000);
+ return B})();
+</script>
+<script>
 {
 /* ---------- Game data: change these to tune the game ---------- */
-const BUILD=3; // shown in Settings, so testers can say which version they played
+const BUILD=4; // shown in Settings, so testers can say which version they played
 const CFG={start:8000,yearMs:600000,years:50,beats:8,stageWeeks:4,grace:2,cushion:.3,moveAgain:24,rescueYears:5,caps:[10,8,6,4]};
 const STAGES=[
  {n:'Writing',s:[['Lyrics','The words and the story',.9],['Melody','The tune people hum',.7],['Hook','The part that gets stuck in your head',.6]]},
@@ -915,10 +937,17 @@ function askCatalog(){
 const chartRow=(e,i)=>{const d=e.p?e.p-i-1:null;return `<div class="${e.me?'me':''}"><b>${i+1}</b><i class="${d>0?'up':d<0?'down':''}">${d===null?'New':d>0?'\u25b2 '+d:d<0?'\u25bc '+-d:'\u2013'}</i><p><b>${esc(e.t)}</b>${esc(e.a)}, ${GENRES[e.g].n}</p></div>`};
 function askChart(){const c=chart(),me=c.filter(e=>e.me).length;
  open(`<div class="cathead"><h2 id="dh">Jukebox 100</h2><span>${me?me+' of your songs this week':'None of your songs this week'}</span><button class="x" data-a="close" aria-label="Close"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div><div class="chart full">${c.map(chartRow).join('')}</div>`,'wide')}
-function askMenu(){open(`<h2 id="dh">Settings</h2><p>The game saves by itself in this browser. Time stops while a menu like this is open.</p><p>Test build ${BUILD}</p>${[['vs','Sound','Clicks, points, chart results and money'],['vm','Music','Background music that changes with the decades']].map(([k,n,d])=>`<div class="sl"><label for="${k}"><span>${n}</span><em id="${k}n">${S[k]?S[k]+'%':'Off'}</em></label><input type="range" id="${k}" data-vol="${k}" min="0" max="100" step="5" value="${S[k]}"><p>${d}</p></div>`).join('')}${acts(btn('ask','Start over')+btn('how','How to play')+btn('close','Back to the studio',1))}`)}
+function askMenu(){open(`<h2 id="dh">Settings</h2><p>The game saves by itself in this browser. Time stops while a menu like this is open.</p><p>Test build ${BUILD}</p>${[['vs','Sound','Clicks, points, chart results and money'],['vm','Music','Background music that changes with the decades']].map(([k,n,d])=>`<div class="sl"><label for="${k}"><span>${n}</span><em id="${k}n">${S[k]?S[k]+'%':'Off'}</em></label><input type="range" id="${k}" data-vol="${k}" min="0" max="100" step="5" value="${S[k]}"><p>${d}</p></div>`).join('')}${acts(btn('ask','Start over')+btn('how','How to play')+btn('bug','Report a bug')+btn('close','Back to the studio',1))}`)}
 /* Shown once, before somebody's first song, and any time from Settings */
 const HOW=[['Open the menu','Click anywhere in the studio.'],['Make a song','Pick a genre and a theme that go well together.'],['Set the sliders','Put your time where that genre needs it most.'],['Fix the bad takes','Wait until Bad is 0, then release your song.'],['Climb the Jukebox 100','The higher a song charts, the more money and fans you get.'],['Learn what works','Hire an assistant to study your songs. Gold themes are a great match, red ones are not, and orange means you used it recently.'],['Keep up with the times','Buy upgrades as they come out, or your songs get stuck lower on the chart.'],['Pay your bills','Rent and staff pay go out every month. Too much debt closes the label.']];
 const HOWSEEN='bside-how-to-play';
+function askBug(){const n=BUGS.count();
+ open(`<h2 id="dh">Report a bug</h2><p>Write what happened, then send the report to whoever gave you the game. It includes your last clicks and how your label is doing.</p><label class="lab" for="bugtext">What happened?</label><textarea id="bugtext" maxlength="600" placeholder="Example: I pressed Release it and nothing happened"></textarea><p class="bugn" id="bugn">${n?`The game noticed ${n} error${n>1?'s':''} on its own. ${n>1?'They are':'It is'} in the report.`:'The game has not noticed any errors on its own.'}</p>${acts(btn('settings','Back')+btn('bugcopy','Copy report',!canSave)+(canSave?btn('bugsave','Save report',1):''))}`)}
+const canSave=location.protocol==='file:'; // the web version cannot save files, so it only offers Copy
+function bugDone(t){$('bugn').textContent=t}
+function bugCopy(){const t=BUGS.report($('bugtext').value.trim()),ok=()=>bugDone('Copied. Paste it in a message.'),old=()=>{const x=document.createElement('textarea');x.value=t;$('dlg').append(x);x.select();let k=false;try{k=document.execCommand('copy')}catch(e){}x.remove();k?ok():bugDone('Copying was blocked. Try Save report, or send a screenshot of this screen.')};
+ navigator.clipboard?.writeText?navigator.clipboard.writeText(t).then(ok,old):old()}
+function bugSave(){const a=document.createElement('a'),d=new Date();a.href=URL.createObjectURL(new Blob([BUGS.report($('bugtext').value.trim(),1)],{type:'text/plain'}));a.download=`B-Side bug report ${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.txt`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);bugDone('Saved to your Downloads folder. Send that file.')}
 function askHow(first){open(`<h2 id="dh">How to play</h2><ol class="how">${HOW.map(h=>`<li><b>${h[0]}</b>${h[1]}</li>`).join('')}</ol>${acts(first===true?btn('first','Make my first song',1):btn('settings','Back',1))}`)}
 function intro(){open(`<h2 id="dh">Welcome to the garage</h2><p>It's January 1970. You have ${cash(CFG.start)}, a used tape deck and a cat who hates drums. You have 50 years to turn B-Side Records into a legend.</p><div class="note"><b>A word about that mic</b><p>It has survived three weddings and a flood. Start saving for a better one: new gear comes out as the years go by, and listeners notice when a studio falls behind.</p></div>${acts(btn('intro','Next',1))}`)}
 const ACT={close,study(){study(S.songs.length-1);close()},hire:askHire,staff:askStaff,
@@ -930,7 +959,7 @@ up:askUp,rel:release,
  stage(){sfx('tape');S.song.wait=0;save();close()},
  intro(){let seen=0;try{seen=localStorage.getItem(HOWSEEN)}catch(e){}if(seen)ACT.first();else askHow(true)},
  first(){try{localStorage.setItem(HOWSEEN,1)}catch(e){}S.intro=1;save();askSong()},
- how:()=>askHow(),settings:askMenu,
+ how:()=>askHow(),bug:askBug,bugcopy:bugCopy,bugsave:bugSave,settings:askMenu,
  ask(){open(`<h2 id="dh">Start over?</h2><p>This erases your current label and all of its songs.</p>${acts(btn('close','Keep my label')+btn('new','Erase and start over',1))}`)},
  new(){const {vs,vm}=S;S=fresh();S.tick=0;S.vs=vs;S.vm=vm;N=null;clock=0;save();draw();intro()}};
 $('dlg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(!d.u&&d.a!=='move'&&d.a!=='rel'&&d.a!=='stage')sfx('click');
@@ -968,7 +997,10 @@ function start(d){
  let x=d&&d.S;if(!x)try{x=JSON.parse(localStorage.getItem(KEY))}catch(e){}
  if(x&&x.v===2&&!x.sv)(x.songs||[]).forEach(r=>r.studied=1); // older saves already got these notes
  if(x&&x.v===2){S=Object.assign(fresh(),x);if(x.mute&&x.vs==null)S.vs=S.vm=0}S.tick=S.tick||0;
- draw();if(!S.intro)intro();else pending()}
+ draw();if(!S.intro)intro();else pending();BUGS.ready=1}
+BUGS.build=BUILD;BUGS.state=()=>S;let told=0;
+BUGS.info=()=>({date:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][Math.floor(S.week%48/4)]+' '+yearNow()+' week '+(S.week%4+1),Cash:cash(S.cash),Fans:num(S.fans),Songs:S.songs.length,'Gear levels':S.lv.join(', '),Staff:S.staff.length+(S.asst?' and an assistant':''),'Song in progress':S.song?GENRES[S.song.genre].n+' / '+THEMES[S.song.theme].n+', stage '+(S.song.stage+1):'none',Speed:S.speed?S.speed+'x':'paused',Window:innerWidth+' x '+innerHeight,System:(navigator.userAgent.match(/Windows NT [\d.]+|Mac OS X|Android|iPhone|Linux/)||['unknown'])[0]+', '+(navigator.userAgent.match(/(Edg|Chrome|Firefox|Version)\/[\d]+/)||[''])[0]});
+BUGS.tell=()=>{if(told||!BUGS.ready)return;told=1;notify('Something went wrong','The game saved the details. Open Settings and choose Report a bug to send them.')};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({S}));
 hot?.ready?hot.ready(start):start(hot?.data??{});
 }
