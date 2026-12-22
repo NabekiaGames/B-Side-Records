@@ -2,6 +2,14 @@
 
 What changed in each test build, newest first. The game's Settings screen shows which build you have.
 
+## Test build 9 (December 21, 2026)
+
+- Mixing: the sliders on the desk now really move, pushed by your producer's hands. The meters and screens move too.
+- Typing: your assistant sits up to the desk with both hands on the keys, and uses a mouse.
+- Writing: the pen follows the lines on the paper, and staff write in a notebook.
+- Recording: singers stand right at the mic, and the keyboard player plays the actual keys.
+- Guitar: people walk over, pick it up, play it and put it back. Alone in the garage, you sing first and then play. Staff also play it in their free time.
+
 ## Test build 8 (December 21, 2026)
 
 - Press Escape to open or close the studio menu.

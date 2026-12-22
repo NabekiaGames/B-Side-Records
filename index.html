@@ -41,7 +41,7 @@ main{flex:1;position:relative;overflow:hidden;background:radial-gradient(circle 
 #toast{display:none;position:absolute;right:12px;bottom:12px;max-width:240px;background:var(--sun);border-radius:12px;padding:10px 14px;font-weight:600;font-size:15px}
 #toast:empty{display:none}
 .bob{animation:bob .9s ease-in-out infinite alternate}@keyframes bob{to{transform:translateY(-1.2px)}}
-#room .spin{animation-play-state:paused}#room.busy .spin{animation-play-state:running}#ascreen g.mail,#ascreen g.study,#ascreen .rest,#ascreen.study .rest{display:none}#ascreen.mail g.mail,#ascreen.study g.study{display:inline}#ascreen.off .rest{display:inline;animation:drift 5s ease-in-out infinite alternate}.roll{animation:roll 7s linear infinite}@keyframes roll{to{transform:translateY(-.8px)}}.scan{animation:scan 3s linear infinite}@keyframes scan{to{transform:translateX(1px)}}.load{transform-origin:.08px 0;animation:load 9s linear infinite}@keyframes load{from{transform:scaleX(0)}}@keyframes drift{from{transform:translate(-.3px,-.25px)}to{transform:translate(.3px,.2px)}}.spin{animation:spin 2s linear infinite;transform-box:fill-box;transform-origin:center}@keyframes spin{to{transform:rotate(360deg)}}
+#room .spin,#room .nd,#room .mb,#room .ph{animation-play-state:paused}#room.busy :is(.spin,.nd,.mb,.ph){animation-play-state:running}.nd{animation:nd 1.3s ease-in-out infinite alternate}@keyframes nd{0%{transform:rotate(-14deg)}35%{transform:rotate(16deg)}60%{transform:rotate(-4deg)}to{transform:rotate(22deg)}}.mb{animation:mb 1.1s ease-in-out infinite alternate}@keyframes mb{0%{transform:scaleY(.55)}40%{transform:scaleY(1.2)}70%{transform:scaleY(.8)}to{transform:scaleY(1.1)}}.ph{animation:ph 6s linear infinite}@keyframes ph{to{transform:translateX(.9px)}}#ascreen g.mail,#ascreen g.study,#ascreen .rest,#ascreen.study .rest{display:none}#ascreen.mail g.mail,#ascreen.study g.study{display:inline}#ascreen.off .rest{display:inline;animation:drift 5s ease-in-out infinite alternate}.roll{animation:roll 7s linear infinite}@keyframes roll{to{transform:translateY(-.8px)}}.scan{animation:scan 3s linear infinite}@keyframes scan{to{transform:translateX(1px)}}.load{transform-origin:.08px 0;animation:load 9s linear infinite}@keyframes load{from{transform:scaleX(0)}}@keyframes drift{from{transform:translate(-.3px,-.25px)}to{transform:translate(.3px,.2px)}}.spin{animation:spin 2s linear infinite;transform-box:fill-box;transform-origin:center}@keyframes spin{to{transform:rotate(360deg)}}
 @media(max-width:600px){header{padding:8px 12px;gap:4px 16px}header h1{font-size:21px;flex:1 0 calc(100% - 200px);margin:0;white-space:nowrap}.stat b{font-size:16px}#sales{width:158px}.sale svg{width:32px;height:32px}#toast{max-width:170px;font-size:14px}}
 </style><style>
 #veil{position:fixed;inset:0;background:rgba(6,34,36,.62);display:grid;place-items:center;padding:12px;z-index:5}
@@ -139,7 +139,7 @@ window.BUGS=(()=>{
 <script>
 {
 /* ---------- Game data: change these to tune the game ---------- */
-const BUILD=8; // shown in Settings, so testers can say which version they played
+const BUILD=9; // shown in Settings, so testers can say which version they played
 const CFG={start:8000,yearMs:600000,years:50,beats:8,stageWeeks:4,grace:2,cushion:.3,moveAgain:24,rescueYears:5,caps:[10,8,6,4]};
 const STAGES=[
  {n:'Writing',s:[['Lyrics','The words and the story',.9],['Melody','The tune people hum',.7],['Hook','The part that gets stuck in your head',.6]]},
@@ -617,17 +617,18 @@ const R=(x,y,w,h,f,e='')=>`<rect x="${n3(x)}" y="${n3(y)}" width="${n3(w)}" heig
 const L_=(d,c,w,e='')=>`<path d="${d}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round" ${e}/>`;
 const INK='#17131a',CREAM='#efe6d4',METAL=['#c9c0b2','#94897d','#7b7167'];
 const dial=(x,y,r,a=1,f='#cfc8d2')=>C(x,y,r,INK)+C(x,y,r*.76,f)+L_(`M${n3(x)} ${n3(y)}L${n3(x+Math.cos(a)*r*.72)} ${n3(y+Math.sin(a)*r*.72)}`,INK,n3(r*.34));
-const vu=(x,y,w,h,a=.6)=>R(x,y,w,h,INK)+R(x+w*.08,y+h*.12,w*.84,h*.76,'#f0dfae')+L_(`M${n3(x+w/2)} ${n3(y+h*.16)}L${n3(x+w*a)} ${n3(y+h*.78)}`,'#a94e40',.014);
+const vu=(x,y,w,h,a=.6)=>R(x,y,w,h,INK)+R(x+w*.08,y+h*.12,w*.84,h*.76,'#f0dfae')+L_(`M${n3(x+w/2)} ${n3(y+h*.16)}L${n3(x+w*a)} ${n3(y+h*.78)}`,'#a94e40',.014,`class="nd" style="transform-origin:${n3(x+w/2)}px ${n3(y+h*.16)}px;animation-delay:-${n3((x*7+a*5)%1.3)}s"`);
+const p0=i=>(i*5%7)/7,fader=(i,x,y,w,h,f)=>`<g class="fd" data-i="${i}">${R(x,y,w,h,f,`stroke="${INK}" stroke-width=".01"`)}${L_(`M${n3(x+.01)} ${n3(y+h/2)}h${n3(w-.02)}`,INK,.012)}</g>`; // a slider cap that people can really push
 const cone=(x,y,r)=>C(x,y,r,'#0f0c11')+C(x,y,r*.9,'#5b535f')+C(x,y,r*.78,'#29232c')+C(x,y,r*.55,'#3a333e')+C(x,y,r*.28,'#7d7384')+C(x-r*.08,y+r*.08,r*.1,'#b9b0bf');
 const screws=(w,h,p=.05)=>[[p,p],[w-p,p],[p,h-p],[w-p,h-p]].map(([a,b])=>C(a,b,.018,'#d8d0dc')).join('');
 function tapeDeck(){
  const reel=x=>`<g class="spin">${C(x,.42,.36,'#b9b0a2')}${C(x,.42,.33,'#d6cec1')}${[0,2.09,4.19].map(a=>C(x+Math.cos(a)*.19,.42+Math.sin(a)*.19,.092,'#3b2a21')).join('')}${C(x,.42,.075,'#7b7167')}${C(x,.42,.03,INK)}</g>`;
- return box(4.15,5.3,1.72,1.95,1.25,.3,METAL)+tp(4.15,5.3,2.02,R(.05,.05,1.85,1.15,'#4f4752','rx=".04"')+L_('M.2 .7L.72 .86H1.23L1.72 .7','#6d4a36',.03)+R(.76,.78,.43,.15,'#a89d90','rx=".02"')+reel(.48)+reel(1.47)+N_(5,i=>R(.12+i*.19,1.02,.15,.12,i===2?'#b5483a':CREAM,`stroke="${INK}" stroke-width=".015" rx=".015"`))+dial(1.3,1.07,.075,2)+dial(1.5,1.07,.075,.5)+dial(1.7,1.07,.075,4))
+ return box(4.15,5.3,1.72,1.95,1.25,.3,METAL)+tp(4.15,5.3,2.02,R(.05,.05,1.85,1.15,'#4f4752','rx=".04"')+L_('M.2 .7L.72 .86H1.23L1.72 .7','#6d4a36',.03)+R(.76,.78,.43,.15,'#a89d90','rx=".02"')+reel(.48)+reel(1.47)+N_(5,i=>R(.12+i*.19,1.02,.15,.12,i===2?'#b5483a':CREAM,`stroke="${INK}" stroke-width=".015" rx=".015"`))+N_(4,i=>L_(`M${n3(1.3+i*.145)} .92V1.13`,'#0c090e',.026)+fader(i,1.255+i*.145,.9+p0(i)*.16,.09,.055,i===3?'#c4513d':CREAM)))
  +fp(4.15,6.55,1.72,vu(.12,.05,.42,.2,.4)+vu(.62,.05,.42,.2,.68)+N_(5,i=>C(1.22+i*.15,.15,.04,INK)+C(1.22+i*.15,.15,.02,'#b9b0a2')))}
 function mixer(x,y,w,d,n){ // channel strips with three dials, a mute light and a slider each, under a row of meters
  const s=w/n,D=d-.24,r=Math.min(.052,s*.36),m=Math.round(n/2);
  return layers(box(x-.08,y,1.72,.08,d,.36,WOOD),box(x,y,1.72,w,d,.2,DARK)+box(x,y,1.92,w,.24,.32,DARK)+fp(x,y+.24,1.92,N_(m,i=>vu(i*w/m+.025,.07,w/m-.05,.19,.35+(i*7%5)*.09)))
- +tp(x,y+.24,1.92,N_(n,i=>{const X=i*s,c=X+s/2,f=D*.52+(i*5%7)/7*(D*.3);return L_(`M${n3(X)} .02V${n3(D-.02)}`,'#6a6070',.012)+[.09,.21,.33].map((v,j)=>dial(c,v*D/.95,r,i*1.3+j*2,['#d08a7c','#8fb3b5','#d9b765'][j])).join('')+R(c-.022,D*.43,.044,.04,i%4===1?'#d8604c':'#7da37f')+L_(`M${n3(c)} ${n3(D*.52)}V${n3(D-.1)}`,'#0c090e',.028)+R(c-s*.33,f,s*.66,.085,i>n-3?'#c4513d':CREAM,`stroke="${INK}" stroke-width=".01"`)+L_(`M${n3(c-s*.3)} ${n3(f+.042)}h${n3(s*.6)}`,INK,.012)})+R(0,D-.055,w,.04,'#d9cfbb')),box(x+w,y,1.72,.08,d,.36,WOOD))}
+ +tp(x,y+.24,1.92,N_(n,i=>{const X=i*s,c=X+s/2,f=D*.52+p0(i)*(D*.3);return L_(`M${n3(X)} .02V${n3(D-.02)}`,'#6a6070',.012)+[.09,.21,.33].map((v,j)=>dial(c,v*D/.95,r,i*1.3+j*2,['#d08a7c','#8fb3b5','#d9b765'][j])).join('')+R(c-.022,D*.43,.044,.04,i%4===1?'#d8604c':'#7da37f')+L_(`M${n3(c)} ${n3(D*.52)}V${n3(D-.1)}`,'#0c090e',.028)+fader(i,c-s*.33,f,s*.66,.085,i>n-3?'#c4513d':CREAM)})+R(0,D-.055,w,.04,'#d9cfbb')),box(x+w,y,1.72,.08,d,.36,WOOD))}
 function drumMachine(x,y){ // sixteen outlined pads, a screen and three dials
  const lit={1:'#d8604c',6:'#d9b765',11:'#8fb3b5',12:'#d9b765'};
  return box(x,y,1.72,.98,1.06,.18,METAL)+tp(x,y,1.9,R(.03,.03,.92,1,'#aca192','rx=".03"')+R(.08,.07,.38,.17,INK,'rx=".015"')+R(.1,.09,.34,.13,'#5f8f86')+L_('M.12 .16l.05-.04.05.07.05-.08.05.06.05-.03.05.04','#dff0dc',.012)+dial(.56,.155,.055,1)+dial(.71,.155,.055,3)+dial(.86,.155,.055,5)
@@ -635,10 +636,10 @@ function drumMachine(x,y){ // sixteen outlined pads, a screen and three dials
 function monitor(x,y,w,kind){
  const h=.86,t=['#c4513d','#d9b765','#6f9ea0','#8c6f9c','#7da37f'];
  const tracks=N_(5,i=>{const v=h-.29-i*.115;return R(.06,v,.14,.09,'#3b454b')+C(.1,v+.045,.018,t[i])+N_(3,j=>{const a=.23+j*(w-.3)/3+(i*3+j*5)%4*.018,q=(w-.3)/3-.05;return R(a,v,q,.09,t[(i+j*(i%2))%5],'rx=".01"')+L_(`M${n3(a+.02)} ${n3(v+.045)}`+N_(6,k=>`l${n3((q-.04)/6)} ${k%2?-.04:.04}`),INK,.008,'opacity=".6"')})});
- const meters=N_(9,i=>{const X=.09+i*(w-.18)/9,q=(w-.18)/9-.03,H=.16+(i*7%5)*.06;return R(X,.1,q,.46,'#2c363c')+R(X,.1,q,H,'#7da37f')+R(X,.1+H,q,.05,'#d9b765')})+L_(`M.09 .68`+N_(16,k=>`l${n3((w-.18)/16)} ${[.05,-.09,.07,-.03][k%4]}`),'#8fd0c6',.016);
- return box(x+w/2-.2,y-.06,1.72,.4,.32,.03,DARK)+box(x+w/2-.05,y,1.75,.1,.06,.2,DARK)+box(x,y,1.93,w,.07,h,DARK)+fp(x,y+.07,1.93,R(.03,.04,w-.06,h-.07,'#1b252b')+R(.03,h-.12,w-.06,.09,'#3b454b')+N_(4,i=>C(.09+i*.07,h-.075,.02,i===1?'#d8604c':'#aeb9bd'))+(kind?meters:tracks+L_(`M${n3(w*.55)} .07V${n3(h-.14)}`,'#fff',.012)))}
+ const meters=N_(9,i=>{const X=.09+i*(w-.18)/9,q=(w-.18)/9-.03,H=.16+(i*7%5)*.06;return R(X,.1,q,.46,'#2c363c')+`<g class="mb" style="transform-origin:0px .1px;animation-delay:-${n3(i*.37%1.1)}s">${R(X,.1,q,H,'#7da37f')+R(X,.1+H,q,.05,'#d9b765')}</g>`})+L_(`M.09 .68`+N_(16,k=>`l${n3((w-.18)/16)} ${[.05,-.09,.07,-.03][k%4]}`),'#8fd0c6',.016);
+ return box(x+w/2-.2,y-.06,1.72,.4,.32,.03,DARK)+box(x+w/2-.05,y,1.75,.1,.06,.2,DARK)+box(x,y,1.93,w,.07,h,DARK)+fp(x,y+.07,1.93,R(.03,.04,w-.06,h-.07,'#1b252b')+R(.03,h-.12,w-.06,.09,'#3b454b')+N_(4,i=>C(.09+i*.07,h-.075,.02,i===1?'#d8604c':'#aeb9bd'))+(kind?meters:tracks+L_(`M${n3(w*.3)} .07V${n3(h-.14)}`,'#fff',.012,'class="ph"')))}
 const typing=(x,y)=>box(x,y,1.72,.92,.32,.05,PALE)+tp(x,y,1.77,N_(4,r=>N_(r===3?5:12,c=>r===3?R([.03,.13,.24,.66,.77][c],.245,[.08,.09,.4,.09,.11][c],.05,'#a79c8d','rx=".008"'):R(.03+c*.0725,.025+r*.073,.057,.055,'#a79c8d','rx=".008"'))))+tp(x+1,y+.05,1.74,'<ellipse cx=".08" cy=".1" rx=".065" ry=".095" fill="#e8ddc8" stroke="#17131a" stroke-width=".012"/><path d="M.08.01v.08" stroke="#17131a" stroke-width=".012"/>');
-const surface=(x,y)=>box(x,y,1.72,1.75,.56,.09,DARK)+tp(x,y,1.81,N_(8,i=>{const c=.09+i*.135,f=.2+(i*5%7)*.028;return dial(c,.09,.042,i*1.4,'#8fb3b5')+L_(`M${n3(c)} .19V.5`,'#0c090e',.024)+R(c-.045,f,.09,.07,CREAM,`stroke="${INK}" stroke-width=".01"`)})+N_(12,i=>R(1.2+(i%4)*.13,.06+Math.floor(i/4)*.16,.105,.125,['#c4513d','#d9b765','#6f9ea0','#8c6f9c'][(i*3+Math.floor(i/4))%4],`rx=".015" stroke="${INK}" stroke-width=".014"`)));
+const surface=(x,y)=>box(x,y,1.72,1.75,.56,.09,DARK)+tp(x,y,1.81,N_(8,i=>{const c=.09+i*.135,f=.2+p0(i)*.2;return dial(c,.09,.042,i*1.4,'#8fb3b5')+L_(`M${n3(c)} .19V.5`,'#0c090e',.024)+fader(i,c-.045,f,.09,.07,CREAM)})+N_(12,i=>R(1.2+(i%4)*.13,.06+Math.floor(i/4)*.16,.105,.125,['#c4513d','#d9b765','#6f9ea0','#8c6f9c'][(i*3+Math.floor(i/4))%4],`rx=".015" stroke="${INK}" stroke-width=".014"`)));
 const tower=(x,y)=>box(x,y,0,.46,1.05,1.1,DARK)+fp(x,y+1.05,0,R(.05,.88,.36,.05,'#6a6070')+R(.05,.78,.36,.05,'#6a6070')+C(.12,.66,.035,'#7fd0c0')+C(.24,.66,.02,'#d9b765')+N_(6,i=>L_(`M.08 ${n3(.12+i*.07)}H.38`,'#6a6070',.018)));
 const gearDesk=l=>l===1?tapeDeck():l===2?mixer(3.95,5.3,2.55,1.3,16):l===3?layers(mixer(3.95,5.3,1.5,1.3,9),drumMachine(5.62,5.42)):l===4?(TURN?monitor(5.15,5.4,1.4,0)+typing(5.12,6.1)+mixer(3.95,5.3,1.02,1.3,6):monitor(5.15,5.4,1.4,0)+mixer(3.95,5.3,1.02,1.3,6)+typing(5.12,6.1)):layers(monitor(3.85,5.35,1.3,0),monitor(5.28,5.35,1.3,1))+surface(4.3,6.02);
 function rack(l){
@@ -676,7 +677,7 @@ function oneSpeaker(l,x,y){
 const radio=()=>{const x=6.4,y=5.25;return box(x,y,1.72,.92,.42,.52,['#a94e40','#8a4338','#6f342b'])+fp(x,y+.42,1.72,R(.04,.05,.84,.42,CREAM,'rx=".04"')+N_(6,i=>L_(`M.09 ${n3(.11+i*.06)}H.44`,'#4b2e1d',.024))+R(.51,.29,.32,.12,INK)+R(.52,.3,.3,.1,'#f0dfae')+L_('M.55 .35H.79','#17131a',.01)+L_('M.65 .31v.08','#c4513d',.018)+dial(.59,.165,.065,1)+dial(.75,.165,.065,3))+at(x+.1,y+.1,2.24,L_('M0 0L-16-34','#8d8494',1.6)+'<circle cx="-16" cy="-34" r="1.800" fill="#cfc8d2"/>')+at(x+.5,y+.2,2.24,L_('M-13-6q0-8 13-1.500 13 6.500 13 14','#4b2e1d',2.4))};
 const speaker=l=>l===1?radio():l<4?oneSpeaker(l,3.1,5.05)+oneSpeaker(l,6.68,5.05):oneSpeaker(l,2.05,3.5)+oneSpeaker(l,6.9,2.4);
 /* ---------- Things that are always in the room ---------- */
-const guitar=()=>`<ellipse cy="2" rx="20" ry="8" fill="#1c1216" opacity=".22"/>`+L_('M-12 4L0-24 12 4M-9-14h18','#1d181f',3)+`<g transform="rotate(8) scale(.88)"><path d="M0-66c15-3 19 13 13 22 13 10 9 35-13 35s-26-25-13-35c-6-9-2-25 13-22z" fill="#7a4a22"/><path d="M0-64c13-2.500 17 11.500 11 20.500 12.500 9.500 8.500 32-11 32s-23.500-22.500-11-32c-6-9-2-23 11-20.500z" fill="#c8893f"/><path d="M3-64c10-.5 13.500 12.500 8 20.500 12.500 9.500 8.500 32-11 32 14-6 13-24 4-31 5-8 5-17-1-21.500z" fill="#8f5722" opacity=".55"/><path d="M4-40q9 3 8 15-7 1-9-6z" fill="#4b2418"/>
+const guitar=()=>`<ellipse cy="2" rx="20" ry="8" fill="#1c1216" opacity=".22"/>`+L_('M-12 4L0-24 12 4M-9-14h18','#1d181f',3)+`<g id="o_guitar" transform="rotate(8) scale(.88)"><path d="M0-66c15-3 19 13 13 22 13 10 9 35-13 35s-26-25-13-35c-6-9-2-25 13-22z" fill="#7a4a22"/><path d="M0-64c13-2.500 17 11.500 11 20.500 12.500 9.500 8.500 32-11 32s-23.500-22.500-11-32c-6-9-2-23 11-20.500z" fill="#c8893f"/><path d="M3-64c10-.5 13.500 12.500 8 20.500 12.500 9.500 8.500 32-11 32 14-6 13-24 4-31 5-8 5-17-1-21.500z" fill="#8f5722" opacity=".55"/><path d="M4-40q9 3 8 15-7 1-9-6z" fill="#4b2418"/>
  <circle cy="-40" r="7" fill="#e3c48c"/><circle cy="-40" r="6" fill="#4b2e1d"/><circle cy="-40" r="5.200" fill="#1a1112"/><rect x="-7.500" y="-23.500" width="15" height="4" rx="1" fill="#3a2015"/><rect x="-5.500" y="-24" width="11" height="1.200" fill="#efe6d4"/>
  <path d="M-3-116h6L3.700-46h-7.400z" fill="#3a2015"/>${N_(12,i=>L_(`M-3.200-${n3(112-i*(6.4-i*.17))}h6.400`,'#cfc8d2',.6))}${[2,4,6,8].map(i=>`<circle cy="-${n3(115-i*(6.2-i*.17))}" r=".9" fill="#efe6d4"/>`).join('')}<path d="M-4.500-117L-5.500-134Q0-138 5.500-134L4.500-117z" fill="#5f3420"/><rect x="-3.200" y="-117.500" width="6.400" height="1.500" fill="#efe6d4"/>${N_(3,i=>`<rect x="-9.500" y="-${132-i*5}" width="4.500" height="2.600" rx="1.200" fill="#cfc8d2"/><rect x="5" y="-${132-i*5}" width="4.500" height="2.600" rx="1.200" fill="#a79fae"/><circle cx="-3" cy="-${131-i*5}" r=".9" fill="#efe6d4"/><circle cx="3" cy="-${131-i*5}" r=".9" fill="#efe6d4"/>`)}
  ${N_(6,i=>L_(`M${n3(-2.6+i*1.04)}-117L${n3(-3.9+i*1.56)}-23`,i<3?'#d9b98a':'#f5efe2',i<3?.55:.4))}</g>`;
@@ -701,34 +702,55 @@ function puppet(i){
  <path d="M-8.500-121C-8.500-133 8.500-133 8.500-121 8.500-114 4-109 0-109S-8.500-114-8.500-121z" fill="${k}"/><path d="M-9-119C-12-135 12-136 9.200-119 8.500-124 6-126.500 2-126.500-4-126-8-125-9-119z" fill="${hr}"/>
  <g data-p="face"><path d="M-5-121.500h3.200M2-121.500h3.200" stroke="${hr}" stroke-width="1" opacity=".75"/><g data-p="eyes" fill="#2a2022"><circle cx="-3.300" cy="-119" r=".95"/><circle cx="3.500" cy="-119" r=".95"/></g><path data-p="smile" d="M-2-113.300q2.200 1 4.400 0" stroke="#6b3a30" stroke-width="1" fill="none" stroke-linecap="round"/><ellipse data-p="mouth" cy="-113" rx="2" ry="1.500" fill="#5a2420"/></g><g data-p="nape">${st===1?`<path d="M-11-120C-13-137 13-137 11-120L13-99Q0-93-13-99z" fill="${hr}"/><path d="M4-131Q8-115 6-98M-3-132Q-6-115-5-97" stroke="#000" stroke-opacity=".14" stroke-width="1.500" fill="none"/>`:st===2?`<ellipse cy="-123" rx="14.500" ry="14.500" fill="${hr}"/>`:`<path d="M-9.500-118C-12-136 12-136 9.500-118 9.500-111 4-109.500 0-109.500S-9.500-111-9.500-118z" fill="${hr}"/>`}</g>
  <g data-p="phones"><path d="M-10.500-119C-11-137 11-137 10.500-119" stroke="#26222a" stroke-width="2.600" fill="none"/><rect x="-13" y="-124" width="5" height="11" rx="2.500" fill="#26222a"/><rect x="8" y="-124" width="5" height="11" rx="2.500" fill="#17141a"/></g></g>
- <g data-p="pad"><g transform="translate(0 -10) rotate(-7 0 -76)"><rect x="-10" y="-87" width="19" height="16" rx="1.500" fill="#e9e1d2"/><path d="M-7-83h12M-7-80h12M-7-77h7" stroke="#9a9098" stroke-width="1"/></g></g>
+ <g data-p="pad"><path d="M-15-83L5-91 15-83-5-75z" fill="#a94e40"/><path d="M-15-84.500L5-92.500 15-84.500-5-76.500z" fill="#f3ecdd"/><path d="M-9-83.700L6-89.700M-5.500-81.200L9.500-87.200M-2-78.700L7-82.300" stroke="#9a9098" stroke-width=".9"/></g>
  <g data-p="axe" transform="translate(3 -74) rotate(-62)"><path d="M0 14c-14 0-17-15-8-22-7-9-3-18 8-18s15 9 8 18c9 7 6 22-8 22z" fill="#c8893f" stroke="#7a4a22" stroke-width="1.300"/><circle cy="-10" r="4" fill="#2a1713"/><rect x="-5" y="3" width="10" height="2.600" fill="#3a2015"/><rect x="-2.400" y="-62" width="4.800" height="40" fill="#4b2a1b"/><rect x="-3.800" y="-72" width="7.600" height="11" rx="1.500" fill="#5f3420"/>${[-1.5,-.5,.5,1.5].map(x=>`<path d="M${x}-70V4" stroke="#f0e6d0" stroke-width=".35"/>`).join('')}</g>
  <g data-p="fore">${arm('ar',b)}<circle data-p="hl" r="3.100" fill="${sk}"/><circle data-p="hr" r="3.100" fill="${sd}"/><g data-p="pen"><path d="M0 0l4-9" stroke="#c4513d" stroke-width="1.800" stroke-linecap="round"/></g><g data-p="cloth"><path d="M-6-3q6-4 12 0l-1 7q-5 3-10 0z" fill="#e8ddc8" stroke="#a79c8d" stroke-width=".7"/></g><g data-p="cup"><path d="M4-5q6 0 5 3t-5 3" stroke="#d9cdb8" stroke-width="1.600" fill="none"/><path d="M-4.500-7h9v7q-4.500 3.500-9 0z" fill="#f0e6d0"/><ellipse cy="-7" rx="4.500" ry="1.700" fill="#5a3826"/></g><g data-p="phone"><rect x="-2.600" y="-9" width="5.200" height="12" rx="1.600" fill="#26222a"/></g><g data-p="tamb"><circle r="8" fill="none" stroke="#b58159" stroke-width="3"/><path d="M-8 0h.1M8 0h.1M0-8v.1M0 8v.1M-5.700-5.700v.1M5.700 5.700v.1" stroke="#e8d28a" stroke-width="4" stroke-linecap="round"/></g></g></g></g>`}
 const PROPS=['broom','pad','axe','pen','cloth','tamb','phones','mouth','cup','phone'];
 /* Each pose: hl, hr hands; fl, fr feet; y, lean, nod body; use: what they are holding */
+/* Sliders on the desk: where each one is in the room, how far it is pushed, and the two hands that work them */
+const MIX={eq:0,p:[],h:[]};
+function sliders(eq){ // [far end of its travel, travel, sideways place, height]
+ const strip=(w,n)=>N_A(n,i=>[-1.6+5.54+1.06*.52+.042,1.06*.3,10.4-3.95-(i+.5)*w/n,1.92]);
+ return eq===1?N_A(4,i=>[-1.6+5.3+.9+.027,.16,10.4-4.15-1.3-i*.145,2.02]):eq===5?N_A(8,i=>[-1.6+6.02+.2+.035,.2,10.4-4.3-.09-i*.135,1.81]):strip(...[[2.55,16],[1.5,9],[1.02,6]][eq-2])}
+const N_A=(n,f)=>Array.from({length:n},(_,i)=>f(i)),OTHER={1:[[4.72,5.95],[4.72,5.57],[4.72,5.38]],3:[[4.35,4.9],[4.5,4.72],[4.62,4.9]],4:[[4.62,5.05],[4.6,4.85],[4.68,4.95]]}; // buttons, pads and keys for a hand with no slider in reach
+function mixing(dt){
+ const eq=S.lv[0];if(MIX.eq!==eq){MIX.eq=eq;MIX.s=sliders(eq);MIX.p=MIX.s.map((_,i)=>p0(i));MIX.h=[0,1].map(k=>({k,w:0,n:0,i:-1,at:0,tap:0}))}
+ const y=SPOT.seat[1];
+ for(const h of MIX.h){
+  if(h.w>0){h.w-=dt;continue}
+  if(h.n<=0){const l=MIX.s.map((_,i)=>i).filter(i=>{const d=MIX.s[i][2]-y;return(h.k?d>-.55&&d<.02:d>.1&&d<.72)&&i!==h.i&&!MIX.h.some(o=>o!==h&&o.i===i)});h.n=2+Math.floor(Math.random()*3);h.i=l.length&&(!OTHER[eq]||Math.random()<.8)?pick(l):-1;h.at=Math.floor(Math.random()*3);h.to=Math.random();h.w=.28;continue}
+  if(h.i<0){h.tap=.3;h.w=.32+Math.random()*.3;h.n--;if(Math.random()<.5)h.at=(h.at+1)%3;continue}
+  const v=MIX.p[h.i],s=Math.sign(h.to-v)*dt*.75;if(Math.abs(h.to-v)<=Math.abs(s)){MIX.p[h.i]=h.to;h.n--;h.to=clamp(h.to+(Math.random()<.5?-1:1)*(.3+Math.random()*.5),0,1);h.w=.12+Math.random()*.4}else MIX.p[h.i]=v+s}
+ for(const h of MIX.h)h.tap=Math.max(0,h.tap-dt)}
+function grip(k){const h=MIX.h[k];if(!h)return[4.7,5.5-k*.5,1.9];if(h.i<0){const l=OTHER[MIX.eq]||[[4.7,5.7-k*.7]],o=l[h.at%l.length],y=k||MIX.eq===1?o[1]:o[1]+.55;return[o[0],k&&MIX.eq===1?4.9:y,(MIX.eq===1?2.06:1.9)+(h.tap>.12?0:.1)]}const s=MIX.s[h.i];return[s[0]+MIX.p[h.i]*s[1],s[2],s[3]+.05]}
+// turns a place in the room into a place for the hand of somebody who is leaning over it and turned left
+const reach=(c,X,Y,Z,lean)=>{const k=c.role==='me'?1:.95,a=X-c.x,b=Y-c.y;return onDesk((a-b)*36/k,((a+b)*18-Z*36)/k-(c.job.sit?20:0),lean)};
 const S_=Math.sin,onDesk=(x,y,lean)=>{const a=lean*Math.PI/180,c=Math.cos(a),s=S_(a),X=-x,Y=y+62;return[X*c+Y*s,Y*c-X*s-62]}, // a point on the desk, for someone leaning over it and turned left
 POSE={
  stand:t=>({nod:S_(t*.8)*3,lean:S_(t*.5),y:S_(t*1.6)*.4}),
  walk:t=>{const p=t*8.5,s=S_(p),c=Math.cos(p);return{hl:[-15-s*9,-71-Math.max(0,s)*5],hr:[15-s*9,-71-Math.max(0,-s)*5],fl:[-4+s*11,-2-Math.max(0,c)*6],fr:[4-s*11,-2-Math.max(0,-c)*6],y:-Math.abs(c)*2,lean:3.5+S_(p*2)*.8,nod:-2}},
- write:t=>{const c=t%10,think=c>6.4,sway=S_(t*.9);return think?{hl:[-10,-83],hr:[9+S_(t*3),-107],nod:-8+S_(t*1.6)*3,lean:-2+sway,fr:[9,-2],use:['pad','pen']}:{hl:[-10,-83],hr:[-5+c%1.6/1.6*10,-91+Math.floor(c/1.6)*1.6+S_(t*14)*1.3],nod:9,lean:1.5+sway,use:['pad','pen']}},
- script:t=>{ // bent over the sheet: the pen runs along a line, hops back to start the next, and rests now and then
-  const c=t%11,rest=c>9,k=rest?1:c%1.8/1.8,u=k<.86?k/.86:1-(k-.86)/.14,line=rest?2:Math.floor(c/1.8)%3,go=k<.86&&!rest,x=-54+u*15+line*4,y=-102-u*7.5+line*2;
-  return{hr:onDesk(x,y+(go?S_(t*15)*1.1:rest?0:-2),9),hl:onDesk(-27,-96,9),lean:9,nod:rest?-3:10+S_(t*1.8)*1.5,use:['pen','phones']}},
+ write:t=>{const c=t%10,think=c>7,sway=S_(t*.8)*1.5,k=c%1.7/1.7,n=Math.floor(c/1.7)%3;return think?{hl:[-10,-79],hr:[8,-108+S_(t*4)],nod:-7+S_(t*1.4)*3,lean:sway-1.5,use:['pad','pen']}:{hl:[-10,-79],hr:[-6+n*3.5+k*13,-85+n*2.5-k*5.2+S_(t*15)*.8],nod:10,lean:sway+1,use:['pad','pen']}},
+ script:(t,c)=>{ // the pen runs along a line of music, hops back to start the next, and rests now and then
+  const q=t%11,rest=q>9.2,k=q%2.3/2.3,go=!rest&&k<.88,u=rest?1:go?k/.88:1-(k-.88)/.12,n=Math.floor(q/2.3)%4,lean=9;
+  return{hr:reach(c,4.22+n*.19,7.2-u*.42+(go?S_(t*15)*.02:0),1.77+(go?Math.abs(S_(t*7.5))*.03:.1),lean),hl:reach(c,4.86,6.8,1.76,lean),lean,nod:rest?-3:10+S_(t*1.8)*1.5,use:['pen','phones']}},
  roll:()=>({hr:onDesk(-34,-93,5),hl:onDesk(-24,-92,5),lean:5,nod:4,use:['phones']}),
- sing:t=>({hl:[-12,-119],hr:[15+S_(t*1.7)*5,-84+S_(t*2.3)*8],lean:S_(t*2.4)*3,y:-Math.abs(S_(t*4.8))*1.2,nod:S_(t*2.4)*5,open:.8+Math.abs(S_(t*6.5)+S_(t*2.9))*1.5,use:['phones','mouth']}),
- guitar:t=>({hl:[-27+S_(t*1.4)*4,-90-S_(t*1.4)*2],hr:[5,-74+S_(t*12)*5],lean:S_(t*3)*2.5,nod:S_(t*6)*5,y:-Math.abs(S_(t*3))*1,use:['axe']}),
- keys:t=>({hl:[10+S_(t*2)*3,-70+Math.max(0,S_(t*11))*-4],hr:[21+S_(t*1.6)*3,-68+Math.max(0,S_(t*9+1))*-4],lean:6+S_(t*3),nod:4+S_(t*6)*4}),
+ sing:t=>{const phrase=S_(t*.9)>-.75,b=S_(t*2.4);return{hl:[-12,-118],hr:phrase?[17+S_(t*1.2)*4,-86-Math.max(0,S_(t*1.2))*9]:[13,-76],lean:phrase?4+b*1.5:0,nod:phrase?S_(t*1.2)*-4:4,y:-Math.abs(b)*1.2,fl:[-6,-2],fr:[7,-2-Math.max(0,S_(t*4.8))*2.5],open:phrase?.8+Math.abs(S_(t*6.5)+S_(t*2.9))*1.4:0,use:['phones',...(phrase?['mouth']:[])]}},
+ guitar:(t,c)=>{const chord=[[-32,-93],[-27,-89.500],[-36,-96],[-24,-88]][Math.floor(t/1.6)%4],beat=S_(t*7.8),sing=c.job.sing;return{hl:[chord[0]+S_(t*9)*.6,chord[1]],hr:[6+beat*2,-75+beat*8],lean:S_(t*1.95)*2.5,nod:sing?S_(t*1.2)*-3:5+S_(t*3.9)*5,y:-Math.abs(S_(t*3.9))*1.2,fr:[7,-2-Math.max(0,S_(t*7.8))*3],open:sing?.8+Math.abs(S_(t*6.5)+S_(t*2.9))*1.4:0,use:['axe',...(sing?['mouth']:[])]}},
+ carry:t=>({...POSE.walk(t),hl:[-27,-89],hr:[7,-73],lean:2,use:['axe']}),
+ grab:(t,c)=>{const k=Math.min(1,(c.hold||0)/.45);return{hl:[-8+k*28,-72-k*6],hr:[16+k*18,-69-k*13],lean:k*13,nod:k*8}},
+ keys:(t,c)=>{const n=Math.floor(t/1.2)%4,run=t%9.6>6,a=[6.72,6.86,6.66,6.8][n],b=run?6.12+.34*Math.abs(S_(t*1.3)):[6.2,6.38,6.28,6.12][n],lean=8+S_(t*2.6)*2,down=(p)=>1.76+Math.max(0,S_(t*(run?16:10.4)+p))*.1;
+  return{hr:reach(c,1.45,a,down(0),lean),hl:reach(c,1.45,b,down(2),lean),lean,nod:5+S_(t*5.2)*4,fr:[6,-2-Math.max(0,S_(t*5.2))*2.5]}},
  shake:t=>({hl:[-15,-70],hr:[17+S_(t*17)*3,-98+S_(t*8)*5],lean:S_(t*4)*3,nod:S_(t*8)*4,y:-Math.abs(S_(t*4))*2,use:['tamb']}),
- faders:t=>{const a=S_(t*.9)*4,b=S_(t*1.3+2)*4;return{hl:[-36+a*1.6+S_(t*2.1)*2,-88-a*.8+S_(t*2.1)],hr:[-13+b*1.6+S_(t*2.7)*2,-99-b*.8+S_(t*2.7)],nod:5+S_(t*4)*3,lean:-4+S_(t*.9)*2,use:['phones']}},
+ faders:(t,c)=>{const lean=8+S_(t*.8)*1.2;return{hr:reach(c,...grip(0),lean),hl:reach(c,...grip(1),lean),nod:5+S_(t*4.8)*2.5,lean,use:['phones']}},
  listen:t=>{const tap=Math.max(0,S_(t*5))*3.5,snap=t%11>6.5;return{hl:[-14,snap?-70:-88],hr:snap?[21,-101+S_(t*5)*6]:[12,-117],nod:S_(t*5)*6,lean:S_(t*2.5)*3,y:-Math.abs(S_(t*2.5))*1.5,fr:[7,-2-tap],use:['phones']}},
- master:t=>({hl:[-34+S_(t*1.4)*3,-89-S_(t*1.4)*1.5],hr:[13,-117],nod:4+S_(t*5)*5,lean:-3,use:['phones']}),
- check:t=>{const w=t%6<3;return{hl:[-10,-83],hr:w?[-3+t%3*3,-88+S_(t*12)*1.4]:[20,-104+S_(t*3)*3],nod:w?8:-5,lean:S_(t*.9)*2,fr:[w?5.5:9,-2],use:['pad',...(w?['pen']:[])]}},
- type:t=>{const c=t%26,typing={hl:[-31+S_(t*3)*2,-90-Math.max(0,S_(t*15))*3],hr:[-14+S_(t*2.3)*2,-97-Math.max(0,S_(t*15+2.6))*3],nod:3+S_(t*.7)*3,lean:-3};
-  if(c>9&&c<12.5)return{...typing,hl:[-29,-89],hr:[-6+S_(t*2.4)*5,-100+S_(t*1.7)*2],nod:-2+S_(t)*3,lean:-6}; // mouse, leaning in to read
-  if(c>12.5&&c<16)return{hl:[-27,-89],hr:c<13.3||c>15.2?[14,-96]:[8,-111],nod:c<13.3||c>15.2?2:-9,lean:2,use:['cup']};
-  if(c>21&&c<24)return{hl:[-17+S_(t*2)*2,-131],hr:[17-S_(t*2)*2,-131],nod:-10,lean:S_(t*2.2)*5}; // a good stretch
-  return typing},
- study:t=>{const note=t%7>4.4;return{hl:note?[-30,-89]:[-13,-117],hr:note?[-13+S_(t*2)*4,-97+S_(t*14)*1.4]:[-15,-96-Math.max(0,S_(t*5))*3],nod:S_(t*5)*5,lean:-3+S_(t*2.5)*3,use:['phones',...(note?['pen']:[])]}},
+ master:(t,c)=>{const lean=8;return{hr:reach(c,...grip(0),lean),hl:[-12,-117],nod:3+S_(t*4.8)*4,lean,use:['phones']}},
+ check:t=>{const w=t%6<3.4,k=t%1.7/1.7;return{hl:[-10,-79],hr:w?[-4+k*13,-84-k*5+S_(t*14)*.8]:[22,-100+S_(t*3)*3],nod:w?10:-4,lean:S_(t*.8)*2,use:['pad',...(w?['pen']:[])]}},
+ type:(t,c)=>{const q=t%26,lean=7+S_(t*.7),key=(y,p,w)=>reach(c,3.33+S_(t*2.3+p)*.03,y+S_(t*w)*.09,1.56+Math.max(0,S_(t*17+p))*.09,lean),pause=t%5>4.2;
+  if(q>9&&q<12.5)return{hr:reach(c,3.33,9.2,1.56,9),hl:reach(c,3.27+S_(t*2.4)*.05,8.48+S_(t*1.7)*.05,1.55,9),nod:-2+S_(t)*2,lean:9}; // on the mouse, reading the screen
+  if(q>12.5&&q<16){const up=q>13.3&&q<15.2;return{hr:up?[9,-110]:[20,-92],hl:reach(c,3.33,8.85,1.56,2),nod:up?-9:2,lean:2,use:['cup']}}
+  if(q>21&&q<23.5)return{hl:[-17+S_(t*2)*2,-131],hr:[17-S_(t*2)*2,-131],nod:-10,lean:S_(t*2.2)*4}; // a good stretch
+  return pause?{hr:reach(c,3.34,9.25,1.56,lean),hl:reach(c,3.34,8.86,1.56,lean),lean,nod:-3}:{hr:key(9.26,0,2.1),hl:key(8.86,2.6,1.7),nod:4+S_(t*.7)*3,lean}},
+ study:(t,c)=>{const note=t%7>4.4,lean=6;return{hr:reach(c,note?3.3:3.33,note?9.3+S_(t*2)*.06:9.2,1.56+(note?Math.abs(S_(t*13))*.03:Math.max(0,S_(t*4.8))*.08),lean),hl:note?reach(c,3.35,8.9,1.56,lean):[-12,-117],nod:S_(t*4.8)*4,lean,use:['phones',...(note?['pen']:[])]}},
  sip:t=>{const up=t%5>3;return{hl:[-15,-70],hr:up?[6,-110]:[14,-88+S_(t*1.5)],nod:up?-8:S_(t*.9)*4,lean:S_(t*.7)*2,fr:[8,-2],use:['cup']}},
  call:t=>({hl:t%4>1.6?[-24+S_(t*3)*5,-92+S_(t*4.1)*5]:[-15,-72],hr:[11,-118],nod:S_(t*2.1)*5,lean:S_(t*.8)*4,fl:[-5.5+S_(t*.8)*3,-2],open:t%4>1.2?.9+Math.abs(S_(t*8)):0,use:['phone',...(t%4>1.2?['mouth']:[])]}),
  chat:(t,c)=>{const say=(S_(clockT*.75)>0)===(c.job.d>0);return say?{hl:[-17,-76+S_(t*2.4)*3],hr:[23+S_(t*3.1)*5,-90+S_(t*4.3)*6],nod:S_(t*3)*4,lean:4+S_(t*1.7)*2,open:.9+Math.abs(S_(t*8)),use:['mouth']}:{hl:[10,-80],hr:[-9,-83],nod:4+S_(t*3.4)*5,lean:-1+S_(t*.8)}}, // one talks while the other folds their arms and nods
@@ -761,25 +783,29 @@ function dress(el,name,c,dir,sit,back){ // moves one puppet into a pose
  for(const k of PROPS)set(k,'display',o.use.includes(k)?'inline':'none');set('smile','display',o.open?'none':'inline');if(o.open)set('mouth','ry',f1(o.open));set('eyes','display',(t+dir)%4.3<.13?'none':'inline')}
 /* ---------- Where people go ----------
  Walkways around the furniture, as points joined by straight lines */
-const SPOT={seat:[5.85,5.2],page:[5.85,6.95],mid:[6.75,4.7],back:[5.9,2.35],right:[8.05,4.3],corner:[8.1,7.3],front:[6.1,7.9],desk2:[4.3,8.95],amp:[3.6,2.55],lane:[2.05,2.6],keys:[2.15,4.4]};
+const SPOT={seat:[5.55,5.2],page:[5.55,6.95],mid:[6.75,4.7],back:[5.9,2.35],right:[8.05,4.3],corner:[8.1,7.3],front:[6.1,7.9],desk2:[4,8.95],amp:[3.6,2.55],lane:[2.05,2.6],keys:[2.15,4.4]};
 const WAY={seat:['mid','page'],page:['seat'],mid:['seat','back','right','front'],back:['mid','amp'],right:['mid','corner'],corner:['right','front'],front:['corner','mid','desk2'],desk2:['front'],amp:['back','lane'],lane:['amp','keys'],keys:['lane']};
 const far=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 // chores: where, what, which way (d), the nearest walkway (n), and b when they face away from us
 const TIDY=[{p:[6.2,1.65],a:'dust',d:1,n:'back',b:1},{p:[2.75,2.65],a:'dust',d:1,n:'amp',b:1},{p:[3.75,1.15],a:'fix',d:1,n:'amp',b:1},{p:[6.9,3.3],a:'sweep',d:1,n:'mid'},{p:[8.3,4.2],a:'sweep',d:-1,n:'right'},{p:[5.75,6.75],a:'wipe',d:-1,n:'front',b:1},{p:[8.7,7.6],a:'sweep',d:1,n:'corner'},{p:[5.8,3.75],a:'wipe',d:-1,n:'mid',b:1},{p:[7.1,8.5],a:'sweep',d:-1,n:'front'},{p:[2.3,5.25],a:'dust',d:-1,n:'keys',b:1},{p:[9.1,3.4],a:'check',d:-1,n:'right'},{p:[6.3,8.95],a:'check',d:1,n:'front'},{p:[7.4,2.4],a:'check',d:1,n:'back'},{p:[6.9,8.95],a:'wipe',d:1,n:'front',garage:1},
- {p:[7.35,8.4],a:'sip',d:1,n:'front',pair:1},{p:[8.2,7.55],a:'sip',d:-1,n:'corner',pair:1},{p:[8.9,4.6],a:'call',d:-1,n:'right'},{p:[6.6,4.1],a:'stretch',d:1,n:'mid'},{p:[8.6,8.3],a:'groove',d:-1,n:'corner'},{p:[7.9,3.1],a:'sip',d:1,n:'right'}];
+ {p:[7.35,8.4],a:'sip',d:1,n:'front',pair:1},{p:[8.2,7.55],a:'sip',d:-1,n:'corner',pair:1},{p:[8.9,4.6],a:'call',d:-1,n:'right'},{p:[6.6,4.1],a:'stretch',d:1,n:'mid'},{p:[8.6,8.3],a:'groove',d:-1,n:'corner'},{p:[7.9,3.1],a:'sip',d:1,n:'right'},{p:[8.3,5.3],a:'guitar',d:-1,n:'right'},{p:[6.9,8.4],a:'guitar',d:1,n:'front'}];
 let cast=new Map(),clockT=0,cheerTo=0,petNext=10+Math.random()*25; // now and then somebody goes over to pet the cat
 const PET={p:[3.52,1.72],n:'amp',a:'pet',d:-1},NEARCAT=[3.75,2.75]; // chores that would get in the way
 const studioMode=()=>{const o=S.song;return!o||o.wait||(o.stage>2&&!o.takes)?'idle':['write','record','mix','master'][o.stage]};
+const micSpot=()=>[[8.43,5.77],[8.14,6.06],[7.85,6.32]][Math.min(3,S.lv[1])-1]; // where a singer's mouth meets the mic
+const STAND={p:[8.72,2.42],n:'right',a:'grab',d:1}; // next to the guitar stand
 function jobFor(c,mode){ // the place and pose for each person at each stage; null means free to tidy up
  if(c.pet)return PET;
- const own=(n,a,d=1)=>({p:SPOT[n],n,a,d,sit:1,b:1}),at_=(p,n,a,d=1,b=0)=>({p,n,a,d,b});
+ const own=(n,a,d=-1)=>({p:SPOT[n],n,a,d,sit:1,b:1}),at_=(p,n,a,d=1,b=0)=>({p,n,a,d,b});
  if(c.role==='asst')return S.asst.away||mode!=='idle'?own('desk2',S.asst.away?'study':'type'):null;
  if(mode==='idle')return null;
- if(c.role==='me')return mode==='write'?own('page','script',-1):mode==='record'?(cast.size>(S.asst?2:1)?own('seat','faders'):at_([7.85,5.95],'corner','sing')):mode==='mix'?own('seat','faders'):own('seat','master');
+ if(c.role==='me'){
+  if(mode==='record'&&cast.size<=(S.asst?2:1))return S.song.beat<CFG.stageWeeks*CFG.beats*.45?at_(micSpot(),'corner','sing'):{...at_(micSpot(),'corner','guitar'),sing:1}; // alone: sing first, then fetch the guitar
+  return mode==='write'?own('page','script'):own('seat',mode==='master'?'master':'faders')}
  const i=c.slot;
  if(mode==='write')return[at_([7.5,4.5],'mid','write',-1),at_([8.9,7.2],'corner','write',-1),at_([9.1,3.6],'right','write',-1),at_([6.6,9.1],'front','write')][i];
- if(mode==='record')return[at_([7.85,5.95],'corner','sing'),at_([9,3.5],'right','guitar',-1),S.lv[0]>2?at_([2.3,5.25],'keys','keys',-1,1):at_([6.4,8.4],'front','shake'),at_([7.5,8.8],'front','shake',-1)][i];
- return[at_([5.9,6.95],'front',mode==='mix'?'check':'listen',-1),at_([8.9,7.2],'corner','listen',-1),at_([9.1,3.6],'right',mode==='mix'?'listen':'check',-1),at_([6.6,9.1],'front','listen')][i]}
+ if(mode==='record')return[at_(micSpot(),'corner','sing'),at_([9,3.6],'right','guitar',-1),S.lv[0]>2?at_([2.35,6.5],'keys','keys',-1,1):at_([6.4,8.4],'front','shake'),at_([7.3,8.7],'front','shake',-1)][i];
+ return[at_([6.2,8.9],'front',mode==='mix'?'check':'listen',1),at_([8.9,7.2],'corner','listen',-1),at_([9.1,3.6],'right',mode==='mix'?'listen':'check',-1),at_([7.9,8.7],'front','listen')][i]}
 const onRail=c=>c.role==='me'&&c.x===SPOT.seat[0]&&c.y>=SPOT.seat[1]&&c.y<=SPOT.page[1]&&(!c.way.length||c.way[0][0]===c.x); // between the gear and the paper he rolls in his chair
 function route(from,near,job){ // shortest way along the walkways
  const q=[[near]],seen=new Set([near]);let way=[near];while(q.length){const w=q.shift(),l=w[w.length-1];if(l===job.n){way=w;break}for(const n of WAY[l])if(!seen.has(n)){seen.add(n);q.push([...w,n])}}
@@ -787,7 +813,7 @@ function route(from,near,job){ // shortest way along the walkways
 function castNow(){ // who is in the room, keeping everybody's place between redraws
  const list=[{id:'me',role:'me',look:0},...S.staff.map((p,i)=>({id:p.n,role:'staff',slot:i,look:i+1,out:p.away})),...(S.asst?[{id:S.asst.n,role:'asst',look:5,out:S.asst.away&&S.asst.away.study==null}]:[])].filter(c=>!c.out),old=cast;
  cast=new Map(list.map(c=>{const o=old.get(c.id);return[c.id,o?Object.assign(o,c):{...c,x:0,y:0,t:Math.random()*20,fresh:1,dir:1}]}));
- const mode=studioMode();for(const c of cast.values())if(c.fresh){const j=jobFor(c,mode)||(c.role==='me'?{p:SPOT.seat,n:'seat',a:'master',d:1,sit:1,b:1}:TIDY[[0,0,7,5,10,12][c.look]]);[c.x,c.y]=j.p;c.job=j;c.near=j.n;c.way=[];c.until=c.t+3+Math.random()*4;c.free=!jobFor(c,mode);delete c.fresh}}
+ const mode=studioMode();for(const c of cast.values())if(c.fresh){const j=jobFor(c,mode)||(c.role==='me'?{p:SPOT.seat,n:'seat',a:'master',d:1,sit:1,b:1}:TIDY[[0,0,7,5,10,12][c.look]]);[c.x,c.y]=j.p;c.job=c.want=j;c.axe=j.a==='guitar'&&![...cast.values()].some(o=>o!==c&&o.axe);c.near=j.n;c.way=[];c.until=c.t+3+Math.random()*4;c.free=!jobFor(c,mode);delete c.fresh}}
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
 function live(dt){ // moves everybody on by dt seconds
  const mode=studioMode(),all=[...cast.values()];let petter=all.find(c=>c.pet);
@@ -798,11 +824,15 @@ function live(dt){ // moves everybody on by dt seconds
  cat.pet=there&&petter.pet?Math.min(1,(cat.pet||0)+dt*2.5):Math.max(0,(cat.pet||0)-dt*2);
  for(const c of all){
   c.t+=dt;const j=jobFor(c,mode);let next=null;
-  if(j){if(c.free||c.job.a!==j.a||c.job.p!==j.p&&far(c.job.p,j.p)>.05)next=j;c.free=false}
-  else if(!c.free||(!c.way.length&&c.t>c.until)){const taken=[...cast.values()].map(o=>o!==c&&o.free&&o.job),ok=TIDY.filter(k=>!taken.some(o=>o&&far(o.p,k.p)<1.15)&&(k.a!=='sweep'||!taken.some(o=>o&&o.a==='sweep'))&&(!k.garage||S.lv[3]===1)&&!(petter&&NEARCAT.includes(k.p[0]))&&k!==c.job&&(k.n!=='keys'||S.lv[0]>2));const pal=taken.find(o=>o&&o.pair),join=pal&&ok.find(k=>k.pair);next=join&&Math.random()<.8?join:ok.length?pick(ok):c.job;c.free=true}
+  if(j){if(c.free||c.want.a!==j.a||far(c.want.p,j.p)>.05)next=j;c.free=false}
+  else if(!c.free||(!c.way.length&&c.t>c.until)){const taken=[...cast.values()].map(o=>o!==c&&o.free&&o.want),ok=TIDY.filter(k=>!taken.some(o=>o&&far(o.p,k.p)<1.15)&&(k.a!=='sweep'||!taken.some(o=>o&&o.a==='sweep'))&&(!k.garage||S.lv[3]===1)&&!(petter&&NEARCAT.includes(k.p[0]))&&k!==c.want&&(k.a!=='guitar'||![...cast.values()].some(o=>o!==c&&(o.axe||o.want.a==='guitar')))&&(k.n!=='keys'||S.lv[0]>2));const pal=taken.find(o=>o&&o.pair),join=pal&&ok.find(k=>k.pair);next=join&&Math.random()<.8?join:ok.length?pick(ok):c.want;c.free=true}
+  if(next)c.want=next;
+  const go=(c.want.a==='guitar')===!!c.axe?c.want:STAND;next=go!==c.job||next?go:null; // the guitar has to be picked up first, and put back after
+  if(c.job===STAND&&!c.way.length&&!next){const other=all.some(o=>o!==c&&o.axe);c.hold=(c.hold||0)+dt;if(c.hold>.9&&(c.axe||!other)){c.axe=!c.axe;c.hold=0;c.until=1e9}}else c.hold=0;
   if(next){const same=far(next.p,[c.x,c.y])<.05;if(!same)c.way=calm.matches?[next.p]:route([c.x,c.y],c.near,next);c.job=next;c.goal=next.n;if(calm.matches){[c.x,c.y]=next.p;c.way=[]}c.until=1e9}
   if(c.way.length){let s=dt*(onRail(c)?1.5:2.3);while(s>0&&c.way.length){const p=c.way[0],d=far(p,[c.x,c.y]);if(d<=s){[c.x,c.y]=p;s-=d;c.way.shift();for(const n in SPOT)if(SPOT[n]===p)c.near=n}else{const sx=(p[0]-c.x)/d,sy=(p[1]-c.y)/d;c.x+=sx*s;c.y+=sy*s;const right=sx-sy;if(Math.abs(right)>.15)c.dir=right>0?1:-1;c.away=sx+sy<-.25;s=0}}
-   if(!c.way.length){c.near=c.job.n;c.until=c.t+4.5+Math.random()*4.5}}}
+   if(!c.way.length){c.near=c.job.n;c.until=c.job===STAND?1e9:c.t+(c.job.a==='guitar'?10:4.5)+Math.random()*4.5}}}
+ const me=cast.get('me');if(me&&!me.way.length&&(me.job.a==='faders'||me.job.a==='master'))mixing(dt)
  if(!cat.pet||cat.t<5)cat.t+=dt;if(cat.t>cat.next){cat.t=0;cat.next=calm.matches?1e9:16+Math.random()*22}}
 /* The cat sleeps, then now and then gets up for a long stretch and curls up again */
 const cat={t:9,next:20},CURL=[-21,-1,-26,-15,-9,-22,5,-19,19,-17,25,-7,19,0,8,4,-12,4,-21,-1],LONG=[-27,0,-34,-21,-22,-31,-9,-24,5,-15,19,-10,24,-1,10,1,-14,-9,-27,0],
@@ -818,10 +848,11 @@ function stage(){ // puts every puppet where it belongs and keeps nearer things 
  let axe=false,sat=false;
  for(const c of cast.values()){
   if(!c.el||c.el.parentNode!==sc){c.el=document.createElementNS(SVGNS,'g');c.el.innerHTML=puppet(c.look);c.el.parts={};c.el.querySelectorAll('[data-p]').forEach(e=>c.el.parts[e.dataset.p]=e);sc.append(c.el)}
-  const rail=c.way.length>0&&onRail(c),w=c.way.length>0&&!rail,sit=rail||!w&&c.job.sit,party=clockT<cheerTo&&!w&&!c.pet&&!rail,pal=!w&&c.job.pair&&[...cast.values()].some(o=>o!==c&&o.job.pair&&!o.way.length&&far([o.x,o.y],o.job.p)<.05),name=rail?'roll':w?'walk':party?'cheer':pal?'chat':c.job.a;
+  const rail=c.way.length>0&&onRail(c),w=c.way.length>0&&!rail,sit=rail||!w&&c.job.sit,party=clockT<cheerTo&&!w&&!c.axe&&!c.pet&&!rail,pal=!w&&c.job.pair&&[...cast.values()].some(o=>o!==c&&o.job.pair&&!o.way.length&&far([o.x,o.y],o.job.p)<.05),name=rail?'roll':w?(c.axe?'carry':'walk'):party?'cheer':pal?'chat':c.job.a;
   if(c.role==='me'){const y=onRail(c)?c.y:SPOT.seat[1],h=$('mychair');if(h){h.setAttribute('transform',`translate(${P(0,y-SPOT.seat[1]).replace(',',' ')})`);h.dataset.k=11.3+y-SPOT.seat[1]}const o=$('o_pencil');if(o)o.setAttribute('display',name==='script'?'none':'inline')}c.el.setAttribute('transform',`translate(${P(c.x,c.y).replace(',',' ')}) scale(${c.role==='me'?1:.95})`);
-  dress(c.el,name,c,rail?-1:w?c.dir:c.job.d||1,sit,rail||(w?c.away:c.job.b));c.el.dataset.k=depth(c.x,c.y);if(name==='guitar')axe=true;if(c.role==='asst'&&sit)sat=true}
+  dress(c.el,name,c,rail?-1:w?c.dir:c.job.d||1,sit,rail||(w?c.away:c.job.b));c.el.dataset.k=depth(c.x,c.y);if(c.axe)axe=true;if(c.role==='asst'&&sit)sat=true}
  const g=$('o_guitar');if(g)g.setAttribute('display',axe?'none':'inline');const m=$('ascreen');if(m)m.setAttribute('class',sat?S.asst&&S.asst.away?'study':'mail':'off');
+ if(MIX.p.length)sc.querySelectorAll('.fd').forEach(e=>{const i=+e.dataset.i,v=((MIX.p[i]??p0(i))-p0(i))*(MIX.s[i]?.[1]||0);if(Math.abs((e._v||0)-v)>.002){e._v=v;e.setAttribute('transform',`translate(0 ${n3(v)})`)}});
  const kids=[...sc.children],want=kids.slice().sort((a,b)=>a.dataset.k-b.dataset.k);if(want.some((e,i)=>e!==kids[i]))sc.append(...want);
  const ce=$('cat');if(ce)drawCat(ce)}
 let lastF=0;(function frame(){requestAnimationFrame(frame);const n=performance.now();if(n-lastF<15)return;const dt=Math.min(.1,(n-lastF)/1000);lastF=n;if(!running())return;clockT+=dt;live(dt);stage()})();
@@ -832,8 +863,8 @@ function desk2(){
  return box(3.05,8.55,0,.14,.85,1.35,WOOD)+box(5,8.55,0,.14,.85,1.35,WOOD)+box(2.95,8.45,1.35,2.3,1.05,.13,S.lv[3]>3?PALE:WOOD)
  +(old?box(3.35,8.5,1.48,1,.6,.82,METAL)+fp(3.35,9.1,1.48,R(.05,.09,.9,.66,INK,'rx=".06"')):box(3.7,8.7,1.48,.36,.25,.05,DARK)+box(3.85,8.75,1.5,.08,.06,.2,DARK)+box(3.3,8.72,1.62,1.1,.07,.74,DARK))
  +fp(old?3.35:3.33,old?9.1:8.79,old?1.48:1.6,`<g id="ascreen" class="off" transform="${old?'translate(.09 .13) scale(.82 .58)':'translate(.05 .08) scale(.98 .62)'}"><clipPath id="ac"><rect width="1" height="1"/></clipPath><rect width="1" height="1" fill="#17282c"/><g clip-path="url(#ac)"><g class="mail"><g class="roll">${lines}<g transform="translate(0 .8)">${lines}</g></g></g><g class="study">${wave}${R(0,.08,.025,.66,'#f0e6d0','class="scan"')}${R(.08,.84,.84,.05,'#2f4a4f')}${R(.08,.84,.84,.05,'#d9b765','class="load"')}</g><circle class="rest" cx=".5" cy=".5" r=".035" fill="#8fd0c6"/></g></g>`)
- +box(4.45,8.95,1.48,.5,.35,.14,['#f6f0e2','#d9cdb8','#bfb19a'])+at(4.95,8.65,1.48,'<path d="M-4-9V-1q4 3 8 0V-9z" fill="#3f6478"/><path d="M-2-9l-3-9M1-9l1-10M3-9l4-7" stroke="#cfa24c" stroke-width="1.500"/>')
- +box(3.42,9.13,1.48,.85,.26,.05,PALE)+tp(3.42,9.13,1.53,N_(3,r=>N_(9,c=>R(.04+c*.088,.03+r*.075,.068,.055,'#a79c8d'))))}
+ +box(4.45,8.95,1.48,.5,.35,.14,['#f6f0e2','#d9cdb8','#bfb19a'])+at(3.1,8.75,1.48,'<path d="M-4-9V-1q4 3 8 0V-9z" fill="#3f6478"/><path d="M-2-9l-3-9M1-9l1-10M3-9l4-7" stroke="#cfa24c" stroke-width="1.500"/>')
+ +tp(4.36,9.17,1.49,'<ellipse cx=".07" cy=".1" rx=".06" ry=".09" fill="#f6f0e2" stroke="#17131a" stroke-width=".012"/>')+box(3.42,9.13,1.48,.85,.26,.05,PALE)+tp(3.42,9.13,1.53,N_(3,r=>N_(9,c=>R(.04+c*.088,.03+r*.075,.068,.055,'#a79c8d'))))}
 const chair=(x,y,k,id='')=>`<g ${id} data-k="${k}">${at(x,y,0,'<ellipse rx="22" ry="9" fill="#1c1216" opacity=".2"/><path d="M0-30V-4M-13 1L0-6 13 1M-9-9L0-6 9-9" stroke="#1d181f" stroke-width="3" fill="none"/><ellipse cy="-31" rx="18" ry="7.500" fill="#39323d"/><rect x="-15" y="-66" width="32" height="33" rx="8" fill="#332c36"/><rect x="-15" y="-66" width="32" height="33" rx="8" fill="url(#fade)"/><path d="M-10-60h22M-10-54h22M-10-48h22" stroke="#4b4350" stroke-width="1.500" stroke-linecap="round"/>')}</g>`;
 function shell(sp){ // floor, walls, doors and windows for each studio space
  const [Lc,Rc,tl,tr,fl,fd]=LOOK[sp-1];let h='';
@@ -868,7 +899,7 @@ function room(){
  // amp and cat
  h+=turntable()+amp();
  h+=flat(2.6,3,5.4,5,rug[0])+flat(2.9,3.3,4.8,4.4,rug[1])+flat(3.15,3.55,4.3,3.9,rug[2])+fringe(rug[0]);
- h+=`<g id="o_guitar">${at(9.2,1.9,0,guitar())}</g>`;
+ h+=at(9.2,1.9,0,guitar());
  // cables across the floor
  h+=`<path d="M${P(8.9,5.4)}C${P(9.1,7)} ${P(7.2,7.6)} ${P(5.2,6.9)}M${P(3.1,1.9)}C${P(4.4,1.6)} ${P(4.6,3)} ${P(5.6,2.3)}S${P(8.2,2.6)} ${P(9.2,1.9)}" fill="none" stroke="#1c1216" stroke-width="1.8" stroke-linecap="round" opacity=".75"/>`;
  if(eq>2)h+=rack(eq)+synths(eq);
@@ -877,8 +908,8 @@ function room(){
  // your desk faces the door
  if(spk>3)h+=put(2,oneSpeaker(spk,4.25,.15))+put(9,turned([0,0],()=>oneSpeaker(spk,-9.5,.25))); // the big ones stand along the walls
  h+=put(10.9,turned([-1.6,10.4],()=>flat(2.9,5,4.6,1.9,'#1c1216',0,'opacity=".2"')+box(6.9,5.1,0,.25,1.5,1.5,WOOD)+box(3.3,5.1,0,.25,1.5,1.5,WOOD)+box(3,5,1.5,4.4,1.7,.22,sp>3?PALE:WOOD)
-  +(spk===1?radio():spk<4?oneSpeaker(spk,6.68,5.05):'')+mug()+gearDesk(eq)+(spk<4&&spk>1?oneSpeaker(spk,3.1,5.05):'')+sheet()+(eq>3?tower(2.4,5.3):'')))+chair(5.85,5.2,11.3,'id="mychair"')+put(14.4,at(8.9,5.4,0,mics(mic)));
- if(S.asst)h+=put(12.2,turned([-5.95,12.9],desk2))+chair(4.3,8.95,13.4);
+  +(spk===1?radio():spk<4?oneSpeaker(spk,6.68,5.05):'')+mug()+gearDesk(eq)+(spk<4&&spk>1?oneSpeaker(spk,3.1,5.05):'')+sheet()+(eq>3?tower(2.4,5.3):'')))+chair(5.55,5.2,11.3,'id="mychair"')+put(14.4,at(8.9,5.4,0,mics(mic)));
+ if(S.asst)h+=put(12.2,turned([-5.95,12.9],desk2))+chair(4,8.95,13.1);
  if(sp===1)h+=put(16.6,box(7.4,8.2,0,1.5,1.2,.9,['#4b2e1d','#a94e40','#7f392f'])+N_(5,i=>box(7.52+i*.27,8.3,.5,.12,1,.75,[CS[i],CS[i],CS[i]])));
  h+='</g>';
  $('room').innerHTML=defs()+h+'<g id="fx"></g>';castNow();stage()}
