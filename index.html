@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>B-Side Records</title>
+<meta name="claude:search" content="B-Side Records is a music studio tycoon game played in the browser. You run a record label from a garage in 1970 to headquarters in 2020: pick genres as they appear, set sliders for writing, recording and mixing, hire staff, and upgrade gear before critics complain. Shows an illustrated isometric studio in teal, orange and yellow. A business simulation in the spirit of Game Dev Tycoon.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Shrikhand&display=swap">
+<style>
+:root{color-scheme:light;--teal:#1d4a4d;--deep:#12363a;--paper:#fbf6ec;--ink:#2a2529;--sun:#e8b54a;--red:#c4513d;--soft:#ebe1cf;--mute:#6b5d64}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--teal);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:12px;padding:8px 16px;font-weight:800;background:var(--soft);cursor:pointer}
+button:hover{filter:brightness(1.05)}button:active{transform:translateY(1px)}
+button:disabled{opacity:.5;cursor:default}
+button.go{background:var(--sun);box-shadow:0 2px 6px rgba(0,0,0,.22)}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+h1{font-family:Shrikhand,Georgia,serif;font-weight:400;line-height:1.05;margin:0}h2{font-weight:800;line-height:1.15;letter-spacing:-.01em;margin:0}
+p{margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#app{height:100%;display:flex;flex-direction:column}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px;padding:10px 18px;background:var(--deep);color:var(--paper)}
+header h1{font-size:28px;color:var(--sun);margin-right:auto}
+.stat{line-height:1.15}.stat b{display:block;font-size:19px;font-variant-numeric:tabular-nums}.stat span{font-size:13px;opacity:.85}
+.neg{color:#ffa793}
+main{flex:1;position:relative;overflow:hidden;background:radial-gradient(circle at 50% 55%,#36706f,var(--teal) 70%)}
+#room{position:absolute;inset:0;width:100%;height:100%;padding:62px 8px 8px}
+#work{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:min(560px,calc(100% - 24px));background:var(--paper);border-radius:14px;padding:9px 14px 11px;box-shadow:0 4px 14px rgba(0,0,0,.28)}
+#work .row{display:flex;gap:12px;align-items:center;justify-content:space-between}
+#wtitle{font-weight:800;line-height:1.25;overflow-wrap:anywhere}
+.pts{display:flex;gap:8px;flex:none}
+.pts span{border-radius:99px;padding:1px 10px;font-weight:800;font-size:15px;color:#fff;background:#b9471f}
+.pts .s{background:#1c6d9c}.pts .t{background:#7b2b4d}
+.bar{height:9px;border-radius:9px;background:var(--soft);overflow:hidden;margin-top:7px}.bar i{display:block;height:100%;background:var(--red)}
+#sales{position:absolute;left:12px;bottom:12px;display:grid;gap:8px;width:210px}
+.sale{display:flex;gap:9px;align-items:center;background:var(--paper);border-radius:10px;padding:6px 9px 6px 6px;font-size:13px;line-height:1.25;box-shadow:0 4px 14px rgba(0,0,0,.28)}
+.sale svg{width:40px;height:40px;flex:none;border-radius:4px}.sale b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#toast{display:none;position:absolute;right:12px;bottom:12px;max-width:240px;background:var(--sun);border-radius:12px;padding:10px 14px;font-weight:600;font-size:15px}
+#toast:empty{display:none}
+.bob{animation:bob .9s ease-in-out infinite alternate}@keyframes bob{to{transform:translateY(-1.2px)}}
+#room .spin{animation-play-state:paused}#room.busy .spin{animation-play-state:running}#ascreen g.mail,#ascreen g.study,#ascreen .rest,#ascreen.study .rest{display:none}#ascreen.mail g.mail,#ascreen.study g.study{display:inline}#ascreen.off .rest{display:inline;animation:drift 5s ease-in-out infinite alternate}.roll{animation:roll 7s linear infinite}@keyframes roll{to{transform:translateY(-.8px)}}.scan{animation:scan 3s linear infinite}@keyframes scan{to{transform:translateX(1px)}}.load{transform-origin:.08px 0;animation:load 9s linear infinite}@keyframes load{from{transform:scaleX(0)}}@keyframes drift{from{transform:translate(-.3px,-.25px)}to{transform:translate(.3px,.2px)}}.spin{animation:spin 2s linear infinite;transform-box:fill-box;transform-origin:center}@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:600px){header{padding:8px 12px;gap:4px 16px}header h1{font-size:21px;flex:1 0 calc(100% - 200px);margin:0;white-space:nowrap}.stat b{font-size:16px}#sales{width:158px}.sale svg{width:32px;height:32px}#toast{max-width:170px;font-size:14px}}
+</style><style>
+#veil{position:fixed;inset:0;background:rgba(6,34,36,.62);display:grid;place-items:center;padding:12px;z-index:5}
+#veil[hidden]{display:none}
+#dlg{background:var(--paper);border-radius:20px;width:min(600px,100%);max-height:100%;overflow:auto;padding:24px;box-shadow:0 18px 50px rgba(0,0,0,.4)}
+#dlg:focus{outline:0}
+#dlg h2{font-size:28px;margin-bottom:8px}#dlg h3{margin:18px 0 8px;font-size:16px}
+#dlg p+p{margin-top:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{padding:6px 14px;font-weight:600}.chips button[aria-pressed=true]{background:var(--teal);color:#fff}
+.chips button.great{background:#f3dd98;box-shadow:inset 0 0 0 2px #c9971f}.chips button.again{background:#f7cda6;box-shadow:inset 0 0 0 2px #d9782a}.chips button.great[aria-pressed=true]{background:linear-gradient(#f6d873,#dba520)}.chips button.again[aria-pressed=true]{background:#e5812f}.chips button.great[aria-pressed=true],.chips button.again[aria-pressed=true]{color:var(--ink);box-shadow:0 0 0 2px var(--paper),0 0 0 5px var(--teal)}.chips small{display:block;font-size:13px;font-weight:400}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-top:22px}
+.tin{display:flex;gap:8px}.tin input{flex:1;min-height:44px;border:2px solid var(--soft);border-radius:12px;padding:6px 12px;background:#fff;font-size:16px}
+.sl{margin-top:16px}.sl label{display:flex;justify-content:space-between;gap:8px;font-weight:800}.sl em{font-style:normal;font-weight:600;color:var(--mute);font-size:14px}
+.sl p{font-size:14px;color:var(--mute)}
+input[type=range]{width:100%;height:34px;accent-color:var(--red);margin:0}
+.rev{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:center;padding:9px 0;border-top:2px solid var(--soft)}
+.rev>b{font-weight:800;font-size:30px;text-align:center;color:var(--red)}
+.rev span{font-size:14px;color:var(--mute);display:block}
+.top{display:flex;gap:16px;align-items:center;margin-bottom:14px}.top svg{width:92px;height:92px;flex:none;border-radius:6px}
+.note{background:var(--soft);border-radius:12px;padding:12px 14px;margin-top:14px}
+.item{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 0;border-top:2px solid var(--soft)}
+.item span{font-size:14px;color:var(--mute);display:block}.item button{flex:none}.item svg{width:52px;height:52px;flex:none;border-radius:4px}.item div{flex:1}
+@media(max-width:600px){#dlg{padding:18px}#dlg h2{font-size:27px}}
+</style><style>
+#side{position:absolute;right:12px;top:12px;width:262px;display:grid;gap:8px;max-height:calc(100% - 92px);overflow:auto}
+#evt,#notes div{background:var(--paper);border-radius:14px;padding:12px 14px;box-shadow:0 4px 14px rgba(0,0,0,.28);font-size:14px;line-height:1.35;animation:pop .35s ease-out}#evt b,#crisis b,#notes b{display:block;font-size:16px}
+#evt .bar,#crisis .bar{height:5px;margin:9px 0 2px}#evt button,#crisis button{display:block;width:100%;margin-top:7px;text-align:left;font-size:14px;padding:7px 12px;line-height:1.25}#evt button small,#crisis button small{display:block;font-size:13px;font-weight:400}#evt .who,#crisis .who{background:var(--soft);border-radius:12px;margin-top:7px;padding:8px 12px;font-weight:800}#evt small,#crisis small{display:block;font-size:13px;font-weight:400}#evt .who div,#crisis .who div{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}#evt .who button,#crisis .who button{width:auto;margin:0;min-height:40px;background:var(--sun);padding:5px 12px}#evt .hint,#crisis .hint{margin-top:8px;font-size:13px;color:var(--mute)}
+#notes{display:grid;gap:8px}#notes em{display:block;font-style:normal;font-weight:800;margin-top:3px;color:#1d6a53}
+@media(max-width:1130px){#side{top:86px}}@media(max-width:600px){#side{top:auto;bottom:10px;left:12px;width:auto;max-height:62%}#side:has(#evt:not([hidden])) #notes{display:none}main:has(#evt:not([hidden])) #sales,main:has(#evt:not([hidden])) #due{display:none}#evt,#notes div{padding:10px 12px}#evt button,#crisis button{padding:6px 12px}}
+#crisis{position:absolute;z-index:3;inset:0;margin:auto;width:min(400px,calc(100% - 24px));height:fit-content;max-height:calc(100% - 16px);overflow:auto;background:var(--paper);border-radius:18px;border-top:10px solid var(--red);padding:18px 22px 20px;font-size:16px;line-height:1.4;box-shadow:0 18px 50px rgba(0,0,0,.5);animation:pop .3s ease-out}#crisis>b{font-size:23px;line-height:1.2;margin-bottom:5px}#crisis em{display:block;font-style:normal;font-weight:800;font-size:20px;color:#b3301b;margin:8px 0}
+#crisis[hidden],#evt[hidden],#work[hidden],#due[hidden]{display:none}#due{position:absolute;right:12px;bottom:12px;max-width:260px;background:var(--sun);border-radius:12px;padding:10px 14px;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.28);animation:pop .35s ease-out}#due b{display:block;font-size:16px}#due.short{background:var(--red);color:#fff}@keyframes pop{from{transform:translateY(14px);opacity:0}}@media(max-width:600px){#due{max-width:178px;font-size:13px;padding:8px 11px}#due b{font-size:14px}}
+.when{display:flex;align-items:center;gap:9px}#weeks{display:flex;gap:4px}#weeks i{width:11px;height:11px;border-radius:50%;border:2px solid var(--sun)}#weeks .on{background:var(--sun)}
+#speed{display:flex;border-radius:12px;overflow:hidden;background:var(--soft)}#speed button{border-radius:0;padding:8px 12px;background:none}#speed button[aria-pressed=true]{background:var(--red);color:#fff}
+#speed{gap:0;flex:none}@media(max-width:900px){#speed{order:-1}header h1{order:-2;flex:1 0 calc(100% - 210px);margin:0;white-space:nowrap}}#speed button{min-height:40px;min-width:42px;display:grid;place-items:center;color:var(--ink)}#speed svg{width:16px;height:16px}
+#year{height:5px;background:#0a2427}#year i{display:block;height:100%;background:var(--sun)}
+#room{cursor:pointer}#room:focus-visible{outline-offset:-6px}
+#pop{position:fixed;z-index:4;width:228px;background:var(--paper);border-radius:14px;padding:7px;box-shadow:0 14px 44px rgba(0,0,0,.5);max-height:calc(100% - 16px);overflow:auto;animation:pop .14s ease-out}#pop[hidden]{display:none}
+#pop button{display:block;width:100%;text-align:left;background:none;padding:9px 13px;border-radius:9px}#pop button:hover,#pop button:focus-visible{background:var(--soft);filter:none}#pop button[hidden]{display:none}#pop button.go{background:var(--sun);box-shadow:none;margin-bottom:4px}#pop button.warn{color:#b3301b}#pop button small{display:block;font-size:13px;font-weight:600}
+#gtext{display:block;border-top:2px solid var(--soft);margin-top:5px;padding:8px 13px 4px;font-size:13px;color:var(--mute)}
+#tip{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:var(--sun);border-radius:99px;padding:9px 18px;font-weight:800;font-size:15px;white-space:nowrap;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.28)}#tip[hidden]{display:none}
+#side{pointer-events:none}#side>*{pointer-events:auto}
+.note.warn{background:#f9d3c6}.note+.note{margin-top:8px}
+.cat{border-top:2px solid var(--soft);padding:14px 0 6px}.cat p{font-size:15px;margin-top:6px}.cat .item{border:0}
+.ch{display:flex;justify-content:space-between;gap:12px;font-size:18px}.ch span{font-size:14px;color:var(--mute)}.ch .late{color:#b3301b;font-weight:800}
+.pips{display:flex;gap:5px;margin-top:7px}.pips i{height:9px;flex:1;border-radius:9px;background:var(--soft)}.pips .on{background:var(--teal)}.pips .need{background:var(--red)}
+.big{font-weight:800;font-size:50px;line-height:1;margin:18px 0;color:var(--red)}.big span{display:block;font:800 16px Figtree,sans-serif;color:var(--ink);margin-top:8px}
+.item .th{width:104px;height:92px;background:#d9d0bf;border-radius:12px;padding:4px}.item.next{background:var(--soft);border-radius:14px;padding:10px;margin-top:4px}.item.next .th{background:var(--paper)}
+.moves{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:16px 0}.moves div{background:var(--soft);border-radius:14px;padding:10px;text-align:center}.moves .th{width:100%;height:150px}
+.sum{font-size:20px}.how{list-style:none;counter-reset:h;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px}.how li{counter-increment:h;position:relative;background:var(--soft);border-radius:12px;padding:10px 14px 11px 50px;font-size:15px;line-height:1.35}.how b{display:block;font-size:16px}.how li::before{content:counter(h);position:absolute;left:13px;top:11px;width:26px;height:26px;border-radius:50%;background:var(--teal);color:#fff;font-weight:800;font-size:14px;display:grid;place-items:center}#dlg .hint2{margin-top:14px;font-size:14px;color:var(--mute)}#crisis button.go{text-align:left}#crisis button[data-e=ok]{text-align:center}
+#dlg.wide{width:min(1040px,100%);padding-top:0}.cathead{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:4px 14px;background:var(--paper);padding:18px 0 12px}#dlg .cathead h2{margin:0;flex:none}.cathead span{font-size:14px;color:var(--mute)}.x{margin-left:auto;flex:none;width:44px;padding:0;display:grid;place-items:center}.x svg{width:18px;height:18px}
+.songs{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:8px}.songs>div{display:flex;align-items:center;gap:10px;background:var(--soft);border-radius:10px;padding:7px 12px 7px 7px}.songs svg{width:42px;height:42px;flex:none;border-radius:5px}#dlg .songs p{flex:1;margin:0;font-size:13px;line-height:1.3;color:var(--mute)}.songs p b{display:block;font-size:14px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.songs button{min-height:36px;padding:4px 10px;font-size:13px;background:var(--sun);flex:none}.songs em{font-size:13px;font-style:normal;font-weight:600}#notes ul{margin:6px 0 0;padding-left:18px}#notes button{width:100%;min-height:38px;margin-top:9px;font-size:14px;padding:5px}
+.chart{display:grid;gap:4px;margin-top:14px}.chart.full{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));margin-top:0;gap:5px 8px}.chart>div{display:grid;grid-template-columns:34px 44px minmax(0,1fr);align-items:center;gap:6px;background:var(--soft);border-radius:9px;padding:6px 10px}.chart>div>b{font-size:18px;text-align:right;font-variant-numeric:tabular-nums}.chart i{font-style:normal;font-size:13px;text-align:center;color:var(--mute);white-space:nowrap}.chart .up{color:#1d6a53}.chart .down{color:#b3301b}#dlg .chart p{margin:0;font-size:13px;line-height:1.3;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chart p b{display:block;font-size:15px;color:var(--ink);overflow:hidden;text-overflow:ellipsis}.chart .me{background:var(--sun)}#dlg .chart .me p,.chart .me i{color:var(--ink)}#dlg .say{margin-top:14px}.say span{display:block;font-size:14px;color:var(--mute)}
+.songs strong{font-size:18px;color:var(--red);font-variant-numeric:tabular-nums}
+.item .two{display:flex;flex-wrap:wrap;gap:8px;flex:none;justify-content:flex-end}
+.chips button:disabled{text-align:left}
+@media(max-width:600px){.item .th{width:72px;height:72px}.item.next{flex-wrap:wrap}.item.next button{flex:1 0 100%}.item .two{flex-direction:column}#speed{order:-1}header h1{order:-2}header{column-gap:14px}#tip{bottom:84px}}
+</style>
+<div id="app">
+<header><h1>B-Side Records</h1>
+<div class="stat"><b id="cash"></b><span>Cash</span></div><div class="stat"><b id="fans"></b><span>Fans</span></div>
+<div class="stat"><b id="rp"></b><span>Research</span></div><div class="stat"><div class="when"><b id="date"></b><i id="weeks" aria-hidden="true"><i></i><i></i><i></i><i></i></i></div><span id="wk"></span></div>
+<div id="speed" role="group" aria-label="Game speed"><button data-v="0" aria-label="Pause"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h3.500v12H3zM9.500 2H13v12H9.500z" fill="currentColor"/></svg></button><button data-v="1">1x</button><button data-v="2">2x</button><button data-v="3">3x</button></div></header>
+<div id="year"><i id="gbar"></i></div>
+<main><svg id="room" viewBox="-400 -245 800 640" role="button" tabindex="0" aria-haspopup="menu" aria-label="Your studio. Open the menu"></svg>
+<div id="work"><div class="row"><span id="wtitle"></span><span class="pts" id="pts"></span></div><div class="bar" id="wbar"><i></i></div></div><div id="sales"></div><div id="tip" hidden>Click the studio to open the menu</div><div id="due" role="status" hidden></div><section id="crisis" role="alertdialog" aria-label="Trouble" hidden></section><div id="side"><section id="evt" aria-live="polite" hidden></section><div id="notes" role="status"></div></div></main>
+</div>
+<div id="pop" role="menu" aria-label="Studio menu" hidden><button class="go" id="bmain" role="menuitem"></button><button id="bup" role="menuitem"></button><button id="bstaff" role="menuitem"></button><button id="bbills" role="menuitem">Bills</button><button id="bres" role="menuitem">Research</button><button id="bchart" role="menuitem">Jukebox 100</button><button id="bcat" role="menuitem">Catalog</button><button id="bmenu" role="menuitem">Settings</button><span id="gtext"></span></div>
+<div id="veil" hidden><div id="dlg" role="dialog" aria-modal="true" aria-labelledby="dh" tabindex="-1"></div></div>
+<script>
+{
+/* ---------- Game data: change these to tune the game ---------- */
+const BUILD=1; // shown in Settings, so testers can say which version they played
+const CFG={start:8000,yearMs:600000,years:50,beats:8,stageWeeks:4,grace:2,cushion:.3,moveAgain:24,rescueYears:5,caps:[10,8,6,4]};
+const STAGES=[
+ {n:'Writing',s:[['Lyrics','The words and the story',.9],['Melody','The tune people hum',.7],['Hook','The part that gets stuck in your head',.6]]},
+ {n:'Recording',s:[['Vocals','The singing performance',.65],['Rhythm','Drums, bass and groove',.4],['Instruments','Guitars, keys and everything else',.4]]},
+ {n:'Mixing',s:[['Effects','Echo, fuzz and strange noises',.6],['Balance','Every part sits at the right level',.1],['Polish','A clean and shiny finish',.1]]}];
+// w: how much each of the nine sliders matters. fit: 3 great, 2 okay, 1 weak, one digit per theme
+// y: the year it breaks out. of: the main genre it belongs to. Add new ones at the end so saved games keep working
+const GENRES=[
+ {n:'Pop',y:1970,w:[.5,.8,1,1,.7,.4,.6,.6,1],fit:'3312321221'},
+ {n:'Rock',y:1970,w:[.6,.7,.7,.7,.8,1,.6,.9,.4],fit:'2223232213'},
+ {n:'Country',y:1970,w:[1,.7,.5,1,.4,.8,.2,.9,.6],fit:'3233221122'},
+ {n:'Rap',y:1980,w:[1,.3,.8,.8,1,.3,.7,.9,.4],fit:'1221331231',d:'Block parties have a new sound: rhymes over a beat, no singing required.'},
+ {n:'Electronic',y:1977,w:[.1,.8,.8,.2,1,.7,1,.6,.8],fit:'1312313312',d:'Machines are making the music now, and people are dancing to them.'},
+ {n:'Soul',y:1970,w:[.8,.9,.5,1,.7,.7,.2,.8,.6],fit:'3221211322'},
+ {n:'Funk',y:1971,of:5,w:[.3,.5,.8,.6,1,.9,.4,1,.5],fit:'1322322231',d:'The bass player is suddenly the most important person in the room.'},
+ {n:'Heavy metal',y:1972,of:1,w:[.5,.4,.7,.7,.8,1,1,.7,.2],fit:'1112232313',d:'Guitars got heavier, amps got taller and parents got worried.'},
+ {n:'Reggae',y:1973,w:[.8,.8,.5,.7,1,.6,.7,1,.3],fit:'2322231221',d:'A laid-back island groove is spreading around the world.'},
+ {n:'Disco',y:1975,of:5,w:[.2,.7,1,.7,1,.6,.5,.6,1],fit:'2311313321',d:'Every town has a mirror ball now. Bring comfortable shoes.'},
+ {n:'Punk',y:1976,of:1,w:[1,.3,.7,1,.9,.7,.3,.4,.1],fit:'1232331231',d:'Three chords, two minutes, and no patience.'},
+ {n:'Outlaw country',y:1976,of:2,w:[1,.6,.3,1,.5,.9,.1,.9,.2],fit:'2133231232',d:'Country singers are skipping the rhinestones and breaking the rules.'},
+ {n:'Synth-pop',y:1981,of:0,w:[.4,1,.9,.7,.7,.8,1,.5,.9],fit:'3211223322',d:'Pop stars are trading guitars for keyboards and big hair.'},
+ {n:'Hair metal',y:1984,of:1,w:[.3,.8,1,1,.6,.9,.9,.4,.9],fit:'3213331221',d:'Power ballads and hairspray are selling out arenas.'},
+ {n:'House',y:1986,of:4,w:[.1,.5,1,.4,1,.4,.7,1,.6],fit:'1311312321',d:'Warehouse parties are running on one steady kick drum.'},
+ {n:'Gangsta rap',y:1988,of:3,w:[1,.2,.6,1,.8,.3,.4,1,.3],fit:'1131231331',d:'Rap is getting harder, with street stories told straight.'},
+ {n:'New jack swing',y:1988,of:5,w:[.5,.7,.9,.9,1,.4,.5,.6,1],fit:'3321321221',d:'R&B singers have borrowed rap beats, and nobody wants to give them back.'},
+ {n:'Techno',y:1990,of:4,w:[.1,.3,.6,.1,1,.6,1,.9,.5],fit:'1211313321',d:'Faster, darker and more robotic. The lights are off and nobody minds.'},
+ {n:'Grunge',y:1991,of:1,w:[.9,.6,.5,.9,.6,1,.8,.6,.1],fit:'3132232213',d:'Flannel shirts and fuzzy guitars just knocked hair metal off the radio.'},
+ {n:'Pop country',y:1995,of:2,w:[.7,.8,1,1,.5,.7,.3,.6,1],fit:'3333321121',d:'Country is crossing over to the pop charts, boots and all.'},
+ {n:'Neo-soul',y:1997,of:5,w:[1,.8,.3,1,.8,.6,.3,1,.4],fit:'3221211322',d:'Warm, slow and thoughtful. Soul has come home.'},
+ {n:'Nu-metal',y:1997,of:1,w:[.8,.3,1,.9,1,.9,1,.6,.5],fit:'2121233213',d:'Rap, heavy riffs and a turntable, all in one very baggy pair of jeans.'},
+ {n:'Teen pop',y:1998,of:0,w:[.2,.7,1,1,.7,.2,.5,.3,1],fit:'3312312211',d:'Matching outfits and dance routines have taken over after-school TV.'},
+ {n:'Latin pop',y:1999,of:0,w:[.4,.9,1,.9,1,.7,.3,.7,.9],fit:'3322311311',d:'Horns, hand percussion and huge choruses are everywhere this summer.'},
+ {n:'Emo',y:2003,of:1,w:[1,.7,.8,1,.6,.8,.3,.8,.5],fit:'3233131312',d:'Diaries are being set to loud guitars. Bring eyeliner.'},
+ {n:'Reggaeton',y:2004,w:[.4,.5,1,.8,1,.3,.7,.8,.7],fit:'2312321321',d:'One unstoppable drum pattern is filling dance floors worldwide.'},
+ {n:'Dubstep',y:2010,of:4,w:[.1,.3,1,.2,.9,.5,1,.8,.4],fit:'1112323312',d:'Everyone is waiting for the drop. There it is.'},
+ {n:'K-pop',y:2012,of:0,w:[.3,.7,1,.9,.8,.4,.7,.5,1],fit:'3312323221',d:'Perfect choreography, perfect videos and very organized fans.'},
+ {n:'EDM',y:2012,of:4,w:[.2,.9,1,.5,.9,.5,.9,.4,1],fit:'2313313321',d:'Dance music has moved from the club to giant festival stages.'},
+ {n:'Trap',y:2013,of:3,w:[.6,.4,.9,.7,1,.3,.8,1,.5],fit:'1121331332',d:'Rolling hi-hats and booming bass are the new sound of rap.'},
+ {n:'Emo rap',y:2017,of:3,w:[1,.8,.7,1,.6,.5,.9,.6,.2],fit:'3131223313',d:'Sad songs, soft voices and a laptop in a bedroom.'},
+ {n:'Country rap',y:2019,of:2,w:[.8,.4,1,.9,1,.5,.4,.8,.7],fit:'1233321131',d:'Somebody put a banjo on a rap beat, and it works.'},
+ {n:'Hyperpop',y:2020,of:0,w:[.3,.7,1,.9,.6,.5,1,.2,.7],fit:'3112333311',d:'Pop, but faster, shinier and slightly broken on purpose.'}];
+const THEMES=[
+ {n:'Heartbreak',c:['#c9344b','#ffd9d2']},
+ {n:'Summer',c:['#ff9d2e','#fff1a8']},
+ {n:'Small Town',c:['#8a5a33','#f3d9a4']},
+ {n:'Road Trip',c:['#2d6f8f','#ffd36b']},
+ {n:'Party',c:['#d63d8c','#ffe04f']},
+ {n:'Rebellion',c:['#2b2430','#ff4d2e'],rp:10},
+ {n:'Outer Space',c:['#352f6b','#b9f0e6'],rp:10},
+ {n:'Midnight',c:['#1d3557','#f4e7b0'],rp:10},
+ {n:'Money',c:['#2f7d4f','#ffe28a'],rp:10},
+ {n:'Ghosts',c:['#5b6b7a','#f4f7f2'],rp:10}];
+/* ---------- Song titles ----------
+ Each theme has things (a) and situations (b). Each genre has its own title shapes (a, where * is a thing)
+ and its own objects (b), which go in front of a situation. Every genre and theme pairing gets its own list. */
+const TTHEME=[
+ ['Empty Closet|Dial Tone|Second Toothbrush|Goodbye Note|Broken Promise|Wedding Ring|Last Kiss|Old Love Letter|Cold Shoulder|Spare Key|Half a Bed|Tear Stain|Lonely Dinner|Borrowed Sweater|Slammed Door|Torn Photograph|Wrong Number|Quiet Phone|Bitter Coffee|Unsent Letter|Paper Heart|Faded Tattoo|Empty Chair|Final Argument','Without You|Since You Left|After Goodbye|and No Reply|and a Broken Heart|Where You Used to Be|for One|and Your Old Sweater|Before You Go|and Too Many Tears'],
+ ['Sunburn|Melted Popsicle|Beach Towel|Lemonade Stand|Heat Wave|Swimming Pool|Ice Cream Truck|Flip-Flop|Sand Castle|Lifeguard Chair|Garden Hose|Boardwalk|Beach Ball|Long July|Paper Umbrella|Coconut|Sprinkler|Firefly Jar|Tan Line|Hammock|Watermelon|Cannonball|Barefoot Day|Sea Breeze','in July|by the Pool|in the Sun|All Summer Long|at the Beach|Until September|and Lemonade|on Hot Sand|in a Heat Wave|and Sunscreen'],
+ ['Water Tower|One Stoplight|Church Parking Lot|County Fair|Corner Diner|Dirt Road|Main Street|Friday Night Game|Feed Store|Gravel Driveway|Porch Swing|Old Barber Shop|Cornfield|Town Gossip|High School Gym|Mailbox|Hardware Store|Parade Float|Rusty Gate|Creek Bridge|Bake Sale|Welcome Sign|Grain Silo|Local Hero','on Main Street|Back Home|Where Everybody Knows|Past the Water Tower|at the County Fair|Behind the Diner|in a Small Town|Down by the Creek|at the Only Stoplight|After the Game'],
+ ['Wrong Exit|Gas Station Rose|Mile Marker|Motel Key|Flat Tire|Rearview Mirror|Road Map|Open Window|Truck Stop|Toll Booth|Back Seat|Glove Box|Long Highway|Full Tank|Roadside Diner|State Line|Suitcase|Passenger Seat|Cracked Windshield|Desert Mile|Coffee Refill|Speed Trap|Scenic Route|Spare Tire','for a Thousand Miles|on the Highway|With the Windows Down|at the State Line|to Nowhere|in the Back Seat|and a Full Tank|Two Exits Back|Past the Last Motel|and No Map'],
+ ['Mirror Ball|Dance Floor|Birthday Cake|Red Cup|Guest List|Loud Shoe|House Key|Confetti|Noise Complaint|Punch Bowl|Kitchen Dance|Party Hat|Broken Lamp|Late Arrival|Crowded Couch|Midnight Toast|Balloon|Coat Pile|Last Slice|Extra Speaker|Front Yard Crowd|Glitter Bomb|Costume Night|Saturday Plan','Until the Neighbors Call|All Night|on the Dance Floor|on Saturday|and Cake|With the Lights On|at My House|and Glitter Everywhere|for a Hundred Friends|Before Everybody Leaves'],
+ ['Hall Pass|Broken Rule|Burning Tie|Locked Gate|Ripped Jacket|Raised Fist|Spray Can|Detention Slip|Loud Mouth|Picket Sign|Curfew|Warning Label|Stolen Flag|Slashed Seat|Bad Example|Kicked-In Door|Megaphone|Angry Letter|Chain-Link Fence|Final Warning|Black Boot|Torn Uniform|Burned Bridge|Fire Alarm','Against the World|and No Permission|After Curfew|Behind the Principal\'s Back|and a Raised Fist|Out of Line|and Zero Apologies|in the Front Row|Until They Listen|Without a Permit'],
+ ['Moon Rent|Lost Satellite|Rocket|Space Suit|Saturn Ring|Falling Star|Black Hole|Alien Postcard|Launch Pad|Comet|Oxygen Tank|Lunar Motel|Meteor|Orbit|Mission Control|Star Chart|Gravity Boot|Flying Saucer|Solar Flare|Martian Garden|Galaxy|Escape Pod|Telescope|Moon Boot','on Mars|in Zero Gravity|From Outer Space|Past the Moon|at the Speed of Light|in Orbit|and No Oxygen|on the Dark Side|Ten Light-Years Away|After the Countdown'],
+ ['Streetlight|Vending Machine Glow|Alarm Clock|Pancake Plate|Night Bus|Empty Street|Moonlit Window|Restless Pillow|All-Night Diner|Neon Sign|Taxi Ride|Black Coffee|Clock Tower|Sleepless Night|Silent Elevator|Night Shift|Long Shadow|Fire Escape|Last Train|Open Fridge|Quiet Rooftop|Rainy Window|Late Phone Call|Dim Hallway','at 3 A.M.|Until Sunrise|in the Dark|After Midnight|Under a Streetlight|While the City Sleeps|on the Last Train|and No Sleep|at the All-Night Diner|Past Bedtime'],
+ ['Rent Check|Piggy Bank|Gold Tooth|Couch Coin|Fake Diamond|Lottery Ticket|Empty Wallet|Penny Jar|Bank Vault|Overdue Bill|Silver Spoon|Payday|Pawn Shop|Tip Jar|Big Spender|Credit Card|Lucky Dollar|Price Tag|Gold Chain|Cash Register|Tax Return|Dollar Store Ring|Fat Stack|Loose Change','on Payday|and Five Dollars|on Credit|With Money to Burn|for Sale|and an Empty Wallet|Until the Rent Is Due|at Half Price|and a Gold Watch|for a Million Bucks'],
+ ['Attic Radio|Cold Spot|Haunted Jukebox|Creaky Stair|White Sheet|Graveyard Shift|Séance|Rattling Chain|Haunted House|Phantom Caller|Spooky Doll|Foggy Mirror|Flickering Bulb|Poltergeist|Old Portrait|Ouija Board|Cellar Door|Moving Shadow|Rocking Chair|Ghost Town|Whisper|Skeleton Key|Tombstone|Cobweb','in a Haunted House|From Beyond|and a Friendly Ghost|in the Attic|at the Graveyard|With the Lights Flickering|and Something Behind Me|on Halloween|Through the Wall|After the Séance']];
+const TGENRE={
+ 'Pop':['My Favorite *|* Baby|Say It, *|* on My Mind|Oh, *!|Call It a *|You\'re My *|One More *','Bubblegum|Lipstick|Butterflies|Postcards|Daydreams|Radio'],
+ 'Rock':['* Rock|Ride That *|Electric *|* Runaway|Kick Down the *|Turn Up the *|Wild *|* Never Dies','Blue Jeans|Guitar Strings|Leather Jacket|Motorcycle|Thunder|Six Strings'],
+ 'Country':['Me and My *|Daddy\'s Old *|* and a Prayer|That Ol\' *|Lord, That *|Mama\'s *|* Waltz|She Kept the *','Pickup Truck|Front Porch|Boots|Hound Dog|Fiddle|Cold Beer'],
+ 'Rap':['* Flow|* Freestyle|Yo, That *|* (Check the Rhyme)|King of the *|Who Took My *|* on the Block|Straight From the *','Microphone|Sneakers|Boombox|Rhymes|Turntables|Subway'],
+ 'Electronic':['* Machine|* Circuit|Automatic *|* Signal|Digital *|* 2000|Program: *|* Transmission','Robots|Oscillator|Laser Beams|Voltage|Wires|Pulse'],
+ 'Soul':['Sweet *|* of Mine|Lay Down That *|Have Mercy, *|Ain\'t No *|Love and a *|Hold On to the *|Darling, the *','Tenderness|Velvet|Gospel Choir|Honey|Slow Dance|Candlelight'],
+ 'Funk':['Get Up Off That *|Funky *|* Strut|Shake Your *|Give Up the *|* Gravy|Nasty *|Pass the *, Baby','Bass Line|Platform Shoes|Hot Sauce|Groove|Bell-Bottoms|Cowbell'],
+ 'Heavy metal':['* of Doom|Iron *|Curse of the *|* Slayer|Hail the *|Beneath the *|Blood on the *|Wrath of the *','Dragons|Hellfire|Steel|Axes|Demons|Black Leather'],
+ 'Reggae':['Easy *|* Riddim|One Good *|* Man|No Worry, *|Bless Up, *|Island *|Rock Steady, *','Palm Trees|Good Vibes|Steel Drum|Sweet Mango|Sunshine Bass|Roots'],
+ 'Disco':['* Fever|Boogie *|* Hustle|Do the *|Studio *|Dancin\' With a *|* Inferno Tonight|Shimmy, *','Roller Skates|Sequins|Satin Shirt|Strobe Lights|Polyester|Hot Pants'],
+ 'Punk':['Smash the *|* Sucks|No More *|I Hate Your *|* Riot|Your * Is Boring|Bored of the *|* Now!','Safety Pins|Mohawk|Garbage|Three Chords|Spit|Ripped Jeans'],
+ 'Outlaw country':['Wanted for a *|* Outlaw|Whiskey and a *|One Bad *|Jailhouse *|The Devil\'s *|Run Off With a *|* and a Shotgun','Moonshine|Prison Tattoo|Getaway Horse|Bootleg Gin|Dead Man\'s Hat|Poker'],
+ 'Synth-pop':['Neon *|* in Stereo|Plastic *|* Romance|Computer *|Strangers and a *|* (Extended Mix)|Glass *','Synthesizers|Shoulder Pads|Video Tape|Hairspray|Electric Eyes|Chrome'],
+ 'Hair metal':['Cherry *|* Tonight, Baby|Rock My *|Talk Dirty, *|Hot *|* on Fire|Every * Has Its Day|Wild Side of the *','Spandex|Eyeliner|Power Chords|Tour Bus|Leopard Print|Whip Cracks'],
+ 'House':['Jack the *|* (Club Mix)|Move That *|* Warehouse|Feel the *|Everybody\'s *|Deep *|* in the House','Piano Stabs|Four on the Floor|Smoke Machine|Handclaps|Sweat|Hi-Hats'],
+ 'Gangsta rap':['* in My Hood|Boss of the *|Ridin\' With a *|* Hustler|Real Talk: *|Can\'t Trust a *|Streets of *|Cold-Blooded *','Lowriders|Gold Rims|Pit Bull|West Side|Bandana|Hard Knocks'],
+ 'New jack swing':['Swing That *|* (Remix)|Girl, That *|Fresh *|Got a Thing for the *|* Groove Thang|Baby, Drop the *|Smooth *','High-Top Fade|Silk Shirt|Beeper|Drum Machine|Slick Moves|Cologne'],
+ 'Techno':['* 303|* (Hard Mix)|Zero *|System *|* Sequence|Acid *|* Protocol|Sector *','Concrete|Strobe|Kilowatts|Steel Bunker|Kick Drum|Fog'],
+ 'Grunge':['* Stain|Rusty *|Swallow the *|* and Whatever|Dirty *|Sick of the *|My * Is Fine|Drown the *','Flannel|Cough Syrup|Static|Rain|Thrift Store|Muddy Water'],
+ 'Pop country':['Sparkly *|* Kinda Girl|Honey, That *|Tailgate *|My Heart\'s a *|* (Yee-Haw)|Dancin\' on a *|Cute Little *','Rhinestones|Sweet Tea|Cutoff Shorts|Line Dance|Pink Cowboy Hat|Bonfire'],
+ 'Neo-soul':['* Meditation|Incense and a *|Brown Sugar *|* Interlude|Peace, *|Ode to a *|* in Blue|Slow *','Headwraps|Vinyl Crackle|Jasmine Tea|Poetry|Upright Bass|Warm Rhodes'],
+ 'Nu-metal':['Break the *|* Inside Me|Freak *|Crawl Through the *|* (Get Up!)|Rage of the *|My Own Worst *|Shut Up, *','Baggy Jeans|Seven Strings|Chains|Red Cap|Scratched Record|Pain'],
+ 'Teen pop':['* Crush|OMG, *|Best * Ever|* 4 Ever|Boy, You\'re a *|Locker *|* (Na Na Na)|Too Cute for a *','Lip Gloss|Pinky Swear|Homework|Sleepover|Hallway Crush|Friendship Bracelet'],
+ 'Latin pop':['* Caliente|Mi *|Baila, *|* y Tú|Corazón and a *|Ay, *!|* de Amor|Vamos, *','Maracas|Red Dress|Hips|Salsa|Trumpets|Bésame'],
+ 'Emo':['Dear *, I\'m Sorry|This * Is All I Have|* Was My Idea|Dear Diary: *|I Wrote This on a *|* and Other Lies|Sincerely, *|The * Said No','Black Nail Polish|Side Bangs|Skinny Jeans|Screaming|My Journal|Basement Shows'],
+ 'Reggaeton':['Dale, *|* Perreo|Fuego *|* Pa\' Ti|Mami, That *|* con Flow|Dembow *|Rompe the *','Gasolina Dreams|Sunglasses|Subwoofer|Motorbike|Sweat and Sand|Neon Nails'],
+ 'Dubstep':['* Drop|Wobble *|* (Bass Boost)|Filthy *|* Destroyer|Womp *|Sub-Zero *|Wait for the *','Chainsaw|Glitches|Broken Speakers|Growl|Earthquake|Monster Bass'],
+ 'K-pop':['* (Pow Pow)|Hello, *|* Love Shot|Crazy 4 *|Boom, *!|Pretty *|* Generation|Heartbeat *','Finger Hearts|Cherry Bomb|Light Stick|Bubble Tea|Pastel Hair|Lollipop'],
+ 'EDM':['* (Festival Mix)|Hands Up for the *|* Anthem|Infinite *|We Are the *|* Rising|Lost in the *|Higher Than a *','Glow Sticks|Lasers|Fireworks|Main Stage|Heartbeats|Wristbands'],
+ 'Trap':['* Gang|Whole Lotta *|Drip *|* on Me|Big *|No Cap, *|* (Skrrt)|Plug and a *','Designer|808s|Ice|Foreign Whip|Double Cup|Racks'],
+ 'Emo rap':['* :(|numb * (demo)|* in My Hoodie|sad boy *|Deleted *|Left on Read, *|* Won\'t Text Back|Voicemail *','Face Tattoo|Tears on 808s|Bedroom Mic|Broken Screen|Gray Hoodie|Ghosted'],
+ 'Country rap':['Hick-Hop *|* in My Truck|Backroad *|Cowboy *, Big Beat|Mud on the *|* Hoedown|Barnyard *|Saddle Up, *','Lifted Truck|Banjo Beat|Camo Hat|Horse and 808s|Spurs|Tractor'],
+ 'Hyperpop':['xX_*_Xx|* 9000|ultra *|* (sped up)|* overload!!|baby\'s first *|*.exe|sparkle *','Autotune|Pixel Tears|Energy Drink|Glitter Crash|Error Message|Chrome Hearts']};
+function titles(g,t){const [things,when]=TTHEME[t].map(s=>s.split('|')),[shape,obj]=TGENRE[GENRES[g].n].map(s=>s.split('|'));
+ return [...shape.flatMap(s=>things.map(x=>s.replace('*',x))),...obj.flatMap(o=>when.map(w=>o+' '+w))].filter(x=>x.length<=32)}
+// Each level: name, year it comes out, price, what the gear letter says
+const CATS=[
+ {n:'Equipment',it:'your equipment',does:'More Sound points, and some Creativity',lv:[['Used tape deck',1970,0],['16-track console',1976,12000,'Studios are recording drums, vocals and guitars on separate tracks.'],['Synths and sampler',1984,70000,'Studios everywhere are buying keyboards and samplers.'],['Computer setup',1995,260000,'Songs are being recorded and edited on screens now.'],['Modern hybrid rig',2008,1100000,'The best rooms mix fast computers with warm vintage gear.']]},
+ {n:'Mics',it:'your mic',does:'More Creativity points',lv:[['Hand-me-down mic',1970,0],['Stage mic',1974,7000,'A tough, clear microphone that has never been to a wedding.'],['Condenser mic',1985,45000,'It picks up every breath, so singers sound close and real.'],['Tube mic',1994,180000,'Warm, rich and expensive. Singers keep asking for it by name.'],['Custom mic set',2006,750000,'A matched microphone for every voice and instrument.']]},
+ {n:'Speakers',it:'your speakers',does:'Fewer bad takes, and more Sound points',lv:[['Old radio speaker',1970,0],['Bookshelf pair',1975,8000,'Two speakers! You can finally hear left and right.'],['Studio monitors',1983,50000,'They show you every mistake before your listeners hear it.'],['Full-range set',1996,200000,'Deep bass is everywhere, and small speakers miss it.'],['Tuned room system',2007,850000,'Speakers and walls are measured and tuned together.']]},
+ {n:'Space',it:'your studio space',does:'Room for more staff',lv:[['Garage',1970,0,'',240],['Rented room',1974,20000,'Real walls, real heating, and room for one employee.',600],['Real studio',1986,110000,'A proper recording room with a vocal booth, and room for two employees.',2000],['Two-room studio',1997,450000,'Record in one room and mix in the other, with three employees.',5200],['Label headquarters',2009,2000000,'Your name on the building, and room for four employees.',15200]]}];
+const FORMATS=[
+ {n:'Cassette',u:'sold',y:1970,cost:.1,price:2,k:[[1970,.9],[1980,1.1],[1988,1.15],[1995,.7],[2002,.15],[2020,.1]]},
+ {n:'Vinyl',u:'sold',y:1970,cost:.25,price:3,k:[[1970,1.25],[1978,1.35],[1985,.9],[1991,.3],[2007,.2],[2020,.5]],rp:15,cash:3000},
+ {n:'CD',u:'sold',y:1983,cost:.25,price:6,k:[[1983,.8],[1988,1.15],[1999,1.5],[2006,.9],[2012,.4],[2020,.2]],d:'Small, shiny and scratch-resistant, or so they say. Expect these to take over from tapes and records.'},
+ {n:'Streaming',u:'plays',y:2008,cost:.05,price:.004,k:[[2008,.7],[2014,1.25],[2020,1.5]],d:'Fans can play any song at any time. Each play earns a tiny amount, but there are a lot of plays.'}];
+// How far into debt you can go before the label closes, from each year on
+const DEBT=[[1970,7000],[1975,10000],[1985,20000],[1993,35000],[2000,50000],[2010,75000]];
+const CRITICS=['A radio DJ','A record store owner','A talent scout','A fan'];
+const QUOTES=[
+ ['My speakers asked for an apology.','I have heard better car alarms.','The silence afterward was the best part.','I am using it as a coaster.','It ended, which was kind of it.'],
+ ['There is a song in here somewhere.','It exists, and I respect that.','My cat left the room, but slowly.','Fine for elevators under four floors.','I forgot it while it was playing.'],
+ ['Solid. I tapped one foot.','A good tune with a few loose screws.','I would not skip it.','We played it twice at the shop.','Nice work. Not my wedding song, but nice.'],
+ ['I tapped both feet.','This one is going on my fridge.','Turn it up and annoy somebody.','We can barely keep it on the shelf.','My neighbor asked what it was. I told her.'],
+ ['I cried on a bus. Ten out of ten bus.','An instant classic.','I have cancelled my other plans.','I named my boat after it.','They will be playing this in fifty years.']];
+// What people say when a category is behind. {i} is what you own, {y} is the year it came out
+const HINTS=[
+ ['It sounds like {y} in there. They need better equipment.','You can tell they haven\'t upgraded. That {i} is showing its age.','This sounds just like their records did years ago.','Good ideas, trapped inside a {i}.'],
+ ['Lovely voice, shame about the mic.','Was this sung into a {i}? It was, wasn\'t it.','The singer sounds stuck in a sock drawer. Buy a new mic.','Everyone else sounds clearer these days. It\'s the mic.'],
+ ['Did nobody hear that muddy bass? Time for new speakers.','Mixed on a {i}, and you can tell.','Something rattles in the second verse. Better speakers would have caught it.','The low end went missing. Check the speakers.']];
+const EARLY=['That mic sounds like it has been to a few weddings. Start saving.','Charming garage sound. It won\'t stay charming forever.','Somebody get this label a second speaker one day.','Good start. Better gear would take them further.'];
+const NAMES=['Dee Marlow','Otis Finch','Rosalind Kay','Benny Volt','Mina Torres','Gus Abernathy','Priya Lane','Walt Dupree','Juno Park','Clem Hadley','Tasha Bloom','Eddie Quill','Nora Swift','Leon Mbeki','Faye Winters','Hector Ruiz'];
+/* ---------- State ---------- */
+const KEY='bside-save-2',$=i=>document.getElementById(i);
+const fresh=()=>({v:2,cash:CFG.start,fans:0,rp:0,week:0,lv:[1,1,1,1],t:[0,1,2,3,4],vinyl:0,staff:[],asst:null,cands:[],cweek:-99,songs:[],song:null,know:{},combo:{},q:[],rescue:-99,sv:1,warn:0,moveAt:0,chart:[],ev:null,evAt:10,evs:[],ended:0,over:0,made:0,speed:1,vs:70,vm:45,intro:0});
+let S=fresh(),clock=0,modal=false;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const num=n=>n>=1e7?new Intl.NumberFormat('en-US',{notation:'compact',maximumFractionDigits:1}).format(n):Math.round(n).toLocaleString('en-US'),cash=n=>(n<0?'-$':'$')+num(Math.abs(n));
+const list=a=>a.length<3?a.join(' and '):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+const pick=a=>a[Math.floor(Math.random()*a.length)],clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),low=s=>s[0].toLowerCase()+s.slice(1);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+/* ---------- Rules ---------- */
+const songNo=()=>S.songs.length,age=()=>S.week/48,yearNow=()=>1970+Math.floor(S.week/48);
+const root=i=>GENRES[i].of??i,genres=()=>GENRES.map((x,i)=>i).filter(i=>GENRES[i].y<=yearNow());
+const income=()=>5000*Math.pow(1.075,Math.min(age(),50)); // what an okay song earns this year, before fans
+const debtMax=()=>DEBT.filter(d=>d[0]<=yearNow()).pop()[1];
+const round=n=>{const m=Math.pow(10,Math.max(0,Math.floor(Math.log10(n))-1));return Math.round(n/m)*m};
+const fmtOpen=i=>i===1?S.vinyl:FORMATS[i].y<=yearNow(),fmtCost=i=>round(income()*FORMATS[i].cost);
+function demand(i,y=1970+age()){const k=FORMATS[i].k;if(y>=k[k.length-1][0])return k[k.length-1][1];let j=1;while(y>k[j][0])j++;const [a,b]=k[j-1],[c,d]=k[j];return b+(d-b)*(y-a)/(c-a)}
+const GEAR=[0,1,2]; // equipment, mics and speakers. Space (3) is a move you are offered, not an upgrade
+const nextSpace=()=>CATS[3].lv[S.lv[3]],moveNeed=()=>nextSpace()?round(nextSpace()[2]*(1+CFG.cushion)):Infinity,canMove=()=>S.cash>=moveNeed();
+const expected=c=>{let l=1;CATS[c].lv.forEach((x,i)=>{if(x[1]+(i?CFG.grace:0)<=yearNow())l=i+1});return l};
+const behind=c=>Math.max(0,expected(c)-S.lv[c]),worst=()=>Math.max(...GEAR.map(behind));
+const cap=()=>CFG.caps[Math.min(worst(),3)],nextUp=c=>{const x=CATS[c].lv[S.lv[c]];return x&&x[1]<=yearNow()?x:null};
+const upCost=c=>{const l=S.lv[c],x=CATS[c].lv[l],n=CATS[c].lv[l+1];return n&&n[1]<=yearNow()?round(x[2]*.6):x[2]}; // older gear gets cheaper
+const slots=()=>S.lv[3]-1,pay=p=>round(income()*(p.asst?.022:.018)*p.skill/60),team=()=>S.asst?[S.asst,...S.staff]:S.staff,rent=()=>CATS[3].lv[S.lv[3]-1][4] /* a month */;
+const bills=()=>rent()+team().reduce((a,p)=>a+pay(p),0),helps=(p,k)=>p.skill/100*.45*(p.good===k?1.5:p.bad===k?.5:1);
+function match(genre,sl){ // how close the sliders are to what the genre wants, 0 to 1
+ let m=0;const w=GENRES[genre].w;
+ for(let k=0;k<3;k++){const a=sl.slice(k*3,k*3+3),b=w.slice(k*3,k*3+3),sa=a[0]+a[1]+a[2],sb=b[0]+b[1]+b[2];
+  let d=0;for(let i=0;i<3;i++)d+=Math.abs((sa?a[i]/sa:1/3)-b[i]/sb);m+=clamp(1-d*1.9,0,1)}
+ return m/3}
+function beat(){
+ const o=S.song,k=o.stage,sl=o.sl.slice(k*3,k*3+3),sum=sl[0]+sl[1]+sl[2],[eq,mic,spk]=S.lv;
+ const c=STAGES[k].s.reduce((a,x,i)=>a+x[2]*(sum?sl[i]/sum:1/3),0),r=Math.random()*.6+.7;
+ const power=1+.012*Math.min(songNo(),60)+here().reduce((a,p)=>a+helps(p,k),0);
+ const add=(key,x)=>{o[key]+=x;const n=Math.floor(o[key])-Math.floor(o[key]-x);if(n>0)bubble(key,n)};
+ add('c',.5*c*power*r*(1+.24*(mic-1)+.12*(eq-1)));add('s',.5*(1-c)*power*r*(1+.24*(eq-1)+.12*(spk-1)));
+ if(Math.random()<.075*(1-.14*(spk-1))){o.takes++;bubble('t',1)}}
+function score(o){
+ const q=.62*match(o.genre,o.sl)+.38*[0,.3,.72,1][+GENRES[o.genre].fit[o.theme]],p=(o.c+o.s)/(39*(1+.19*Math.min(age(),50)));
+ let x=10*q*clamp(Math.sqrt(p),.4,1.05)-o.takes*.12;if(stale(o))x-=1.5;return clamp(x,1,10)}
+const stale=o=>S.songs.slice(-3).some(r=>r.genre===o.genre&&r.theme===o.theme);
+function review(avgish){ // four hidden scores, each with a line. Their average sets the chart position. Upgrade hints replace some of the lines
+ const top=cap(),late=GEAR.filter(behind).sort((a,b)=>behind(b)-behind(a)),soon=GEAR.filter(nextUp),used=[];
+ return CRITICS.map((who,i)=>{
+  const v=Math.min(top,clamp(Math.round(avgish+Math.random()*1.6-.8),1,10));let t;
+  if(late.length&&i<Math.min(3,late.length+1)){const c=late[i%late.length],raw=HINTS[c].filter(h=>!used.includes(h)),h=pick(raw);used.push(h);const l=CATS[c].lv[S.lv[c]-1];t=h.replace('{i}',low(l[0])).replace('{y}',l[1])}
+  else if(!late.length&&soon.length&&i===2)t=`Have they heard about the new ${low(nextUp(pick(soon))[0])}? Other studios are getting theirs.`;
+  else if(songNo()<4&&i===3)t=EARLY[songNo()];
+  else t=QUOTES[v<3?0:v<5?1:v<7?2:v<9?3:4].filter(q=>!used.includes(q)).sort(()=>Math.random()-.5)[0];
+  used.push(t);return{v,t,who}})}
+const sName=i=>STAGES[Math.floor(i/3)].s[i%3][0],imp=w=>w>=.8?'Vital':w>=.55?'Useful':'Minor';
+const impWord=w=>({Vital:'matters a lot',Useful:'helps',Minor:'matters little'})[imp(w)];
+const LIFE=20,WT=Array.from({length:LIFE},(_,i)=>Math.pow(.85,i)),WS=WT.reduce((a,b)=>a+b);
+function release(){
+ const o=S.song,top=cap(),raw=score(o),rev=review(Math.min(raw,top)),avg=rev.reduce((a,b)=>a+b.v,0)/4,tired=stale(o),late=GEAR.filter(behind);
+ const earn=income()*demand(o.format)*Math.pow(avg/7,2.4)*(1+Math.sqrt(S.fans)/400)*(.9+Math.random()*.2);
+ const rp=6+Math.round(avg);S.rp+=rp;
+ const r={title:o.title,genre:o.genre,theme:o.theme,format:o.format,avg,earn,made:0,age:0,week:S.week,takes:o.takes,tired:tired?1:0};
+ S.songs.push(r);S.song=null;save();showReviews(r,rev,{late,top})}
+function newYear(){
+ const y=yearNow(),n=[];
+ CATS.slice(0,3).forEach((c,ci)=>c.lv.forEach((l,i)=>{if(l[1]===y&&i)n.push(`<b>${c.n}: ${low(l[0])}</b><p>${l[3]} Listeners will expect it by ${y+CFG.grace}. It costs ${cash(l[2])}.${S.lv[ci]<i?' You need to catch up on older '+low(c.n)+' first.':''}</p>`)}));
+ FORMATS.forEach(f=>{if(f.y===y&&f.d)n.push(`<b>New format: ${f.n}</b><p>${f.d}</p>`)});
+ GENRES.forEach((g,i)=>{if(g.y===y)n.push(`<b>New genre: ${g.n}${g.of!=null?' (a style of '+GENRES[root(i)].n+')':''}</b><p>${g.d}</p>`)});
+ const over=CATS.slice(0,3).filter((c,ci)=>c.lv.some((l,i)=>i&&l[1]+CFG.grace===y&&S.lv[ci]<=i));
+ if(over.length)n.push(`<b>You're falling behind</b><p>Listeners now expect better ${list(over.map(c=>low(c.n)))}. Your songs can't climb past #${capPlace()} until you catch up.</p>`);
+ if(n.length&&y<1970+CFG.years+1)S.q.push({k:'news',y,n})}
+function week(){
+ chartWeek();S.week++;if(S.week%4===0){S.cash-=bills();sfx('pay')} // rent and pay go out once a month
+ for(const r of S.songs)if(r.age<LIFE){const m=r.earn*WT[r.age++]/WS;r.made+=m;S.cash+=m;S.made+=m;S.fans+=Math.max(0,m*.02*(r.avg-3.5)/6)}
+ if(S.week%48===0)newYear();
+ eventsWeek();
+ if(S.cash>debtMax()*.2)S.warn=0;
+ const w=S.cash<-debtMax()*.7?2:S.cash<0?1:0;
+ if(S.cash<-debtMax()){
+  if(S.rescue<0&&age()<CFG.rescueYears){S.rescue=age();const a=round(income()*2-S.cash);S.cash+=a;S.q.push({k:'rescue',a})}
+  else if(!S.over){S.over=1;S.q=[{k:'over'}]}}
+ else if(w>S.warn){S.warn=w;S.q.push({k:'debt',w})}
+ if(!S.over&&canMove()&&S.week>=S.moveAt){S.moveAt=S.week+CFG.moveAgain;S.q.push({k:'move'})}
+ if(S.week>=CFG.years*48&&!S.ended){S.ended=1;S.q.push({k:'end'})}
+ save()}
+function step(){
+ const o=S.song;
+ if(o&&!o.wait){
+  if(o.stage<3){beat();if(++o.beat>=CFG.stageWeeks*CFG.beats){o.beat=0;o.stage++;if(o.stage<3)o.wait=1}}
+  else if(o.takes>0){o.takes--;bubble('f',1)}}
+ if(++S.tick%CFG.beats===0||!S.tick){S.tick=0;week()}}
+function newCands(){
+ S.cweek=S.week;const names=NAMES.filter(n=>!team().some(p=>p.n===n));
+ S.cands=[0,1,2].map(()=>{const n=names.splice(Math.floor(Math.random()*names.length),1)[0],good=Math.floor(Math.random()*3);return{n,good,bad:(good+1+Math.floor(Math.random()*2))%3,skill:Math.round(clamp(38+age()*.6+Math.random()*25,40,85))}})}
+// Studying a song: the assistant takes two weeks, then says which combo and sliders worked
+const STUDY=2,canStudy=()=>S.asst&&!S.asst.away;
+function study(i){if(canStudy()&&S.songs[i]&&!S.songs[i].studied){S.asst.away={study:i,w:STUDY};save()}}
+function studied(p){
+ const r=S.songs[p.away.study],know=S.know[r.genre]=S.know[r.genre]||[],un=[0,1,2,3,4,5,6,7,8].filter(i=>!know.includes(i)),got=[],n=p.skill>=75?3:2;
+ while(got.length<n&&un.length)got.push(un.splice(Math.floor(Math.random()*un.length),1)[0]);
+ know.push(...got);r.studied=1;S.combo[r.genre+'-'+r.theme]=+GENRES[r.genre].fit[r.theme];insight(p,r,got)}
+function newAsst(){return{n:pick(NAMES.filter(n=>!team().concat(S.cands).some(p=>p.n===n))),skill:55,asst:1}}
+const trainRp=p=>8+Math.round((p.skill-35)/3);
+/* ---------- Random events: they never stop the clock or delay a song ----------
+ Chances show as small cards at the side. Trouble (anything with a miss) shows as a pop-up in the middle.
+ y: years it can happen. ok: extra condition. miss: what happens if the card runs out (nothing if left out).
+ o: choices. c: cost, cash: money earned (both as a share of what an okay song earns). fans, rp: gained.
+ boost: change to what records on sale still have to earn. wk: weeks away, so the assistant has to do it */
+const EVENTS=[
+ {t:'Radio interview',d:'A local station wants somebody from the label on air.',o:[{l:'Do it by phone',fans:.4,s:'The phone line crackled, but people listened.'},{l:'Send {p}',wk:2,fans:1.3,s:'The interview went well.'}]},
+ {t:'Noise complaint',ok:()=>S.lv[3]<3,d:'The neighbor can hear every bass note and has started a list.',miss:{c:.1,s:'The neighbor called the city, and you paid a fine.'},o:[{l:'Buy thicker rugs',c:.05,s:'The rugs helped. The list is over.'},{l:'Send {p} over with cookies',wk:1,fans:.3,s:'The neighbor is a fan now.'}]},
+ {t:'Talent show judge',d:'A school needs a judge who knows music.',o:[{l:'Donate a prize',c:.03,fans:.35,s:'The winner cried. Good prize.'},{l:'Send {p}',wk:1,fans:.8,rp:3,s:'Two hours of recorders, but the crowd was lovely.'}]},
+ {t:'Record store signing',y:[1970,2008],ok:()=>onSale(),d:'A record store wants to feature your latest release.',o:[{l:'Mail signed posters',c:.04,boost:1.06,s:'The posters went up in the window.'},{l:'Send {p}',wk:1,boost:1.16,s:'There was a line out the door.'}]},
+ {t:'Something is buzzing',d:'A strange hum is coming from the gear.',miss:{c:.14,s:'It stopped buzzing by breaking. The repair cost more.'},o:[{l:'Call a repair shop',c:.07,s:'It was one loose wire. It is always one loose wire.'},{l:'Hand it to {p}',wk:1,rp:4,s:'Fixed, and now somebody here knows how it works.'}]},
+ {t:'Carpet store jingle',d:'A carpet store needs a catchy ad by next month.',o:[{l:'Sell them an old demo',cash:.12,s:'It was a breakup song. Now it is about carpet.'},{l:'Hand it to {p}',wk:3,cash:.45,s:'The jingle is annoyingly good.'}]},
+ {t:'Fan club',ok:()=>S.fans>150,d:'A few fans want to start an official club.',o:[{l:'Pay for badges',c:.05,fans:.7,s:'The badges are everywhere.'},{l:'Put {p} in charge',wk:3,fans:1.6,s:'The club has a newsletter and strong opinions.'}]},
+ {t:'Music conference',d:'Three days of talks about new ways to record.',o:[{l:'Buy the notes',c:.03,rp:4,s:'The notes were mostly readable.'},{l:'Send {p}',wk:2,rp:13,s:'Back with a full notebook and nine free pens.'}]},
+ {t:'College radio',y:[1974,2002],d:'Student DJs want something nobody else is playing.',o:[{l:'Mail a sampler',c:.02,fans:.45,s:'They played it at 2 a.m., twice.'},{l:'Send {p}',wk:1,fans:1,s:'The students are hooked.'}]},
+ {t:'TV dance show',y:[1974,1992],d:'A Saturday dance show has an open spot.',o:[{l:'Send a tape',c:.05,fans:.7,s:'They used 20 seconds of it.'},{l:'Send {p}',wk:2,fans:1.9,s:'The whole country saw those moves.'}]},
+ {t:'Music video',y:[1983,2006],ok:()=>onSale(),d:'A video channel will play your song if you have a video.',o:[{l:'Pay a film crew',c:.14,boost:1.16,fans:.3,s:'The smoke machine was worth it.'},{l:'Let {p} direct one',wk:3,boost:1.12,fans:.8,s:'It was filmed in a parking lot, and it works.'}]},
+ {t:'Bag of fan mail',ok:()=>S.fans>80,d:'The mail carrier had to make two trips.',o:[{l:'Send thank-you cards',c:.02,fans:.3,s:'The cards went out.'},{l:'Hand the bag to {p}',wk:1,fans:.75,s:'Every letter got a real answer.'}]},
+ {t:'Bootleg copies',y:[1973,1999],ok:()=>onSale(),d:'Someone is selling fake copies of your music from a van.',miss:{boost:.9,s:'The van did well. Your sales did not.'},o:[{l:'Call a lawyer',c:.08,s:'The van has moved on.'},{l:'Send {p} to find the van',wk:1,boost:1.05,fans:.2,s:'The van is gone, and the story made the paper.'}]},
+ {t:'The label needs a website',y:[1996,2004],d:'People keep asking for your web address.',o:[{l:'Pay a teenager',c:.05,fans:.8,s:'It has a visitor counter and a flaming logo.'},{l:'Hand it to {p}',wk:3,fans:1.7,s:'It loads in under a minute.'}]},
+ {t:'File sharing',y:[1999,2006],ok:()=>onSale(),d:'Your songs are being passed around online for free.',miss:{boost:.88,s:'Free copies cut into your sales.'},o:[{l:'Give away one song',c:.02,fans:1,boost:.97,s:'Plenty of people came back for more.'},{l:'Hand it to {p}',wk:2,fans:1.2,s:'The fan message boards love you now.'}]},
+ {t:'Podcast guest',y:[2006,2030],d:'Two hosts want to talk about your label for three hours.',o:[{l:'Send a voice message',fans:.4,s:'They played it at double speed.'},{l:'Send {p}',wk:1,fans:1.2,s:'It ran four hours. People loved it.'}]},
+ {t:'Dance clip',y:[2013,2030],ok:()=>onSale(),d:'A dance to one of your songs is spreading online.',o:[{l:'Pay popular dancers',c:.09,boost:1.15,fans:.8,s:'Even dentists are doing the dance.'},{l:'Have {p} make more clips',wk:2,boost:1.1,fans:1.8,s:'The clips took off.'}]},
+ {t:'Charity concert',d:'The town is raising money for a new playground.',o:[{l:'Donate',c:.05,fans:.7,s:'Your name is on the slide.'},{l:'Send {p} to play',wk:1,fans:1.1,s:'The playground has swings now.'}]},
+ {t:'The cat is news',d:'The local paper heard there is a cat asleep on your amp.',o:[{l:'Mail them a photo',fans:.4,s:'Page three. The cat has not commented.'},{l:'Let {p} give a tour',wk:1,fans:.85,s:'The cat slept through the whole tour.'}]},
+ {t:'Old gear for sale',d:'A closing studio is selling boxes of parts and notes.',o:[{l:'Buy one box',c:.04,rp:5,s:'Mostly cables, but some good notes.'},{l:'Send {p} to dig through it',wk:1,rp:9,s:'Found a pile of old session notes.'}]},
+ {t:'Movie soundtrack',ok:()=>S.songs.some(r=>r.avg>=7),d:'A small movie needs music for a chase scene.',o:[{l:'License an old song',cash:.25,s:'It plays while a man chases a goat.'},{l:'Hand it to {p}',wk:3,cash:.6,fans:.4,s:'The movie flopped. The music did not.'}]}];
+EVENTS.push(
+ {t:'Your songs are being pirated',y:[2007,2030],ok:()=>onSale(),d:'A website is copying your songs from streaming services and giving them away.',miss:{boost:.82,s:'The site kept growing, and your sales kept shrinking.'},o:[{l:'Pay to have it taken down',c:.09,s:'The site is gone. For now.'},{l:'Have {p} report every copy',wk:2,boost:1.04,s:'Every copy is down.'}]},
+ {t:'An unfinished song leaked',y:[1998,2030],ok:()=>onSale(),d:'Someone posted one of your rough recordings online.',miss:{boost:.9,s:'People heard the bad version first, and sales dropped.'},o:[{l:'Pay to remove it',c:.06,s:'Most copies are gone.'},{l:'Let {p} turn it into a story',wk:1,fans:.9,s:'Fans loved hearing how the song was made.'}]},
+ {t:'City inspection',d:'An inspector says your wiring breaks the rules.',miss:{c:.18,s:'You missed the deadline, and the fine went up.'},o:[{l:'Pay the fine',c:.1,s:'Paid. The inspector asked for an autograph.'},{l:'Have {p} fix the wiring',wk:1,c:.03,s:'It passed the second inspection.'}]});
+const EVGAP=[8,20],EVTIME=4;
+const onSale=()=>S.songs.some(r=>r.age<LIFE-4),here=()=>S.staff.filter(p=>!p.away);
+function outcome(o,k=1){ // applies one result and returns it in words
+ const out=[];
+ if(o.c){const v=round(income()*o.c);S.cash-=v;out.push('-'+cash(v))}
+ if(o.cash){const v=round(income()*o.cash*k);S.cash+=v;S.made+=v;out.push('+'+cash(v))}
+ if(o.fans){const v=Math.round((60+S.fans*.012)*o.fans*k);S.fans+=v;out.push('+'+num(v)+' fans')}
+ if(o.rp){const v=Math.round(o.rp*k);S.rp+=v;out.push('+'+v+' research')}
+ if(o.boost){for(const r of S.songs)if(r.age<LIFE)r.earn*=o.boost;out.push((o.boost>1?'+':'')+Math.round((o.boost-1)*100)+'% sales')}
+ return out.join(', ')}
+const evCost=o=>o.c?round(income()*o.c):0;
+function answer(i){ // choice i. If somebody has to go, it is the assistant
+ const e=S.ev&&EVENTS[S.ev.id],o=e&&e.o[i];if(!o)return;
+ if(o.wk){const p=S.asst;if(!p||p.away||S.cash<evCost(o))return;p.away={id:S.ev.id,o:i,w:o.wk};notify(e.t,`${p.n} is on it and will be back in ${o.wk} week${o.wk>1?'s':''}.`)}
+ else{if(S.cash<evCost(o))return;const r=outcome(o);notify(e.t,o.s,r)}
+ S.ev=null;save()}
+function eventsWeek(){
+ for(const p of team())if(p.away&&--p.away.w<=0){if(p.away.study!=null){studied(p);delete p.away;continue}const e=EVENTS[p.away.id],o=e.o[p.away.o];delete p.away;notify(p.n+' is back',o.s,outcome(o,.6+p.skill/100*.7))}
+ if(S.ev){if(--S.ev.left<=0){const e=EVENTS[S.ev.id];S.ev=null;if(e.miss)notify(e.t,e.miss.s,outcome(e.miss),1)}}
+ else if(S.week>=S.evAt){
+  const y=yearNow(),l=EVENTS.map((e,i)=>i).filter(i=>{const e=EVENTS[i];return(!e.y||(y>=e.y[0]&&y<=e.y[1]))&&(!e.ok||e.ok())&&!S.evs.includes(i)&&!(S.asst?.away?.id===i)});
+  S.evAt=S.week+EVTIME+EVGAP[0]+Math.floor(Math.random()*(EVGAP[1]-EVGAP[0]));
+  if(l.length){const id=pick(l);S.ev={id,left:EVTIME};S.evs=[...S.evs,id].slice(-7);sfx(EVENTS[id].miss?'bad':'news')}}}
+/* ---------- The Jukebox 100: a weekly chart of your songs and made-up rivals ----------
+ A song still earns a hidden score from 1 to 10. PLACE turns that score into a chart position */
+const PLACE=[[10,1],[9.5,2],[9,5],[8.5,8],[8,13],[7,28],[6,47],[5,68],[4,86],[3.25,99]];
+const ACTS=['Marla Quick','The Velvet Toasters','Johnny Dimes','Pearl Avenue','The Tin Sparrows','Desmond Vale','Cherry Lomax','The Paper Lions','Ruby Tuckett','Big Sky Benny','The Night Janitors','Lena Frost','Curtis Bellwood','The Wax Birds','Sunny Delacroix','Milo Hart','The Porch Lights','Etta Bloom','King Domino','The Lost Umbrellas','Vera Stone','Teddy Marsh','Static Orchard','Nico Valentine','The Corner Booth','Faye Ember','Rocket Lawson','The Dizzy Kings','Gloria Pike','Hollis Reed','Magnet School','Dolly Mercer','The Blue Commas','Ace Holloway','Coral Finch','The Upstairs Band','Jet Morrow','Ivy League Dropouts','Sal Monroe','The Quiet Hours','Bea Wilder','Tommy Undertow','Lucky Marigold','The Broken Elevators','Zelda Ray','Hank Sorrow','Nova Pickett','The Spare Keys'];
+const place=s=>{if(s<3.25)return 0;let i=1;while(s<PLACE[i][0])i++;const [a,b]=PLACE[i-1],[c,d]=PLACE[i];return Math.round(b+(d-b)*(a-s)/(a-c))};
+const best=r=>place(r.avg),capPlace=()=>place(cap()),spot=n=>n?'#'+n:'Not on the chart';
+function nowAt(r){ // holds its best spot for a few weeks, then slides down and off
+ const b=best(r);if(!b||r.age>=LIFE)return 0;const p=Math.round(b+Math.pow(Math.max(0,r.age-3),1.45)*(1.1+b*.04));return p<=100?p:0}
+const rival=(w=0)=>{const G=genres(),g=pick(G);return{t:pick(titles(g,Math.floor(Math.random()*THEMES.length))),a:pick(ACTS),g,q:Math.pow(Math.random(),.6),w,p:0}};
+const heat=x=>x.q*Math.min(1,(x.w+2)/6)*Math.pow(.93,Math.max(0,x.w-7));
+function chart(){ // this week's hundred, best first
+ if(!S.chart.length){S.chart=Array.from({length:112},()=>rival(Math.floor(Math.random()*16)));S.chart.sort((a,b)=>heat(b)-heat(a)).forEach((x,i)=>{if(x.w)x.p=Math.max(1,Math.min(100,i+1+Math.round((Math.random()-.5)*(4+i*.2))))})}
+ const mine=S.songs.filter(r=>nowAt(r)).sort((a,b)=>nowAt(a)-nowAt(b)),out=Array(100),them=S.chart.slice().sort((a,b)=>heat(b)-heat(a));
+ for(const r of mine){let i=nowAt(r)-1;while(out[i])i++;if(i<100)out[i]={t:r.title,a:'B-Side Records',g:r.genre,me:1,p:r.p||0,r}}
+ for(let i=0;i<100;i++)if(!out[i]){const x=them.shift();out[i]={t:x.t,a:x.a,g:x.g,p:x.p,x}}
+ return out}
+function chartWeek(){
+ const c=chart();S.chart.forEach(x=>x.p=0);S.songs.forEach(r=>{if(r.p)r.p=0});c.forEach((e,i)=>{(e.x||e.r).p=i+1});
+ S.chart.forEach(x=>x.w++);S.chart=S.chart.sort((a,b)=>heat(b)-heat(a)).filter((x,i)=>i<104||x.w<4).slice(0,107);while(S.chart.length<112)S.chart.push(rival())}
+/* ---------- Loop ---------- */
+/* ---------- Sound and music: everything is played live, no audio files ---------- */
+let ac=null,au=null;
+const hz=m=>440*Math.pow(2,(m-69)/12),vol=v=>Math.pow(clamp(v,0,100)/100,2);
+function mixdesk(c){ // sound effects and music each have a volume, share a little room echo, then meet at a limiter
+ const g=v=>{const n=c.createGain();n.gain.value=v;return n},out=c.createDynamicsCompressor();out.threshold.value=-10;out.ratio.value=14;out.attack.value=.004;out.release.value=.2;const half=g(.5),soft=c.createWaveShaper();soft.curve=Float32Array.from({length:2049},(_,i)=>Math.tanh((i/1024-1)*2)*.95);out.connect(half).connect(soft).connect(c.destination);
+ const noise=c.createBuffer(1,c.sampleRate,c.sampleRate),d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+ const len=Math.floor(c.sampleRate*1.5),ir=c.createBuffer(2,len,c.sampleRate);for(let h=0;h<2;h++){const x=ir.getChannelData(h);for(let i=0;i<len;i++)x[i]=(Math.random()*2-1)*Math.pow(1-i/len,3.2)}
+ const room=c.createConvolver();room.buffer=ir;const wet=g(.5);room.connect(wet).connect(out);
+ const bus=(v,send,boost)=>{const b=g(v),up=g(boost),s=g(send);b.connect(up);up.connect(out);up.connect(s).connect(room);return b};
+ return{c,noise,sfx:bus(vol(S.vs),.22,2.6),mus:bus(vol(S.vm),.3,1.9)}}
+// one note: an oscillator (or two, slightly apart) through a filter that closes as the note fades
+function tone(b,f,t,d,o={}){
+ const c=au.c,g=c.createGain(),q=c.createBiquadFilter(),a=o.a||.004,v=o.v||.2;q.type='lowpass';q.Q.value=o.q||.7;
+ q.frequency.setValueAtTime(o.cut||6000,t);if(o.end)q.frequency.exponentialRampToValueAtTime(o.end,t+d*.7);
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+a);if(o.hold)g.gain.setValueAtTime(v,t+Math.max(a,d*o.hold));g.gain.exponentialRampToValueAtTime(.0001,t+d);
+ let tail=g;if(o.pan&&c.createStereoPanner){tail=c.createStereoPanner();tail.pan.value=o.pan;g.connect(tail)}q.connect(g);tail.connect(b);
+ for(const k of o.det?[-o.det,o.det]:[0]){const s=c.createOscillator();s.type=o.w||'sine';s.frequency.setValueAtTime(f,t);if(o.to)s.frequency.exponentialRampToValueAtTime(o.to,t+(o.td||d));s.detune.value=k;
+  if(o.fm){const m=c.createOscillator(),i=c.createGain();m.frequency.value=f*(o.r||1);i.gain.setValueAtTime(f*o.fm,t);i.gain.exponentialRampToValueAtTime(f*.02,t+(o.fd||d*.4));m.connect(i).connect(s.frequency);m.start(t);m.stop(t+d+.02)}
+  s.connect(q);s.start(t);s.stop(t+d+.02)}}
+function hiss(b,t,d,o={}){
+ const c=au.c,s=c.createBufferSource(),q=c.createBiquadFilter(),g=c.createGain();s.buffer=au.noise;s.loop=true;q.type=o.type||'bandpass';q.Q.value=o.q||1;q.frequency.setValueAtTime(o.f||2000,t);if(o.to)q.frequency.exponentialRampToValueAtTime(o.to,t+d);
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(o.v||.2,t+(o.a||.002));g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(q).connect(g).connect(b);s.start(t,Math.random()*.5);s.stop(t+d+.02)}
+const mallet=(b,m,t,v=.3)=>{tone(b,hz(m),t,.42,{v,fm:1.6,r:4,fd:.05,cut:5200});tone(b,hz(m+12),t,.12,{v:v*.25})};
+const bell=(b,m,t,v=.22,d=1.1)=>{tone(b,hz(m),t,d,{v,fm:1.1,r:3.5,fd:d*.35,cut:9000});tone(b,hz(m+12),t,d*.5,{v:v*.3})};
+const thump=(b,t,v=.5,f=130)=>tone(b,f,t,.22,{v,to:44,td:.09,cut:900});
+let mus={ch:[60,64,67,71],n:0,at:0};
+const SFX={
+ click:(b,t)=>{hiss(b,t,.025,{f:3200,q:2,v:.4});tone(b,420,t,.06,{v:.26,to:260})},
+ c:(b,t)=>mallet(b,pick(mus.ch)+12,t,.24),
+ s:(b,t)=>{const f=hz(pick(mus.ch)-12);tone(b,f,t,.3,{w:'triangle',v:.34,cut:2400,end:320,q:3});hiss(b,t,.02,{f:2600,v:.1})},
+ t:(b,t)=>{hiss(b,t,.09,{f:900,to:2600,q:3,v:.6});hiss(b,t+.1,.12,{f:2400,to:500,q:3,v:.6});tone(b,92,t,.2,{w:'square',v:.07,cut:500})},
+ f:(b,t)=>{tone(b,1320,t,.09,{v:.14});tone(b,1980,t+.05,.16,{v:.15,fm:.5,r:2})},
+ tape:(b,t)=>{thump(b,t,.32,170);hiss(b,t,.03,{f:1800,v:.32});hiss(b,t+.05,.5,{f:500,to:2600,q:3,v:.07,a:.1})},
+ buy:(b,t)=>{hiss(b,t,.05,{f:4200,q:1.5,v:.26});thump(b,t+.03,.3,200);bell(b,91,t+.1,.2,.9);bell(b,96,t+.18,.2,1.2)},
+ pay:(b,t)=>{thump(b,t,.36,150);hiss(b,t+.02,.06,{f:1500,q:1,v:.18});[88,84,81].forEach((m,i)=>tone(b,hz(m),t+.06+i*.075,.16,{v:.1,fm:.8,r:2.7}))},
+ due:(b,t)=>{bell(b,79,t,.2,.8);bell(b,76,t+.2,.2,1.1)},
+ news:(b,t)=>[72,76,79].forEach((m,i)=>bell(b,m,t+i*.09,.16,1.1)),
+ bad:(b,t)=>[57,53,50].forEach((m,i)=>tone(b,hz(m),t+i*.22,.5,{w:'triangle',v:.3,cut:1600,end:400})),
+ done:(b,t)=>{[67,72,76].forEach((m,i)=>mallet(b,m+12,t+i*.1,.24));bell(b,91,t+.32,.14,1.4)},
+ move:(b,t)=>{[60,64,67,72,76,79].forEach((m,i)=>mallet(b,m,t+i*.085,.26));[60,67,76].forEach(m=>tone(b,hz(m),t+.55,1.6,{w:'sawtooth',det:7,v:.07,a:.05,cut:2600,end:500}));thump(b,t+.55,.5)},
+ hit:(b,t)=>{thump(b,t,.45);[60,64,67,71].forEach(m=>tone(b,hz(m),t,1.5,{w:'sawtooth',det:8,v:.065,a:.02,cut:3600,end:500}));[72,76,79,83,86,91].forEach((m,i)=>bell(b,m,t+.1+i*.075,.14,1.3))},
+ okay:(b,t)=>{[60,64,67].forEach(m=>tone(b,hz(m),t,1,{w:'triangle',v:.12,cut:2600,end:500}));[72,76].forEach((m,i)=>mallet(b,m,t+.12+i*.14,.22))},
+ flop:(b,t)=>{[63,62,60].forEach((m,i)=>tone(b,hz(m-5),t+i*.24,.38,{w:'triangle',v:.26,cut:1300,end:350}));tone(b,hz(51),t+.72,.95,{w:'triangle',v:.28,to:hz(48),cut:1100,end:250})}};
+const sfx=n=>{if(au&&S.vs>0)SFX[n](au.sfx,au.c.currentTime+.005)};
+/* Background music, one style per decade: chords as [root note, shape], drums as 16 steps a bar */
+const MAJ=[0,4,7,11],MIN=[0,3,7,10],DOM=[0,4,7,10],TRI=[0,4,7,12],MTR=[0,3,7,12];
+const ERAS=[
+ {to:1980,bpm:84,swing:.18,keys:'ep',bass:'soft',lead:'ep',p:[[[53,MAJ],[52,MIN],[50,MIN],[48,MAJ]],[[50,MIN],[55,DOM],[48,MAJ],[57,MIN]]],k:'x.....x.x.......',s:'....x.......x...',h:'x.x.x.x.x.x.x.x.',ks:'x.....x...x.....',bs:'x..x..x.x...x.x.'},
+ {to:1990,bpm:106,swing:0,keys:'pad',bass:'synth',lead:'pluck',arp:1,p:[[[57,MTR],[53,TRI],[48,TRI],[55,TRI]],[[53,TRI],[55,TRI],[57,MTR],[52,MTR]]],k:'x...x...x...x...',s:'....x.......x...',h:'..x...x...x...x.',ks:'x...............',bs:'x.x.x.x.x.x.x.x.'},
+ {to:2000,bpm:90,swing:.2,keys:'ep',bass:'soft',lead:'pluck',p:[[[50,MIN],[55,DOM],[52,MIN],[57,MIN]],[[57,MIN],[53,MAJ],[50,MIN],[52,MIN]]],k:'x..x......x..x..',s:'....x.......x...',h:'x.x.x.x.x.x.x.xx',ks:'x.........x.....',bs:'x..x......x..x..'},
+ {to:2010,bpm:98,swing:.05,keys:'pluck',bass:'synth',lead:'ep',p:[[[48,TRI],[55,TRI],[57,MTR],[53,TRI]],[[57,MIN],[48,MAJ],[53,MAJ],[55,TRI]]],k:'x..x..x...x.....',s:'....x.......x..x',h:'x.xxx.x.x.xxx.x.',ks:'x..x..x...x..x..',bs:'x..x..x...x..x..'},
+ {to:9999,bpm:74,swing:0,keys:'pad',bass:'sub',lead:'ep',p:[[[53,MAJ],[57,MIN],[55,TRI],[52,MIN]],[[57,MTR],[52,MTR],[53,MAJ],[50,MIN]]],k:'x......x..x.....',s:'........x.......',h:'x.x.x.xxx.x.xxx.',ks:'x...............',bs:'x......x..x.....'}];
+const PENTA=[60,62,64,67,69,72,74,76,79,81];
+const VOICE={
+ ep:(b,m,t,d,v)=>tone(b,hz(m),t,Math.max(.5,d*1.5),{v:v*1.1,fm:1.3,r:1,fd:.35,cut:3200,end:900}),
+ pad:(b,m,t,d,v)=>tone(b,hz(m),t,d*1.08,{w:'sawtooth',det:9,v:v*.5,a:.25,hold:.7,cut:1500,end:700}),
+ pluck:(b,m,t,d,v)=>tone(b,hz(m),t,.42,{w:'triangle',det:4,v:v*.9,cut:4200,end:500,q:2}),
+ soft:(b,m,t,d,v)=>tone(b,hz(m),t,.42,{w:'triangle',v,cut:900,end:260}),
+ synth:(b,m,t,d,v)=>tone(b,hz(m),t,.26,{w:'sawtooth',v:v*.6,cut:1100,end:220,q:3}),
+ sub:(b,m,t,d,v)=>tone(b,hz(m),t,.8,{v:v*1.15,cut:500})};
+const motif=()=>[0,2,3,4,6,8,10,11,12,14].filter(()=>Math.random()<.42).map(st=>[st,Math.floor(Math.random()*4)-1]);
+function newSection(){const e=ERAS.find(e=>yearNow()<e.to);mus.e=e;mus.prog=pick(e.p);mus.sec=(mus.sec??-1)+1;mus.m=[motif(),motif()];mus.pos=4+Math.floor(Math.random()*3)}
+function musicStep(t){ // one sixteenth note; a section is eight bars
+ const i=mus.n%128,st=i%16,bar=Math.floor(i/16);if(!i)newSection();
+ const e=mus.e,six=60/e.bpm/4,b=au.mus,[r,shape]=mus.prog[bar%4],T=t+(st%2?six*e.swing*2:0),on=p=>p[st]==='x',full=mus.sec%4!==3||bar>3,beatOn=mus.sec>0||bar>3,h=()=>.9+Math.random()*.2;
+ mus.ch=shape.map(x=>r+x);
+ if(on(e.ks)&&(st||e.keys!=='pad'||true)){const d=six*(e.keys==='pad'?16:5);shape.forEach((x,k)=>VOICE[e.keys](b,r+x+(k?0:12),T+k*.008,d,.1*h()))}
+ if(on(e.bs)&&beatOn)VOICE[e.bass](b,r-12-(r>=55?12:0)+(st>8&&Math.random()<.2?7:0),T,six*3,.3*h());
+ if(e.arp&&beatOn&&st%2===0)tone(b,hz(r+12+shape[(i/2)%4]),T,.2,{w:'square',v:.032,cut:2600,end:700,pan:st%4?.4:-.4});
+ if(beatOn&&full){if(on(e.k))thump(b,T,.42,125);if(on(e.s)){hiss(b,T,.14,{f:1900,q:.7,v:.2*h()});tone(b,190,T,.1,{v:.14,to:140})}if(on(e.h))hiss(b,T,st%4===2?.07:.035,{type:'highpass',f:7500,v:.055*h()})}
+ if(mus.sec%2===1||bar>5)for(const [s,k] of mus.m[bar%2])if(s===st){let n=PENTA[clamp(mus.pos+k,0,9)];mus.pos=clamp(mus.pos+k,2,8);if(st%8===0){const near=mus.ch.flatMap(x=>[x+12,x+24]).sort((a,c)=>Math.abs(a-n-12)-Math.abs(c-n-12))[0];n=near-12}VOICE[e.lead](b,n+12,T,six*3,.095*h())}
+ mus.n++;return six}
+setInterval(()=>{if(!au||S.vm<=0||document.hidden||au.c.state!=='running')return;const now=au.c.currentTime;if(mus.at<now)mus.at=now+.06;while(mus.at<now+.35)mus.at+=musicStep(mus.at)},90);
+const setVol=()=>{if(au){const t=au.c.currentTime;au.sfx.gain.setTargetAtTime(vol(S.vs),t,.02);au.mus.gain.setTargetAtTime(vol(S.vm),t,.05)}};
+const wake=()=>{try{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();au=mixdesk(ac)}if(ac.state!=='running'&&!document.hidden)ac.resume()}catch(e){}};
+for(const e of ['pointerdown','keydown'])addEventListener(e,wake);
+document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume()});
+let last=performance.now();
+const running=()=>!modal&&$('pop').hidden&&S.speed&&!S.over&&!document.hidden;
+setInterval(()=>{
+ const now=performance.now(),dt=Math.min(now-last,250);last=now;if(!running())return;
+ clock+=dt*S.speed;const b=CFG.yearMs/48/CFG.beats;
+ while(clock>=b&&!modal){clock-=b;step();pending()}
+ hud()},50);
+/* ---------- Drawing the studio ---------- */
+const P=(x,y,z=0)=>[((x-y)*36).toFixed(1),((x+y)*18-z*36).toFixed(1)].join();
+const poly=(pts,f,x='')=>`<polygon points="${pts.join(' ')}" fill="${f}" stroke="${f}" stroke-width="1.4" stroke-linejoin="round" ${x}/>`;
+const shade=(pts,g)=>`<polygon points="${pts.join(' ')}" fill="url(#${g})"/>`;
+const wl=(a,b,z,y,f,x)=>poly([P(0,a,z),P(0,b,z),P(0,b,y),P(0,a,y)],f,x),wr=(a,b,z,y,f,x)=>poly([P(a,0,z),P(b,0,z),P(b,0,y),P(a,0,y)],f,x);
+/* While TURN is set, whatever is drawn is rotated 90 degrees to face the right, away from the door */
+let TURN=null;const spin90=(x,y)=>TURN?[TURN[0]+y,TURN[1]-x]:[x,y],turned=(o,f)=>{TURN=o;const v=f();TURN=null;return v},layers=(...a)=>(TURN?a.reverse():a).join('');
+const flat=(x,y,w,d,f,z=0,e)=>TURN?flat0(TURN[0]+y,TURN[1]-x-w,d,w,f,z,e):flat0(x,y,w,d,f,z,e),flat0=(x,y,w,d,f,z=0,e)=>poly([P(x,y,z),P(x+w,y,z),P(x+w,y+d,z),P(x,y+d,z)],f,e);
+const front=(x,y,w,z,h,f)=>poly([P(x,y,z),P(x+w,y,z),P(x+w,y,z+h),P(x,y,z+h)],f);
+const box=(x,y,z,w,d,h,c)=>TURN?box0(TURN[0]+y,TURN[1]-x-w,z,d,w,h,c):box0(x,y,z,w,d,h,c);
+const box0=(x,y,z,w,d,h,[t,l,r])=>{const A=[P(x,y+d,z),P(x+w,y+d,z),P(x+w,y+d,z+h),P(x,y+d,z+h)],B=[P(x+w,y,z),P(x+w,y+d,z),P(x+w,y+d,z+h),P(x+w,y,z+h)];
+ return (z?'':flat0(x-.1,y-.1,w+.55,d+.4,'#1c1216',0,'opacity=".1"')+flat0(x,y,w+.3,d+.2,'#1c1216',0,'opacity=".13"'))+poly(A,l)+poly(B,r)+shade(A,'fade')+shade(B,'fade')+flat0(x,y,w,d,t,z+h)+shade([P(x,y,z+h),P(x+w,y,z+h),P(x+w,y+d,z+h),P(x,y+d,z+h)],'glow')
+ +`<path d="M${P(x,y+d,z+h)}L${P(x+w,y+d,z+h)}L${P(x+w,y,z+h)}" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="1.2" stroke-linejoin="round"/>`};
+const at=(x,y,z,s)=>`<g transform="translate(${P(...spin90(x,y),z)})">${s}</g>`,N_=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+const WOOD=['#b58159','#8b5c3a','#73492d'],DARK=['#4b4050','#2f2735','#241d29'],PALE=['#fff8ea','#d9cdb8','#bfb19a'],CS=['#a94e40','#cfa24c','#2f5b60','#e8ddc8','#8f4a6a','#3f6478'];
+// one look per space level: left wall, right wall, left trim, right trim, floor, floor lines, rug
+const LOOK=[
+ ['#b06c4c','#c4835f','#74412c','#875036','#b0937a','#9d8168',['#2f5b60','#cfa95a','#87423a']],
+ ['#86505e','#9b616f','#57313c','#683d49','#b5946f','#a28360',['#ddd2bd','#3f6478','#bd984f']],
+ ['#6e4f3a','#846148','#432e20','#543a28','#6a4b3d','#5b3f33',['#87423a','#cfa95a','#2f5b60']],
+ ['#375e6c','#467485','#1f3c47','#284a57','#ae957a','#9c846b',['#bd984f','#a04d3f','#ddd2bd']],
+ ['#cfc1a5','#e0d5bd','#94784a','#a78a58','#50404a','#443640',['#a04d3f','#ddd2bd','#2f5b60']]];
+const LOOKS=[['#4a7a78','#345856','#b98060','#95624a','#2b2020',0],['#8f5570','#6d3f55','#dcb196','#b98d73','#6b3f2a',1],['#b99250','#8f6e38','#7a4f38','#5d3a29','#1f1817',2],['#5f5a80','#454163','#c99f7e','#a57c5e','#3a2a20',0],['#9a5144','#763a30','#a87355','#865741','#b9b2a8',1],['#6f8a5e','#526845','#d8ab8d','#b4866a','#b5793f',0]];
+const defs=()=>'<defs>'+LOOKS.map((l,i)=>`<linearGradient id="c${i}"><stop offset=".2" stop-color="${l[0]}"/><stop offset="1" stop-color="${l[1]}"/></linearGradient><linearGradient id="k${i}"><stop offset=".25" stop-color="${l[2]}"/><stop offset="1" stop-color="${l[3]}"/></linearGradient>`).join('')
+ +'<linearGradient id="fade" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#0d0608" stop-opacity=".3"/></linearGradient><linearGradient id="glow"><stop offset="0" stop-color="#fff" stop-opacity=".13"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'
+ +`<linearGradient id="wa" gradientUnits="userSpaceOnUse" x1="-360" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#0d0608" stop-opacity=".34"/></linearGradient><linearGradient id="wb" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="360" y2="0"><stop offset="0" stop-color="#0d0608" stop-opacity=".28"/><stop offset=".6" stop-color="#fff" stop-opacity=".07"/></linearGradient>
+ <radialGradient id="fl" gradientUnits="userSpaceOnUse" cx="30" cy="190" r="330" gradientTransform="matrix(1 0 0 .6 0 76)"><stop offset="0" stop-color="#ffeccb" stop-opacity=".26"/><stop offset=".55" stop-color="#ffeccb" stop-opacity="0"/><stop offset="1" stop-color="#0d0608" stop-opacity=".2"/></radialGradient><radialGradient id="lit"><stop offset="0" stop-color="#bff3ea" stop-opacity=".55"/><stop offset="1" stop-color="#8fd0c6" stop-opacity="0"/></radialGradient><radialGradient id="bulb"><stop offset="0" stop-color="#ffe9b8" stop-opacity=".8"/><stop offset=".25" stop-color="#ffdf9e" stop-opacity=".4"/><stop offset="1" stop-color="#ffdf9e" stop-opacity="0"/></radialGradient><linearGradient id="cone" x2="0" y2="1"><stop offset="0" stop-color="#ffeccb" stop-opacity=".34"/><stop offset="1" stop-color="#ffeccb" stop-opacity="0"/></linearGradient></defs>`;
+/* ---------- Gear: every upgrade level is drawn as its own object ----------
+ tp, fp and sd draw on a top, a front and a side face, in room units, so circles and lines sit flat on the surface */
+const n3=v=>+(+v).toFixed(3),mat=(m,x,y,z,s)=>`<g transform="matrix(${m} ${P(...spin90(x,y),z).replace(',',' ')})">${s}</g>`;
+const tp=(x,y,z,s)=>mat(TURN?'36 -18 36 18':'36 18 -36 18',x,y,z,s),fp=(x,y,z,s)=>mat(TURN?'36 -18 0 -36':'36 18 0 -36',x,y,z,s),sd=(x,y,z,s)=>mat('-36 18 0 -36',x,y,z,s);
+const R=(x,y,w,h,f,e='')=>`<rect x="${n3(x)}" y="${n3(y)}" width="${n3(w)}" height="${n3(h)}" fill="${f}" ${e}/>`,C=(x,y,r,f,e='')=>`<circle cx="${n3(x)}" cy="${n3(y)}" r="${n3(r)}" fill="${f}" ${e}/>`;
+const L_=(d,c,w,e='')=>`<path d="${d}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round" ${e}/>`;
+const INK='#17131a',CREAM='#efe6d4',METAL=['#c9c0b2','#94897d','#7b7167'];
+const dial=(x,y,r,a=1,f='#cfc8d2')=>C(x,y,r,INK)+C(x,y,r*.76,f)+L_(`M${n3(x)} ${n3(y)}L${n3(x+Math.cos(a)*r*.72)} ${n3(y+Math.sin(a)*r*.72)}`,INK,n3(r*.34));
+const vu=(x,y,w,h,a=.6)=>R(x,y,w,h,INK)+R(x+w*.08,y+h*.12,w*.84,h*.76,'#f0dfae')+L_(`M${n3(x+w/2)} ${n3(y+h*.16)}L${n3(x+w*a)} ${n3(y+h*.78)}`,'#a94e40',.014);
+const cone=(x,y,r)=>C(x,y,r,'#0f0c11')+C(x,y,r*.9,'#5b535f')+C(x,y,r*.78,'#29232c')+C(x,y,r*.55,'#3a333e')+C(x,y,r*.28,'#7d7384')+C(x-r*.08,y+r*.08,r*.1,'#b9b0bf');
+const screws=(w,h,p=.05)=>[[p,p],[w-p,p],[p,h-p],[w-p,h-p]].map(([a,b])=>C(a,b,.018,'#d8d0dc')).join('');
+function tapeDeck(){
+ const reel=x=>`<g class="spin">${C(x,.42,.36,'#b9b0a2')}${C(x,.42,.33,'#d6cec1')}${[0,2.09,4.19].map(a=>C(x+Math.cos(a)*.19,.42+Math.sin(a)*.19,.092,'#3b2a21')).join('')}${C(x,.42,.075,'#7b7167')}${C(x,.42,.03,INK)}</g>`;
+ return box(4.15,5.3,1.72,1.95,1.25,.3,METAL)+tp(4.15,5.3,2.02,R(.05,.05,1.85,1.15,'#4f4752','rx=".04"')+L_('M.2 .7L.72 .86H1.23L1.72 .7','#6d4a36',.03)+R(.76,.78,.43,.15,'#a89d90','rx=".02"')+reel(.48)+reel(1.47)+N_(5,i=>R(.12+i*.19,1.02,.15,.12,i===2?'#b5483a':CREAM,`stroke="${INK}" stroke-width=".015" rx=".015"`))+dial(1.3,1.07,.075,2)+dial(1.5,1.07,.075,.5)+dial(1.7,1.07,.075,4))
+ +fp(4.15,6.55,1.72,vu(.12,.05,.42,.2,.4)+vu(.62,.05,.42,.2,.68)+N_(5,i=>C(1.22+i*.15,.15,.04,INK)+C(1.22+i*.15,.15,.02,'#b9b0a2')))}
+function mixer(x,y,w,d,n){ // channel strips with three dials, a mute light and a slider each, under a row of meters
+ const s=w/n,D=d-.24,r=Math.min(.052,s*.36),m=Math.round(n/2);
+ return layers(box(x-.08,y,1.72,.08,d,.36,WOOD),box(x,y,1.72,w,d,.2,DARK)+box(x,y,1.92,w,.24,.32,DARK)+fp(x,y+.24,1.92,N_(m,i=>vu(i*w/m+.025,.07,w/m-.05,.19,.35+(i*7%5)*.09)))
+ +tp(x,y+.24,1.92,N_(n,i=>{const X=i*s,c=X+s/2,f=D*.52+(i*5%7)/7*(D*.3);return L_(`M${n3(X)} .02V${n3(D-.02)}`,'#6a6070',.012)+[.09,.21,.33].map((v,j)=>dial(c,v*D/.95,r,i*1.3+j*2,['#d08a7c','#8fb3b5','#d9b765'][j])).join('')+R(c-.022,D*.43,.044,.04,i%4===1?'#d8604c':'#7da37f')+L_(`M${n3(c)} ${n3(D*.52)}V${n3(D-.1)}`,'#0c090e',.028)+R(c-s*.33,f,s*.66,.085,i>n-3?'#c4513d':CREAM,`stroke="${INK}" stroke-width=".01"`)+L_(`M${n3(c-s*.3)} ${n3(f+.042)}h${n3(s*.6)}`,INK,.012)})+R(0,D-.055,w,.04,'#d9cfbb')),box(x+w,y,1.72,.08,d,.36,WOOD))}
+function drumMachine(x,y){ // sixteen outlined pads, a screen and three dials
+ const lit={1:'#d8604c',6:'#d9b765',11:'#8fb3b5',12:'#d9b765'};
+ return box(x,y,1.72,.98,1.06,.18,METAL)+tp(x,y,1.9,R(.03,.03,.92,1,'#aca192','rx=".03"')+R(.08,.07,.38,.17,INK,'rx=".015"')+R(.1,.09,.34,.13,'#5f8f86')+L_('M.12 .16l.05-.04.05.07.05-.08.05.06.05-.03.05.04','#dff0dc',.012)+dial(.56,.155,.055,1)+dial(.71,.155,.055,3)+dial(.86,.155,.055,5)
+ +N_(16,i=>{const X=.075+(i%4)*.213,Y=.3+Math.floor(i/4)*.178;return R(X,Y,.185,.15,lit[i]||'#5a525f',`rx=".022" stroke="${INK}" stroke-width=".022"`)+R(X+.025,Y+.022,.135,.1,'none','rx=".012" stroke="#fff" stroke-opacity=".28" stroke-width=".01"')}))}
+function monitor(x,y,w,kind){
+ const h=.86,t=['#c4513d','#d9b765','#6f9ea0','#8c6f9c','#7da37f'];
+ const tracks=N_(5,i=>{const v=h-.29-i*.115;return R(.06,v,.14,.09,'#3b454b')+C(.1,v+.045,.018,t[i])+N_(3,j=>{const a=.23+j*(w-.3)/3+(i*3+j*5)%4*.018,q=(w-.3)/3-.05;return R(a,v,q,.09,t[(i+j*(i%2))%5],'rx=".01"')+L_(`M${n3(a+.02)} ${n3(v+.045)}`+N_(6,k=>`l${n3((q-.04)/6)} ${k%2?-.04:.04}`),INK,.008,'opacity=".6"')})});
+ const meters=N_(9,i=>{const X=.09+i*(w-.18)/9,q=(w-.18)/9-.03,H=.16+(i*7%5)*.06;return R(X,.1,q,.46,'#2c363c')+R(X,.1,q,H,'#7da37f')+R(X,.1+H,q,.05,'#d9b765')})+L_(`M.09 .68`+N_(16,k=>`l${n3((w-.18)/16)} ${[.05,-.09,.07,-.03][k%4]}`),'#8fd0c6',.016);
+ return box(x+w/2-.2,y-.06,1.72,.4,.32,.03,DARK)+box(x+w/2-.05,y,1.75,.1,.06,.2,DARK)+box(x,y,1.93,w,.07,h,DARK)+fp(x,y+.07,1.93,R(.03,.04,w-.06,h-.07,'#1b252b')+R(.03,h-.12,w-.06,.09,'#3b454b')+N_(4,i=>C(.09+i*.07,h-.075,.02,i===1?'#d8604c':'#aeb9bd'))+(kind?meters:tracks+L_(`M${n3(w*.55)} .07V${n3(h-.14)}`,'#fff',.012)))}
+const typing=(x,y)=>box(x,y,1.72,.92,.32,.05,PALE)+tp(x,y,1.77,N_(4,r=>N_(r===3?5:12,c=>r===3?R([.03,.13,.24,.66,.77][c],.245,[.08,.09,.4,.09,.11][c],.05,'#a79c8d','rx=".008"'):R(.03+c*.0725,.025+r*.073,.057,.055,'#a79c8d','rx=".008"'))))+tp(x+1,y+.05,1.74,'<ellipse cx=".08" cy=".1" rx=".065" ry=".095" fill="#e8ddc8" stroke="#17131a" stroke-width=".012"/><path d="M.08.01v.08" stroke="#17131a" stroke-width=".012"/>');
+const surface=(x,y)=>box(x,y,1.72,1.75,.56,.09,DARK)+tp(x,y,1.81,N_(8,i=>{const c=.09+i*.135,f=.2+(i*5%7)*.028;return dial(c,.09,.042,i*1.4,'#8fb3b5')+L_(`M${n3(c)} .19V.5`,'#0c090e',.024)+R(c-.045,f,.09,.07,CREAM,`stroke="${INK}" stroke-width=".01"`)})+N_(12,i=>R(1.2+(i%4)*.13,.06+Math.floor(i/4)*.16,.105,.125,['#c4513d','#d9b765','#6f9ea0','#8c6f9c'][(i*3+Math.floor(i/4))%4],`rx=".015" stroke="${INK}" stroke-width=".014"`)));
+const tower=(x,y)=>box(x,y,0,.46,1.05,1.1,DARK)+fp(x,y+1.05,0,R(.05,.88,.36,.05,'#6a6070')+R(.05,.78,.36,.05,'#6a6070')+C(.12,.66,.035,'#7fd0c0')+C(.24,.66,.02,'#d9b765')+N_(6,i=>L_(`M.08 ${n3(.12+i*.07)}H.38`,'#6a6070',.018)));
+const gearDesk=l=>l===1?tapeDeck():l===2?mixer(3.95,5.3,2.55,1.3,16):l===3?layers(mixer(3.95,5.3,1.5,1.3,9),drumMachine(5.62,5.42)):l===4?(TURN?monitor(5.15,5.4,1.4,0)+typing(5.12,6.1)+mixer(3.95,5.3,1.02,1.3,6):monitor(5.15,5.4,1.4,0)+mixer(3.95,5.3,1.02,1.3,6)+typing(5.12,6.1)):layers(monitor(3.85,5.35,1.3,0),monitor(5.28,5.35,1.3,1))+surface(4.3,6.02);
+function rack(l){
+ const W=1.5,n=l>4?6:l>3?5:4,H=.3+n*.45,unit=(k,v)=>`<g transform="translate(.07 ${n3(v)})">`+R(0,0,1.36,.39,['#8d8494','#3f5f62','#4b4350','#b0a595','#6b4c43','#39434a'][k],`rx=".02" stroke="${INK}" stroke-width=".014"`)+screws(1.36,.39,.045)+[
+  ()=>vu(.12,.08,.36,.23,.35)+vu(.54,.08,.36,.23,.65)+dial(1.02,.2,.075,1)+dial(1.21,.2,.075,4),
+  ()=>N_(7,i=>dial(.16+i*.175,.27,.056,i*1.7,'#d9b765')+dial(.16+i*.175,.12,.056,i*2.3)),
+  ()=>N_(24,i=>C(.12+(i%12)*.102,i<12?.27:.12,.028,INK)+C(.12+(i%12)*.102,i<12?.27:.12,.012,'#b9b0bf'))+L_('M.22 .27C.24-.06.5-.06.53 .12','#c4513d',.03)+L_('M.63 .27C.66-.02.9-.02.94 .12','#d9b765',.03)+L_('M.83 .27C.86-.12 1.14-.12 1.14 .12','#8fb3b5',.03),
+  ()=>R(.12,.09,.55,.21,INK)+R(.14,.11,.51,.17,'#5f8f86')+L_('M.18 .19l.07.05.07-.09.07.1.07-.08.07.05.07-.04','#dff0dc',.014)+N_(6,i=>R(.77+(i%3)*.16,i<3?.22:.09,.12,.085,i===4?'#d8604c':CREAM,`stroke="${INK}" stroke-width=".012"`)),
+  ()=>dial(.24,.195,.12,.8,CREAM)+dial(.54,.195,.12,2.4,CREAM)+vu(.72,.08,.38,.23,.55)+C(1.22,.2,.045,'#f3a45c'),
+  ()=>N_(12,i=>N_(4,j=>R(.12+i*.068,.07+j*.068,.05,.05,j<1+(i*5%4)?(j>2?'#d8604c':j>1?'#d9b765':'#7da37f'):'#222a2f')))+dial(1.06,.2,.06,1)+dial(1.22,.2,.06,3)][k]()+'</g>';
+ return box(.4,3.2,0,1,W,H,DARK)+sd(1.4,3.2,0,R(.03,.1,1.44,H-.16,INK)+N_(n,i=>unit([2,0,1,3,4,5][i],.14+i*.45)))}
+function synth(x,y,z,w,d,keys,cols,extra){
+ const k=(d-.16)/keys,kw=w*.48;
+ return box(x,y,z,w,d,.2,cols)+tp(x,y,z+.2,N_(keys,i=>R(w-kw-.05,.08+i*k,kw,k-.012,CREAM,`stroke="${INK}" stroke-width=".008"`))+N_(keys-1,i=>[2,6].includes(i%7)?'':R(w-kw-.05,.08+i*k+k*.66,kw*.6,k*.58,INK,'rx=".008"'))
+ +R(.07,.1,w*.24,.42,INK)+R(.09,.12,w*.24-.04,.38,'#5f8f86')+N_(5,i=>dial(w*.13,.68+i*.17,.058,i*1.6,'#d9b765')+(w>1?dial(w*.29,.68+i*.17,.058,i*2.2):''))+N_(6,i=>{const v=1.56+i*.13;return v<d-.1?L_(`M.08 ${n3(v)}H${n3(w*.36)}`,'#0c090e',.024)+R(.1+(i*5%4)*.07,v-.04,.06,.08,i%2?'#c4513d':CREAM):''}))+(extra||'')}
+const synths=l=>box(.6,5.45,0,.12,.12,1.5,DARK)+box(1.5,5.45,0,.12,.12,1.5,DARK)+box(.6,7.7,0,.12,.12,1.5,DARK)+box(1.5,7.7,0,.12,.12,1.5,DARK)+synth(.45,5.3,1.5,1.35,2.7,18,DARK)+(l>3?box(.42,5.6,1.7,.1,.1,.5,DARK)+box(.42,7.5,1.7,.1,.1,.5,DARK)+synth(.3,5.45,2.2,.82,2.35,15,l>4?PALE:['#a95a4a','#7f392f','#693027']):'');
+function mics(l){
+ const base=`<ellipse rx="25" ry="11" fill="#1c1216" opacity=".16"/><ellipse cy="1.500" rx="16" ry="7.500" fill="#0f0c11"/><ellipse rx="16" ry="7.500" fill="#3a333e"/><ellipse cx="-2" cy="-1" rx="9" ry="3.500" fill="#5a5260"/>`;
+ const pole=h=>L_(`M0 0V-${h}`,'#1d181f',3.4)+L_(`M-.8-2V-${h}`,'#8d8494',.9)+`<rect x="-3" y="-${h*.52}" width="6" height="9" rx="2" fill="#0f0c11"/>`;
+ const mesh=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`+[-.5,0,.5].map(k=>L_(`M${n3(x+k*r-r*.45)} ${n3(y-r*.7)}l${n3(r*.9)} ${n3(r*1.4)}M${n3(x+k*r+r*.45)} ${n3(y-r*.7)}l${n3(-r*.9)} ${n3(r*1.4)}`,INK,.55,'opacity=".6"')).join('')+`<circle cx="${n3(x-r*.3)}" cy="${n3(y-r*.35)}" r="${n3(r*.28)}" fill="#fff" opacity=".4"/>`;
+ const boom=L_('M12-94L-24-116','#1d181f',2.8)+'<rect x="8" y="-99" width="11" height="8" rx="2" fill="#0f0c11" transform="rotate(30 13 -95)"/><circle cy="-101" r="4" fill="#3a333e"/>';
+ // a studio mic hanging in its elastic cradle
+ const studio=(a,b,g,h,badge)=>`<rect x="-34" y="-${84+h}" width="16" height="${h}" rx="7" fill="${b}"/><path d="M-27-${84+h}a7 7 0 0 0-7 7v${h-14}a7 7 0 0 0 7 7z" fill="${a}"/><rect x="-33" y="-${82+h}" width="14" height="${n3(h*.46)}" rx="6" fill="${g}"/>`+N_(5,i=>L_(`M-32-${n3(80+h-i*3.6)}h12`,INK,.6,'opacity=".7"'))+L_(`M-29-${82+h}v${n3(h*.44)}M-26-${82+h}v${n3(h*.46)}M-23-${82+h}v${n3(h*.44)}`,INK,.5,'opacity=".6"')+`<path d="M-34-${n3(84+h*.52)}h16" stroke="${INK}" stroke-width="1.200"/><circle cx="-26" cy="-${n3(84+h*.32)}" r="2.300" fill="${badge}"/><ellipse cx="-26" cy="-92" rx="13" ry="5" fill="none" stroke="#0f0c11" stroke-width="2"/>`+L_('M-38-92l5-4M-14-92l-5-4M-33-88l3-5M-19-88l-3-5','#c4513d',.9);
+ const pop=L_('M0-70Q-34-66-46-88','#1d181f',1.6)+'<circle cx="-49" cy="-104" r="13" fill="#17131a" opacity=".42"/><circle cx="-49" cy="-104" r="13" fill="none" stroke="#0f0c11" stroke-width="2"/>'+N_(4,i=>`<circle cx="-49" cy="-104" r="${3+i*2.6}" fill="none" stroke="#b9b0bf" stroke-width=".4" opacity=".6"/>`);
+ if(l===1)return base+pole(84)+L_('M4-82L-9-94','#7b7167',6.5)+L_('M4-82L-9-94','#a89d90',3)+mesh(-13,-98,7.5,'#a79f98')+L_('M-3-90l4 5M-1-91l4 5','#e8ddc8',2.4)+L_('M-2.500-52h5M-2.500-49h5M-2.500-46h5','#e8ddc8',2);
+ if(l===2)return base+pole(100)+boom+L_('M-20-111L-31-100','#29232c',6)+L_('M-21-112L-32-101','#5a5260',1.6)+mesh(-35,-96,7.5,'#b9b0bf')+L_('M-30-104l5 5','#d9b765',1.6);
+ if(l===3)return base+pole(100)+boom+studio('#dcd5dc','#9a919f','#c3bbc6',32,'#2f5b60')+pop;
+ if(l===4)return base+pole(100)+boom+studio('#dcb566','#96702f','#c79a45',40,'#a94e40')+pop+`<g transform="translate(34 10)"><path d="M-15-8L0-15.500 15-8 0-.5z" fill="#5a5260"/><path d="M-15-8L0-.5V9L-15 1.500z" fill="#38313c"/><path d="M15-8L0-.5V9L15 1.500z" fill="#241f27"/><circle cx="-10.500" cy="-1.500" r="1.800" fill="#f3a45c"/><circle cx="-4.500" cy="1.500" r="2.200" fill="#cfc8d2"/></g>`+L_('M-22-86C-10-40 26-20 30 4','#17131a',1.4);
+ return `<g transform="translate(24 -12)"><g transform="scale(.8)">${base}${pole(72)}</g>${L_('M0-57L-9-66','#e8ddc8',4.4)}${L_('M-6-63L-9-66','#96702f',4.6)}${L_('M0-57l3 3','#17131a',3)}</g>`+base+pole(100)+boom+studio('#3a333e','#1d181f','#c79a45',38,'#c4513d')+pop+`<g transform="translate(-26 12)"><path d="M-17-5L0-13.500 17-5 0 3.500z" fill="#5a5260"/><path d="M-17-5L0 3.500V9.500L-17 1z" fill="#38313c"/><path d="M17-5L0 3.500V9.500L17 1z" fill="#241f27"/><path d="M-11-5L0-10.500 11-5 0 .5z" fill="#7f392f"/><path d="M-6-5l7-3.500M-1-2.500l7-3.500" stroke="#dcb566" stroke-width="2.400" stroke-linecap="round"/></g>`}
+function oneSpeaker(l,x,y){
+ if(l===2)return box(x,y,1.72,.58,.46,.98,WOOD)+fp(x,y+.46,1.72,R(.03,.03,.52,.92,'#4b2e1d')+R(.05,.05,.48,.88,'#5f3d28')+cone(.29,.3,.2)+cone(.29,.7,.1)+R(.21,.87,.16,.035,'#cfa24c')+N_(3,i=>L_(`M.08 ${n3(.55+i*.02)}H.5`,'#4b2e1d',.007)));
+ if(l===3)return box(x,y,1.72,.72,.56,1.22,DARK)+fp(x,y+.56,1.72,R(.03,.03,.66,1.16,'#332c37','rx=".05"')+cone(.36,.4,.27)+C(.36,.4,.29,'none','stroke="#cfa24c" stroke-width=".018"')+C(.36,.9,.17,'#4b4350')+cone(.36,.9,.1)+R(.2,.05,.32,.05,INK,'rx=".02"')+C(.62,.09,.022,'#7fd0c0')+screws(.72,1.22,.08));
+ if(l===4)return box(x+.05,y+.05,0,.85,.7,.1,WOOD)+box(x,y,.1,.95,.76,2.9,DARK)+fp(x,y+.76,.1,R(.04,.05,.87,2.8,'#332c37','rx=".04"')+cone(.475,.5,.36)+cone(.475,1.28,.36)+cone(.475,1.98,.22)+R(.18,2.3,.59,.3,INK,'rx=".04"')+R(.23,2.34,.49,.22,'#4b4350','rx=".03"')+cone(.475,2.45,.08)+R(.32,2.7,.31,.05,'#cfa24c')+screws(.95,2.9,.09));
+ return box(x-.08,y-.05,0,1.3,1.05,.16,DARK)+box(x,y,.16,1.14,.9,3.55,PALE)+fp(x,y+.9,.16,R(.08,.1,.98,3.35,'#1d181f','rx=".1"')+cone(.57,.6,.4)+cone(.57,1.45,.4)+C(.57,1.45,.43,'none','stroke="#cfa24c" stroke-width=".02"')+C(.57,.6,.43,'none','stroke="#cfa24c" stroke-width=".02"')+cone(.57,2.2,.24)+'<path d="M.2 2.58H.94L.76 2.98H.38z" fill="#5a5260"/><path d="M.3 2.62H.84L.68 2.9H.46z" fill="#0f0c11"/>'+C(.57,3.18,.035,'#7fd0c0')+N_(5,i=>R(.25+i*.14,3.28,.08,.03,i<4?'#7da37f':'#d9b765')))}
+const radio=()=>{const x=6.4,y=5.25;return box(x,y,1.72,.92,.42,.52,['#a94e40','#8a4338','#6f342b'])+fp(x,y+.42,1.72,R(.04,.05,.84,.42,CREAM,'rx=".04"')+N_(6,i=>L_(`M.09 ${n3(.11+i*.06)}H.44`,'#4b2e1d',.024))+R(.51,.29,.32,.12,INK)+R(.52,.3,.3,.1,'#f0dfae')+L_('M.55 .35H.79','#17131a',.01)+L_('M.65 .31v.08','#c4513d',.018)+dial(.59,.165,.065,1)+dial(.75,.165,.065,3))+at(x+.1,y+.1,2.24,L_('M0 0L-16-34','#8d8494',1.6)+'<circle cx="-16" cy="-34" r="1.800" fill="#cfc8d2"/>')+at(x+.5,y+.2,2.24,L_('M-13-6q0-8 13-1.500 13 6.500 13 14','#4b2e1d',2.4))};
+const speaker=l=>l===1?radio():l<4?oneSpeaker(l,3.1,5.05)+oneSpeaker(l,6.68,5.05):oneSpeaker(l,2.05,3.5)+oneSpeaker(l,6.9,2.4);
+/* ---------- Things that are always in the room ---------- */
+const guitar=()=>`<ellipse cy="2" rx="20" ry="8" fill="#1c1216" opacity=".22"/>`+L_('M-12 4L0-24 12 4M-9-14h18','#1d181f',3)+`<g transform="rotate(8) scale(.88)"><path d="M0-66c15-3 19 13 13 22 13 10 9 35-13 35s-26-25-13-35c-6-9-2-25 13-22z" fill="#7a4a22"/><path d="M0-64c13-2.500 17 11.500 11 20.500 12.500 9.500 8.500 32-11 32s-23.500-22.500-11-32c-6-9-2-23 11-20.500z" fill="#c8893f"/><path d="M3-64c10-.5 13.500 12.500 8 20.500 12.500 9.500 8.500 32-11 32 14-6 13-24 4-31 5-8 5-17-1-21.500z" fill="#8f5722" opacity=".55"/><path d="M4-40q9 3 8 15-7 1-9-6z" fill="#4b2418"/>
+ <circle cy="-40" r="7" fill="#e3c48c"/><circle cy="-40" r="6" fill="#4b2e1d"/><circle cy="-40" r="5.200" fill="#1a1112"/><rect x="-7.500" y="-23.500" width="15" height="4" rx="1" fill="#3a2015"/><rect x="-5.500" y="-24" width="11" height="1.200" fill="#efe6d4"/>
+ <path d="M-3-116h6L3.700-46h-7.400z" fill="#3a2015"/>${N_(12,i=>L_(`M-3.200-${n3(112-i*(6.4-i*.17))}h6.400`,'#cfc8d2',.6))}${[2,4,6,8].map(i=>`<circle cy="-${n3(115-i*(6.2-i*.17))}" r=".9" fill="#efe6d4"/>`).join('')}<path d="M-4.500-117L-5.500-134Q0-138 5.500-134L4.500-117z" fill="#5f3420"/><rect x="-3.200" y="-117.500" width="6.400" height="1.500" fill="#efe6d4"/>${N_(3,i=>`<rect x="-9.500" y="-${132-i*5}" width="4.500" height="2.600" rx="1.200" fill="#cfc8d2"/><rect x="5" y="-${132-i*5}" width="4.500" height="2.600" rx="1.200" fill="#a79fae"/><circle cx="-3" cy="-${131-i*5}" r=".9" fill="#efe6d4"/><circle cx="3" cy="-${131-i*5}" r=".9" fill="#efe6d4"/>`)}
+ ${N_(6,i=>L_(`M${n3(-2.6+i*1.04)}-117L${n3(-3.9+i*1.56)}-23`,i<3?'#d9b98a':'#f5efe2',i<3?.55:.4))}</g>`;
+const amp=()=>box(1,1,0,2.1,1.2,1.9,DARK)+fp(1,2.2,0,R(.1,.12,1.9,1.28,INK,'rx=".04"')+R(.14,.16,1.82,1.2,'#a88e6d','rx=".03"')+N_(22,i=>L_(`M${n3(.18+i*.083)} .18V1.34`,'#8a7254',.018))+N_(14,i=>L_(`M.16 ${n3(.22+i*.082)}H1.94`,'#bfa582',.01))+C(.62,.76,.4,INK,'opacity=".16"')+C(1.48,.76,.4,INK,'opacity=".16"')+R(1.5,1.16,.36,.1,'#cfa24c','rx=".02"')+R(.1,1.48,1.9,.3,'#4b4350','rx=".02"')+N_(6,i=>dial(.55+i*.21,1.63,.075,i*1.3+1,'#dcb566'))+C(.2,1.63,.05,INK)+C(.35,1.63,.05,INK)+C(1.86,1.63,.04,'#d8604c'))+at(2,2.05,1.9,L_('M-19-7q0-6 19 2 19 9 19 15',INK,2.6));
+const turntable=()=>box(7.35,.17,1.9,1.35,.76,.13,WOOD)+tp(7.35,.17,2.03,C(.46,.38,.34,'#8d8494')+C(.46,.38,.32,INK)+[.27,.22,.17].map(r=>C(.46,.38,r,'none','stroke="#4b4350" stroke-width=".012"')).join('')+C(.46,.38,.11,'#a94e40')+C(.46,.38,.018,CREAM)+C(1.08,.17,.075,'#a79fae')+L_('M1.08 .17L1.04 .48.72 .5','#e8e2ea',.034)+R(.66,.46,.1,.075,INK)+dial(1.22,.62,.05,1)+R(.92,.62,.16,.045,CREAM));
+const sheet=()=>tp(3.12,5.72,1.73,R(0,0,.62,.84,'#f6f0e2','transform="rotate(-6)"')+`<g transform="rotate(-6)">${N_(4,s=>N_(5,i=>L_(`M.06 ${n3(.1+s*.19+i*.02)}H.56`,'#8d8494',.007))+N_(5,i=>C(.12+i*.09,.11+s*.19+(i*3+s)%4*.02,.017,INK)+L_(`M${n3(.135+i*.09)} ${n3(.11+s*.19+(i*3+s)%4*.02)}v-.06`,INK,.009)))}${R(.5,.2,.035,.5,'#cfa24c','transform="rotate(14 .5 .4)"')}</g>`);
+const mug=()=>at(7.1,6.25,1.72,'<ellipse cy="1" rx="8" ry="4" fill="#000" opacity=".2"/><path d="M5-9q7-1 6 3t-6 4" stroke="#8a4338" stroke-width="1.800" fill="none"/><path d="M-6-11V-1q6 4.500 12 0V-11z" fill="#a95a4a"/><path d="M1-9.500V1.500Q4 1 6-1V-11z" fill="#7f392f"/><ellipse cy="-11" rx="6" ry="2.800" fill="#c98071"/><ellipse cy="-10.800" rx="4.800" ry="2" fill="#3b2219"/>');
+const fringe=c=>tp(2.6,3,0,N_(28,i=>L_(`M-.02 ${n3(.1+i*.178)}h-.13M5.42 ${n3(.1+i*.178)}h.13`,c,.03)));
+/* ---------- People ----------
+ Everyone is a small puppet: a pose says where the hands and feet go, and the elbows and knees follow */
+const SVGNS='http://www.w3.org/2000/svg',f1=n=>+n.toFixed(1);
+const joint=(ax,ay,bx,by,l,bend)=>{const dx=bx-ax,dy=by-ay,d=Math.hypot(dx,dy)||1,h=Math.sqrt(Math.max(0,l*l-d*d/4))*bend;return`M${f1(ax)} ${f1(ay)}Q${f1((ax+bx)/2-dy/d*h*1.7)} ${f1((ay+by)/2+dx/d*h*1.7)} ${f1(bx)} ${f1(by)}`};
+const bent=(sx,hx,hy,out)=>{const a=joint(sx,-98,hx,hy,19,.8),b=joint(sx,-98,hx,hy,19,-.8),ex=d=>+d.split('Q')[1].split(' ')[0];return ex(a)*out>ex(b)*out?a:b}; // elbows always point away from the body
+function puppet(i){
+ const [a,b,sk,sd,hr,st]=LOOKS[i%LOOKS.length],c=`url(#c${i%LOOKS.length})`,k=`url(#k${i%LOOKS.length})`;
+ const arm=(n,col)=>`<path data-p="${n}o" fill="none" stroke="#1c1216" stroke-opacity=".32" stroke-width="7.8" stroke-linecap="round"/><path data-p="${n}" fill="none" stroke="${col}" stroke-width="6.2" stroke-linecap="round"/>`;
+ return `<g data-p="shade"><ellipse rx="25" ry="10" fill="#1c1216" opacity=".14"/><ellipse rx="17" ry="7" fill="#1c1216" opacity=".2"/></g><g data-p="turn">
+ <g data-p="legs"><path data-p="ll" fill="none" stroke="#39343f" stroke-width="9" stroke-linecap="round"/><path data-p="lr" fill="none" stroke="#2f2a35" stroke-width="9" stroke-linecap="round"/><ellipse data-p="sl" rx="6" ry="3.200" fill="#241f27"/><ellipse data-p="sr" rx="6" ry="3.200" fill="#1d1920"/></g>
+ <g data-p="body"><g data-p="broom"><path d="M0-34V52" stroke="#b58159" stroke-width="2.200"/><path d="M-7 50h14l3 12h-20z" fill="#cfa24c"/><path d="M-5 53v8M0 53v8M5 53v8" stroke="#8a6a2c" stroke-width="1"/></g>
+ <g data-p="rear">${arm('al',a)}</g><path d="M-6-106C-13-104.500-16-101-15.500-92L-11.500-60Q0-56 11.500-60L15.500-92C16-101 13-104.500 6-106Q0-101-6-106z" fill="${c}"/><path d="M-4.500-114h9v9q-4.500 5-9 0z" fill="${sd}"/>
+ <g data-p="head">${st===1?`<path d="M-10-121C-12-136 12-136 10-121L12-101Q0-95-12-101z" fill="${hr}"/><path d="M-4.500-114h9v9q-4.500 5-9 0z" fill="${sd}"/>`:st===2?`<ellipse cy="-124" rx="14" ry="13.5" fill="${hr}"/>`:''}
+ <path d="M-8.500-121C-8.500-133 8.500-133 8.500-121 8.500-114 4-109 0-109S-8.500-114-8.500-121z" fill="${k}"/><path d="M-9-119C-12-135 12-136 9.200-119 8.500-124 6-126.500 2-126.500-4-126-8-125-9-119z" fill="${hr}"/>
+ <g data-p="face"><path d="M-5-121.500h3.200M2-121.500h3.200" stroke="${hr}" stroke-width="1" opacity=".75"/><g data-p="eyes" fill="#2a2022"><circle cx="-3.300" cy="-119" r=".95"/><circle cx="3.500" cy="-119" r=".95"/></g><path data-p="smile" d="M-2-113.300q2.200 1 4.400 0" stroke="#6b3a30" stroke-width="1" fill="none" stroke-linecap="round"/><ellipse data-p="mouth" cy="-113" rx="2" ry="1.500" fill="#5a2420"/></g><g data-p="nape">${st===1?`<path d="M-11-120C-13-137 13-137 11-120L13-99Q0-93-13-99z" fill="${hr}"/><path d="M4-131Q8-115 6-98M-3-132Q-6-115-5-97" stroke="#000" stroke-opacity=".14" stroke-width="1.500" fill="none"/>`:st===2?`<ellipse cy="-123" rx="14.500" ry="14.500" fill="${hr}"/>`:`<path d="M-9.500-118C-12-136 12-136 9.500-118 9.500-111 4-109.500 0-109.500S-9.500-111-9.500-118z" fill="${hr}"/>`}</g>
+ <g data-p="phones"><path d="M-10.500-119C-11-137 11-137 10.500-119" stroke="#26222a" stroke-width="2.600" fill="none"/><rect x="-13" y="-124" width="5" height="11" rx="2.500" fill="#26222a"/><rect x="8" y="-124" width="5" height="11" rx="2.500" fill="#17141a"/></g></g>
+ <g data-p="pad"><g transform="rotate(-7 0 -76)"><rect x="-10" y="-87" width="19" height="16" rx="1.500" fill="#e9e1d2"/><path d="M-7-83h12M-7-80h12M-7-77h7" stroke="#9a9098" stroke-width="1"/></g></g>
+ <g data-p="axe" transform="translate(3 -74) rotate(-62)"><path d="M0 14c-14 0-17-15-8-22-7-9-3-18 8-18s15 9 8 18c9 7 6 22-8 22z" fill="#c8893f" stroke="#7a4a22" stroke-width="1.300"/><circle cy="-10" r="4" fill="#2a1713"/><rect x="-5" y="3" width="10" height="2.600" fill="#3a2015"/><rect x="-2.400" y="-62" width="4.800" height="40" fill="#4b2a1b"/><rect x="-3.800" y="-72" width="7.600" height="11" rx="1.500" fill="#5f3420"/>${[-1.5,-.5,.5,1.5].map(x=>`<path d="M${x}-70V4" stroke="#f0e6d0" stroke-width=".35"/>`).join('')}</g>
+ <g data-p="fore">${arm('ar',b)}<circle data-p="hl" r="3.100" fill="${sk}"/><circle data-p="hr" r="3.100" fill="${sd}"/><g data-p="pen"><path d="M0 0l4-9" stroke="#c4513d" stroke-width="1.800" stroke-linecap="round"/></g><g data-p="cloth"><path d="M-6-3q6-4 12 0l-1 7q-5 3-10 0z" fill="#e8ddc8" stroke="#a79c8d" stroke-width=".7"/></g><g data-p="tamb"><circle r="8" fill="none" stroke="#b58159" stroke-width="3"/><path d="M-8 0h.1M8 0h.1M0-8v.1M0 8v.1M-5.700-5.700v.1M5.700 5.700v.1" stroke="#e8d28a" stroke-width="4" stroke-linecap="round"/></g></g></g></g>`}
+const PROPS=['broom','pad','axe','pen','cloth','tamb','phones','mouth'];
+/* Each pose: hl, hr hands; fl, fr feet; y, lean, nod body; use: what they are holding */
+const S_=Math.sin,POSE={
+ stand:t=>({nod:S_(t*.8)*3}),
+ walk:t=>{const p=t*8.5,s=S_(p);return{hl:[-14-s*7,-68],hr:[14+s*-7,-68],fl:[-4+s*10,-2-Math.max(0,Math.cos(p))*5],fr:[4-s*10,-2-Math.max(0,-Math.cos(p))*5],y:-Math.abs(Math.cos(p))*1.5,lean:3}},
+ write:t=>{const think=t%9>6.2;return think?{hl:[-7,-76],hr:[5,-107],nod:-7+S_(t*2)*2,use:['pad']}:{hl:[-9,-76],hr:[1+S_(t*2.1)*5,-80+S_(t*13)*1.6],nod:9,use:['pad','pen']}},
+ script:t=>{const think=t%8>5.8,a=S_(t*1.9);return think?{hl:[-36,-87],hr:[14,-112],nod:-4+S_(t*2)*2,use:['phones']}:{hl:[-37,-87],hr:[-15+a*5,-97-a*2.5+S_(t*14)*1.4],nod:5,lean:-4,use:['pen','phones']}},
+ sing:t=>({hl:[-12,-119],hr:[15+S_(t*1.7)*5,-84+S_(t*2.3)*8],lean:S_(t*2.4)*3,y:-Math.abs(S_(t*4.8))*1.2,nod:S_(t*2.4)*5,open:.8+Math.abs(S_(t*6.5)+S_(t*2.9))*1.5,use:['phones','mouth']}),
+ guitar:t=>({hl:[-27+S_(t*1.4)*4,-90-S_(t*1.4)*2],hr:[5,-74+S_(t*12)*5],lean:S_(t*3)*2.5,nod:S_(t*6)*5,y:-Math.abs(S_(t*3))*1,use:['axe']}),
+ keys:t=>({hl:[10+S_(t*2)*3,-70+Math.max(0,S_(t*11))*-4],hr:[21+S_(t*1.6)*3,-68+Math.max(0,S_(t*9+1))*-4],lean:6+S_(t*3),nod:4+S_(t*6)*4}),
+ shake:t=>({hl:[-15,-70],hr:[17+S_(t*17)*3,-98+S_(t*8)*5],lean:S_(t*4)*3,nod:S_(t*8)*4,y:-Math.abs(S_(t*4))*2,use:['tamb']}),
+ faders:t=>{const a=S_(t*.9)*4,b=S_(t*1.3+2)*4;return{hl:[-36+a*1.6+S_(t*2.1)*2,-88-a*.8+S_(t*2.1)],hr:[-13+b*1.6+S_(t*2.7)*2,-99-b*.8+S_(t*2.7)],nod:5+S_(t*4)*3,lean:-4+S_(t*.9)*2,use:['phones']}},
+ listen:t=>({hl:[-14,-70],hr:[12,-117],nod:S_(t*5)*6,lean:S_(t*2.5)*2,y:-Math.abs(S_(t*2.5)),use:['phones']}),
+ master:t=>({hl:[-34+S_(t*1.4)*3,-89-S_(t*1.4)*1.5],hr:[13,-117],nod:4+S_(t*5)*5,lean:-3,use:['phones']}),
+ check:t=>({hl:[-8,-77],hr:[t%5<2.5?1+S_(t*12)*2:16,t%5<2.5?-80:-90],nod:t%5<2.5?8:-3,use:['pad',...(t%5<2.5?['pen']:[])]}),
+ type:t=>({hl:[-31+S_(t*3)*2,-90-Math.max(0,S_(t*15))*3],hr:[-14+S_(t*2.3)*2,-97-Math.max(0,S_(t*15+2.6))*3],nod:3+S_(t*.7)*3,lean:-3}),
+ dust:t=>({hl:[-13,-70],hr:[19+S_(t*4)*6,-80+Math.cos(t*4)*6],lean:7,nod:5,use:['cloth']}),
+ wipe:t=>({hl:[4,-66],hr:[20+S_(t*4.5)*8,-65+Math.cos(t*9)*1.5],lean:12,nod:8,use:['cloth']}),
+ fix:t=>({hl:[8+S_(t*2)*2,-126+S_(t*2)*2],hr:[21-S_(t*2)*2,-124-S_(t*2)*2],nod:-9,lean:S_(t*2)*1.5}),
+ pet:t=>({hl:[-15,-69],hr:[36+S_(t*2.6)*6,-123-Math.abs(Math.cos(t*2.6))*3],lean:9,nod:5}),
+ sweep:t=>{const s=S_(t*3.2);return{hl:[9+s*3,-88],hr:[12+s*6,-72],lean:5+s*4,nod:8,broom:-14+s*17,fl:[-8,-2],fr:[8,-2],use:['broom']}}};
+function dress(el,name,t,dir,sit,back){ // moves one puppet into a pose
+ const o={hl:[-16,-69],hr:[16,-69],fl:[-5.5,-2],fr:[5.5,-2],y:0,lean:0,nod:0,use:[],...POSE[name](t)},q=el.parts,set=(k,a,v)=>{const e=q[k];if(e['_'+a]!==v){e['_'+a]=v;e.setAttribute(a,v)}};
+ if(el.back!==!!back){el.back=!!back;set('face','display',back?'none':'inline');set('nape','display',back?'inline':'none');back?q.body.prepend(q.fore):q.body.append(q.fore)} // facing away: arms go behind, hair covers the face
+ set('turn','transform',`translate(0 ${sit?20:0}) scale(${dir} 1)`);set('legs','display',sit?'none':'inline');set('shade','display',sit?'none':'inline');
+ if(!sit){set('ll','d',joint(-5.5,-62+o.y,o.fl[0],o.fl[1]-4,30,-.5));set('lr','d',joint(5.5,-62+o.y,o.fr[0],o.fr[1]-4,30,-.5));set('sl','transform',`translate(${f1(o.fl[0]+1)} ${f1(o.fl[1])})`);set('sr','transform',`translate(${f1(o.fr[0]+1)} ${f1(o.fr[1])})`)}
+ set('body','transform',`translate(0 ${f1(o.y)}) rotate(${f1(o.lean)} 0 -62)`);set('head','transform',`rotate(${f1(o.nod*.6)} 0 -110) translate(0 ${f1(Math.max(0,o.nod)*.12)})`);
+ const L=bent(-13,...o.hl,-1),Rr=bent(13,...o.hr,1);set('al','d',L);set('alo','d',L);set('ar','d',Rr);set('aro','d',Rr);
+ set('hl','transform',`translate(${f1(o.hl[0])} ${f1(o.hl[1])})`);const h=`translate(${f1(o.hr[0])} ${f1(o.hr[1])})`;for(const k of ['hr','pen','cloth','tamb'])set(k,'transform',h);
+ if(o.broom!=null)set('broom','transform',`translate(${f1((o.hl[0]+o.hr[0])/2)} ${f1((o.hl[1]+o.hr[1])/2+16)}) rotate(${f1(-o.broom)})`);
+ for(const k of PROPS)set(k,'display',o.use.includes(k)?'inline':'none');set('smile','display',o.open?'none':'inline');if(o.open)set('mouth','ry',f1(o.open));set('eyes','display',(t+dir)%4.3<.13?'none':'inline')}
+/* ---------- Where people go ----------
+ Walkways around the furniture, as points joined by straight lines */
+const SPOT={seat:[5.85,5.2],mid:[6.75,4.7],back:[5.9,2.35],right:[8.05,4.3],corner:[8.1,7.3],front:[6.1,7.9],desk2:[4.3,8.95],amp:[3.6,2.55],lane:[2.05,2.6],keys:[2.15,4.4]};
+const WAY={seat:['mid'],mid:['seat','back','right','front'],back:['mid','amp'],right:['mid','corner'],corner:['right','front'],front:['corner','mid','desk2'],desk2:['front'],amp:['back','lane'],lane:['amp','keys'],keys:['lane']};
+const far=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+// chores: where, what, which way (d), the nearest walkway (n), and b when they face away from us
+const TIDY=[{p:[6.2,1.65],a:'dust',d:1,n:'back',b:1},{p:[2.75,2.65],a:'dust',d:1,n:'amp',b:1},{p:[3.75,1.15],a:'fix',d:1,n:'amp',b:1},{p:[6.9,3.3],a:'sweep',d:1,n:'mid'},{p:[8.3,4.2],a:'sweep',d:-1,n:'right'},{p:[5.75,6.75],a:'wipe',d:-1,n:'front',b:1},{p:[8.7,7.6],a:'sweep',d:1,n:'corner'},{p:[5.8,3.75],a:'wipe',d:-1,n:'mid',b:1},{p:[7.1,8.5],a:'sweep',d:-1,n:'front'},{p:[2.3,5.25],a:'dust',d:-1,n:'keys',b:1},{p:[9.1,3.4],a:'check',d:-1,n:'right'},{p:[6.3,8.95],a:'check',d:1,n:'front'},{p:[7.4,2.4],a:'check',d:1,n:'back'},{p:[6.9,8.95],a:'wipe',d:1,n:'front',garage:1}];
+let cast=new Map(),clockT=0,petNext=10+Math.random()*25; // now and then somebody goes over to pet the cat
+const PET={p:[3.52,1.72],n:'amp',a:'pet',d:-1},NEARCAT=[3.75,2.75]; // chores that would get in the way
+const studioMode=()=>{const o=S.song;return!o||o.wait||(o.stage>2&&!o.takes)?'idle':['write','record','mix','master'][o.stage]};
+function jobFor(c,mode){ // the place and pose for each person at each stage; null means free to tidy up
+ if(c.pet)return PET;
+ const own=(n,a,d=1)=>({p:SPOT[n],n,a,d,sit:1,b:1}),at_=(p,n,a,d=1,b=0)=>({p,n,a,d,b});
+ if(c.role==='asst')return S.asst.away||mode!=='idle'?own('desk2','type'):null;
+ if(mode==='idle')return null;
+ if(c.role==='me')return mode==='write'?own('seat','script'):mode==='record'?(cast.size>(S.asst?2:1)?own('seat','faders'):at_([7.85,5.95],'corner','sing')):mode==='mix'?own('seat','faders'):own('seat','master');
+ const i=c.slot;
+ if(mode==='write')return[at_([7,7.4],'front','write'),at_([8.9,7.2],'corner','write',-1),at_([9.1,3.6],'right','write',-1),at_([6.6,9.1],'front','write')][i];
+ if(mode==='record')return[at_([7.85,5.95],'corner','sing'),at_([9,3.5],'right','guitar',-1),S.lv[0]>2?at_([2.3,5.25],'keys','keys',-1,1):at_([6.4,8.4],'front','shake'),at_([7.5,8.8],'front','shake',-1)][i];
+ return[at_([5.9,6.95],'front',mode==='mix'?'check':'listen',-1),at_([8.9,7.2],'corner','listen',-1),at_([9.1,3.6],'right',mode==='mix'?'listen':'check',-1),at_([6.6,9.1],'front','listen')][i]}
+function route(from,near,job){ // shortest way along the walkways
+ const q=[[near]],seen=new Set([near]);let way=[near];while(q.length){const w=q.shift(),l=w[w.length-1];if(l===job.n){way=w;break}for(const n of WAY[l])if(!seen.has(n)){seen.add(n);q.push([...w,n])}}
+ return way.map(n=>SPOT[n]).concat([job.p]).filter((p,i,a)=>!i||far(p,a[i-1])>.05)}
+function castNow(){ // who is in the room, keeping everybody's place between redraws
+ const list=[{id:'me',role:'me',look:0},...S.staff.map((p,i)=>({id:p.n,role:'staff',slot:i,look:i+1,out:p.away})),...(S.asst?[{id:S.asst.n,role:'asst',look:5,out:S.asst.away&&S.asst.away.study==null}]:[])].filter(c=>!c.out),old=cast;
+ cast=new Map(list.map(c=>{const o=old.get(c.id);return[c.id,o?Object.assign(o,c):{...c,x:0,y:0,t:Math.random()*20,fresh:1,dir:1}]}));
+ const mode=studioMode();for(const c of cast.values())if(c.fresh){const j=jobFor(c,mode)||(c.role==='me'?{p:SPOT.seat,n:'seat',a:'master',d:1,sit:1,b:1}:TIDY[[0,0,7,5,10,12][c.look]]);[c.x,c.y]=j.p;c.job=j;c.near=j.n;c.way=[];c.until=c.t+3+Math.random()*4;c.free=!jobFor(c,mode);delete c.fresh}}
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+function live(dt){ // moves everybody on by dt seconds
+ const mode=studioMode(),all=[...cast.values()];let petter=all.find(c=>c.pet);
+ if(!petter&&clockT>petNext&&!all.some(c=>NEARCAT.includes(c.job.p[0]))){ // singers and players stay put while recording, and so does an assistant who is studying
+  const ok=all.filter(c=>!c.way.length&&(c.free||(mode!=='record'&&mode!=='idle'&&!(c.role==='asst'&&S.asst.away))));if(ok.length){petter=pick(ok);petter.pet=1}}
+ const there=petter&&petter.job===PET&&!petter.way.length;
+ if(there&&petter.t>petter.until){petter.pet=0;petNext=clockT+30+Math.random()*60;if(Math.random()<.5)cat.t=0}
+ cat.pet=there&&petter.pet?Math.min(1,(cat.pet||0)+dt*2.5):Math.max(0,(cat.pet||0)-dt*2);
+ for(const c of all){
+  c.t+=dt;const j=jobFor(c,mode);let next=null;
+  if(j){if(c.free||c.job.a!==j.a||c.job.p!==j.p&&far(c.job.p,j.p)>.05)next=j;c.free=false}
+  else if(!c.free||(!c.way.length&&c.t>c.until)){const taken=[...cast.values()].map(o=>o!==c&&o.free&&o.job),ok=TIDY.filter(k=>!taken.includes(k)&&(k.a!=='sweep'||!taken.some(o=>o&&o.a==='sweep'))&&(!k.garage||S.lv[3]===1)&&!(petter&&NEARCAT.includes(k.p[0]))&&k!==c.job&&(k.n!=='keys'||S.lv[0]>2));next=ok.length?pick(ok):c.job;c.free=true}
+  if(next){const same=far(next.p,[c.x,c.y])<.05;if(!same)c.way=calm.matches?[next.p]:route([c.x,c.y],c.near,next);c.job=next;c.goal=next.n;if(calm.matches){[c.x,c.y]=next.p;c.way=[]}c.until=1e9}
+  if(c.way.length){let s=dt*2.3;while(s>0&&c.way.length){const p=c.way[0],d=far(p,[c.x,c.y]);if(d<=s){[c.x,c.y]=p;s-=d;c.way.shift();for(const n in SPOT)if(SPOT[n]===p)c.near=n}else{const sx=(p[0]-c.x)/d,sy=(p[1]-c.y)/d;c.x+=sx*s;c.y+=sy*s;const right=sx-sy;if(Math.abs(right)>.15)c.dir=right>0?1:-1;c.away=sx+sy<-.25;s=0}}
+   if(!c.way.length){c.near=c.job.n;c.until=c.t+4.5+Math.random()*4.5}}}
+ if(!cat.pet||cat.t<5)cat.t+=dt;if(cat.t>cat.next){cat.t=0;cat.next=calm.matches?1e9:16+Math.random()*22}}
+/* The cat sleeps, then now and then gets up for a long stretch and curls up again */
+const cat={t:9,next:20},CURL=[-21,-1,-26,-15,-9,-22,5,-19,19,-17,25,-7,19,0,8,4,-12,4,-21,-1],LONG=[-27,0,-34,-21,-22,-31,-9,-24,5,-15,19,-10,24,-1,10,1,-14,-9,-27,0],
+ TAILC=[-19,-2,-27,3,-8,6,7,2],TAILL=[-25,-19,-38,-24,-41,-40,-31,-46];
+const mix=(a,b,k)=>a.map((v,i)=>f1(v+(b[i]-v)*k)),ease=k=>k*k*(3-2*k),path=(a,z)=>`M${a[0]} ${a[1]}`+Array.from({length:(a.length-2)/6},(_,i)=>'C'+a.slice(2+i*6,8+i*6).join(' ')).join('')+(z?'z':'');
+function drawCat(el){
+ const t=cat.t,u=cat.pet||0,k=t<1?ease(t):t<3.6?1:t<4.8?1-ease((t-3.6)/1.2):0,tr=k===1?Math.sin(t*22)*.5:0,br=k?1:1+Math.sin(clockT*1.7)*.025,hx=f1(k*13+tr+u*(1.5+Math.sin(clockT*2.6)*2)),hy=f1(-k*1.5-u*(5+Math.cos(clockT*2.6)*1.2)),tail=mix(TAILC,TAILL,Math.max(k,u*(.55+Math.sin(clockT*3)*.12))),yawn=t>1.3&&t<2.9&&k>.5;
+ el.innerHTML=`<ellipse cx="${f1(1+k*4)}" cy="1" rx="${f1(25+k*9)}" ry="8" fill="#000" opacity=".25"/><g transform="scale(1 ${f1(br*100)/100})">${k?`<path d="M${f1(12+k*6)} ${f1(-6)}L${f1(14+k*25+tr)} -1M${f1(9+k*6)} -4L${f1(12+k*21+tr)} 2" stroke="#a39584" stroke-width="5" stroke-linecap="round"/><path d="M${f1(-22)} ${f1(-7*k)}L-24 0M-15 ${f1(-9*k)}L-16 2" stroke="#7d7063" stroke-width="5.500" stroke-linecap="round"/>`:''}<path d="${path(tail)}" fill="none" stroke="#7d7063" stroke-width="5" stroke-linecap="round"/><path d="${path(mix(CURL,LONG,k),1)}" fill="#a39584"/><path d="M${mix([-14,-16,-11,-10],[-22,-23,-18,-15],k).join(' ').replace(/^(\S+ \S+) /,'$1L')}M${mix([-6,-19,-4,-13],[-13,-24,-10,-16],k).join(' ').replace(/^(\S+ \S+) /,'$1L')}M${mix([2,-19,3,-14],[-3,-19,-1,-12],k).join(' ').replace(/^(\S+ \S+) /,'$1L')}" stroke="#7d7063" stroke-width="2" stroke-linecap="round"/></g>
+ <g transform="translate(${hx} ${hy})"><path d="M8-9l2-7 4 3h4l4-3 1 7q0 7-8 7t-7-7z" fill="#b3a593"/>${k>.35&&!yawn&&!u?'<circle cx="13" cy="-7.500" r="1" fill="#2a2022"/><circle cx="18.500" cy="-7.500" r="1" fill="#2a2022"/>':'<path d="M11.500-7q1.500 1.200 3 0M17-7q1.500 1.200 3 0" stroke="#3a3230" fill="none"/>'}${yawn?'<ellipse cx="15.800" cy="-3.600" rx="2" ry="2.300" fill="#8a4a48"/>':''}</g>`}
+const depth=(x,y)=>y<3||x<3.4?Math.min(x+y,10.8):Math.max(x+y,10.95); // people behind the big desk are drawn before it
+function stage(){ // puts every puppet where it belongs and keeps nearer things in front
+ const sc=$('scene');if(!sc)return;$('room').classList.toggle('busy',studioMode()!=='idle');
+ let axe=false,sat=false;
+ for(const c of cast.values()){
+  if(!c.el||c.el.parentNode!==sc){c.el=document.createElementNS(SVGNS,'g');c.el.innerHTML=puppet(c.look);c.el.parts={};c.el.querySelectorAll('[data-p]').forEach(e=>c.el.parts[e.dataset.p]=e);sc.append(c.el)}
+  const w=c.way.length>0,sit=!w&&c.job.sit,name=w?'walk':c.job.a;c.el.setAttribute('transform',`translate(${P(c.x,c.y).replace(',',' ')}) scale(${c.role==='me'?1:.95})`);
+  dress(c.el,name,c.t,w?c.dir:c.job.d||1,sit,w?c.away:c.job.b);c.el.dataset.k=depth(c.x,c.y);if(name==='guitar')axe=true;if(c.role==='asst'&&sit)sat=true}
+ const g=$('o_guitar');if(g)g.setAttribute('display',axe?'none':'inline');const m=$('ascreen');if(m)m.setAttribute('class',sat?S.asst&&S.asst.away?'study':'mail':'off');
+ const kids=[...sc.children],want=kids.slice().sort((a,b)=>a.dataset.k-b.dataset.k);if(want.some((e,i)=>e!==kids[i]))sc.append(...want);
+ const ce=$('cat');if(ce)drawCat(ce)}
+let lastF=0;(function frame(){requestAnimationFrame(frame);const n=performance.now();if(n-lastF<38)return;const dt=Math.min(.1,(n-lastF)/1000);lastF=n;if(!running())return;clockT+=dt;live(dt);stage()})();
+/* The assistant's own desk, with a screen that shows what they are busy with */
+function desk2(){
+ const old=yearNow()<1996,lines=N_(9,i=>R(.1,.08+i*.085,[.5,.72,.4,.64,.3,.7,.55,.44,.66][i],.035,i%4?'#8fd0c6':'#d9b765'));
+ const wave=N_(16,i=>{const h=.08+Math.abs(Math.sin(i*1.9))*.3;return R(.08+i*.053,.4-h/2,.03,h,i%5?'#8fd0c6':'#d9b765')});
+ return box(3.05,8.55,0,.14,.85,1.35,WOOD)+box(5,8.55,0,.14,.85,1.35,WOOD)+box(2.95,8.45,1.35,2.3,1.05,.13,S.lv[3]>3?PALE:WOOD)
+ +(old?box(3.35,8.5,1.48,1,.6,.82,METAL)+fp(3.35,9.1,1.48,R(.05,.09,.9,.66,INK,'rx=".06"')):box(3.7,8.7,1.48,.36,.25,.05,DARK)+box(3.85,8.75,1.5,.08,.06,.2,DARK)+box(3.3,8.72,1.62,1.1,.07,.74,DARK))
+ +fp(old?3.35:3.33,old?9.1:8.79,old?1.48:1.6,`<g id="ascreen" class="off" transform="${old?'translate(.09 .13) scale(.82 .58)':'translate(.05 .08) scale(.98 .62)'}"><clipPath id="ac"><rect width="1" height="1"/></clipPath><rect width="1" height="1" fill="#17282c"/><g clip-path="url(#ac)"><g class="mail"><g class="roll">${lines}<g transform="translate(0 .8)">${lines}</g></g></g><g class="study">${wave}${R(0,.08,.025,.66,'#f0e6d0','class="scan"')}${R(.08,.84,.84,.05,'#2f4a4f')}${R(.08,.84,.84,.05,'#d9b765','class="load"')}</g><circle class="rest" cx=".5" cy=".5" r=".035" fill="#8fd0c6"/></g></g>`)
+ +box(4.45,8.95,1.48,.5,.35,.14,['#f6f0e2','#d9cdb8','#bfb19a'])+at(4.95,8.65,1.48,'<path d="M-4-9V-1q4 3 8 0V-9z" fill="#3f6478"/><path d="M-2-9l-3-9M1-9l1-10M3-9l4-7" stroke="#cfa24c" stroke-width="1.500"/>')
+ +box(3.42,9.13,1.48,.85,.26,.05,PALE)+tp(3.42,9.13,1.53,N_(3,r=>N_(9,c=>R(.04+c*.088,.03+r*.075,.068,.055,'#a79c8d'))))}
+const chair=(x,y,k)=>`<g data-k="${k}">${at(x,y,0,'<ellipse rx="22" ry="9" fill="#1c1216" opacity=".2"/><path d="M0-30V-4M-13 1L0-6 13 1M-9-9L0-6 9-9" stroke="#1d181f" stroke-width="3" fill="none"/><ellipse cy="-31" rx="18" ry="7.500" fill="#39323d"/><rect x="-15" y="-66" width="32" height="33" rx="8" fill="#332c36"/><rect x="-15" y="-66" width="32" height="33" rx="8" fill="url(#fade)"/><path d="M-10-60h22M-10-54h22M-10-48h22" stroke="#4b4350" stroke-width="1.500" stroke-linecap="round"/>')}</g>`;
+function shell(sp){ // floor, walls, doors and windows for each studio space
+ const [Lc,Rc,tl,tr,fl,fd]=LOOK[sp-1];let h='';
+ h+=poly([P(0,10,-.35),P(10,10,-.35),P(10,10),P(0,10)],'#0a3638')+poly([P(10,0,-.35),P(10,10,-.35),P(10,10),P(10,0)],'#082c2e');
+ h+=flat(0,0,10,10,fl)+N_(9,i=>sp>3?flat(i+1,0,.03,10,fd)+flat(0,i+1,10,.03,fd):flat(i+1,0,.03,10,fd));
+ h+=shade([P(0,0),P(10,0),P(10,10),P(0,10)],'fl')+wl(0,10,0,6,Lc)+wr(0,10,0,6,Rc);
+ if(sp===3)h+=N_(19,i=>wl(.5+i*.5,.56+i*.5,.3,6,tl,'opacity=".45"')+wr(.5+i*.5,.56+i*.5,.3,6,tr,'opacity=".45"'));
+ if(sp===2)h+=N_(9,i=>wl(.8+i,1.1+i,.3,6,'#7d4957')+wr(.8+i,1.1+i,.3,6,'#925a68'));
+ h+=shade([P(0,0),P(0,10),P(0,10,6),P(0,0,6)],'wa')+shade([P(0,0),P(10,0),P(10,0,6),P(0,0,6)],'wb')+wl(0,10,0,.3,tl)+wr(0,10,0,.3,tr);
+ // left wall
+ if(sp===1)h+=wl(3.4,9.2,0,4.6,'#6b4230')+N_(4,i=>wl(3.6,9,.05+i*1.1,1.08+i*1.1,i%2?'#d9ccb4':'#e3d8c2'))+N_(4,i=>wl(3.95+i*1.25,4.85+i*1.25,3.6,4.2,'#8fb3b5'));
+ if(sp===2)h+=wl(7,9,0,4.6,'#57313c')+wl(7.15,8.85,0,4.45,'#e8ddc8')+wl(7.4,8.6,2.5,4.1,'#e6d3ae')+wl(7.4,8.6,.4,2.1,'#e6d3ae')+wl(7.35,7.55,2.15,2.35,'#9a7836')+wl(3.4,6.2,2.3,4.8,'#e8ddc8')+wl(3.55,4.75,2.45,4.65,'#a9c9ca')+wl(4.9,6.05,2.45,4.65,'#a9c9ca')+wl(3.6,6,.4,1.7,'#e9dfd0')+N_(6,i=>wl(3.75+i*.39,3.88+i*.39,.5,1.6,'#bfb19a'));
+ if(sp===3||sp===4)h+=wl(3,9,1.5,5,sp===3?'#3c2010':'#0f3645')+wl(3.2,8.8,1.7,4.8,'#143a42')+wl(3.2,8.8,1.7,2.4,'#0d2a30')+`<g transform="translate(${P(0,4.9,1.72)}) skewY(-26.57)"><path d="M-17 0C-19-34-19-48-7-53L7-53C19-48 19-34 17 0z" fill="#8a4a42"/><path d="M2-53h5C19-48 19-34 17 0H6z" fill="#000" opacity=".2"/><rect x="-4" y="-59" width="8" height="8" fill="#8a5f47"/><ellipse cy="-67" rx="8" ry="10.500" fill="#a87355"/><path d="M-9-66C-11-82 11-82 9-66 7-73 3-75-2-75-7-74-8-71-9-66z" fill="#2b2020"/><path d="M-9.500-66C-10-83 10-83 9.500-66" stroke="#17141a" stroke-width="2.200" fill="none"/><path d="M-30 0v-62l9-4" stroke="#17141a" stroke-width="2.200" fill="none"/><rect x="-23" y="-71" width="7" height="12" rx="3.500" fill="#8d8094"/></g>`+poly([P(0,3.2,4.8),P(0,4.6,4.8),P(0,7.2,1.7),P(0,5.8,1.7)],'#fff','opacity=".12"')+(sp===4?wl(4.6,7.4,5.15,5.6,'#a94e40')+wl(4.8,7.2,5.25,5.5,'#f3dfae'):'');
+ if(sp===5)h+=wl(2.8,9.4,.9,5.4,'#b98d3e')+wl(3,9.2,1.1,5.2,'#a8c6cd')+N_(9,i=>{const t=[2.8,3.9,2.4,4.4,3.2,2.6,3.7,2.9,4][i];return wl(3+i*.69,3.66+i*.69,1.1,t,i%2?'#4d7181':'#688d99')+N_(3,j=>wl(3.15+i*.69,3.3+i*.69,1.4+j*.4,1.55+j*.4,'#f3dfae'))})+wl(6.05,6.15,1.1,5.2,'#b98d3e');
+ // right wall window
+ if(sp<3)h+=wr(5.4,8.8,2.5,5,'#e8ddc8')+wr(5.6,7.02,2.7,4.8,'#a9c9ca')+wr(7.18,8.6,2.7,4.8,'#a9c9ca')+wr(5.6,7.02,2.7,3.3,'#7d9a80')+wr(7.18,8.6,2.7,3.05,'#7d9a80')+poly([P(5.2,2),P(8.6,2),P(7.6,7.6),P(4.2,7.6)],'#fff0cc','opacity=".3"');
+ else if(sp<5)h+=N_(4,i=>N_(3,j=>wr(5.4+i*1.05,6.35+i*1.05,2.2+j*1.05,3.15+j*1.05,(i+j)%2?tr:'#2f2735')));
+ else h+=wr(5.6,9.2,2.6,5,'#a94e40')+`<g transform="translate(${P(7.4,0,3.62)}) skewY(27)"><text text-anchor="middle" font-family="Shrikhand,Georgia,serif" font-size="37" fill="#e8ddc8">B-Side</text></g>`;
+ return h}
+function room(){
+ const [eq,mic,spk,sp]=S.lv,rug=LOOK[sp-1][6];let h=shell(sp);
+ // posters become gold records
+ const gold=Math.min(3,S.songs.filter(r=>best(r)&&best(r)<=10).length);
+ h+=wl(.7,2.4,2.5,4.9,sp>2?'#2a2230':'#2f5b60')+wl(.9,2.2,2.7,4.7,gold?'#e8ddc8':'#cfa24c')+`<g transform="translate(${P(0,1.55,3.8)}) skewY(-27)"><circle r="17" fill="${gold?'#c89b3e':'#2a2230'}"/><circle r="6" fill="#a94e40"/></g>`;
+ h+=N_(3,i=>wr(.7+i*1.5,1.9+i*1.5,3,4.7,i<gold-0?'#2a2230':['#e8ddc8','#2f5b60','#e8ddc8'][i])+wr(.82+i*1.5,1.78+i*1.5,3.13,4.57,i<gold?'#e8ddc8':CS[i])+(i<gold?`<g transform="translate(${P(1.3+i*1.5,0,3.85)}) skewY(27)"><circle r="14" fill="#c89b3e"/><circle r="5" fill="#e8ddc8"/></g>`:wr(.82+i*1.5,1.78+i*1.5,3.5,3.8,'#e8ddc8')));
+ if(sp<3){h+=`<path d="M${P(0,9.6,5.6)} Q${P(0,5,4.7)} ${P(0,0,5.6)} Q${P(5,0,4.7)} ${P(9.6,0,5.6)}" fill="none" stroke="#3f2a20" stroke-width="2"/>`;for(let i=1;i<8;i++){const u=i/8,z=5.6-1.8*u*(1-u);h+=at(0,9.6*(1-u),z,'<circle r="15" cy="4" fill="url(#bulb)"/><circle r="2.8" cy="4" fill="#fff1cf"/>')+at(9.6*u,0,z,'<circle r="15" cy="4" fill="url(#bulb)"/><circle r="2.8" cy="4" fill="#fff1cf"/>')}}
+ else h+=N_(4,i=>at(1.2+i*2.5,0,5.75,'<path d="M-9 0h18l-4 9H-5z" fill="#2a2230"/><path d="M-5 9h10l20 92h-50z" fill="url(#cone)"/>'));
+ // record shelf
+ h+=box(5.6,.1,0,3.4,.9,1.9,sp===5?PALE:WOOD)+front(5.75,1,3.1,.95,.8,'#4a2411')+front(5.75,1,3.1,.12,.7,'#4a2411');
+ h+=N_(Math.min(22,5+Math.ceil(S.songs.length/3)),i=>front(5.8+(i%11)*.27,1,.2,i<11?.95:.12,.62,CS[(i*5+(i>10))%6]));
+ h+=at(6.4,.5,1.9,'<path d="M-9 0h18l-3-13h-12z" fill="#a94e40"/><path d="M0-12C-22-22-20-44-12-46-6-36-2-28 0-14 0-34 6-52 16-52 20-38 12-22 0-12z" fill="#567a5c"/>');
+ // amp and cat
+ h+=turntable()+amp();
+ h+=flat(2.6,3,5.4,5,rug[0])+flat(2.9,3.3,4.8,4.4,rug[1])+flat(3.15,3.55,4.3,3.9,rug[2])+fringe(rug[0]);
+ h+=`<g id="o_guitar">${at(9.2,1.9,0,guitar())}</g>`;
+ // cables across the floor
+ h+=`<path d="M${P(8.9,5.4)}C${P(9.1,7)} ${P(7.2,7.6)} ${P(5.2,6.9)}M${P(3.1,1.9)}C${P(4.4,1.6)} ${P(4.6,3)} ${P(5.6,2.3)}S${P(8.2,2.6)} ${P(9.2,1.9)}" fill="none" stroke="#1c1216" stroke-width="1.8" stroke-linecap="round" opacity=".75"/>`;
+ if(eq>2)h+=rack(eq)+synths(eq);
+ // from here on, everything is its own group so people can pass in front of or behind it
+ const put=(k,x)=>`<g data-k="${k}">${x}</g>`;h+='<g id="scene">'+put(3.7,at(2,1.6,1.9,'<g id="cat"></g>'));
+ // your desk faces the door
+ if(spk>3)h+=put(2,oneSpeaker(spk,4.25,.15))+put(9,turned([0,0],()=>oneSpeaker(spk,-9.5,.25))); // the big ones stand along the walls
+ h+=put(10.9,turned([-1.6,10.4],()=>flat(2.9,5,4.6,1.9,'#1c1216',0,'opacity=".2"')+box(6.9,5.1,0,.25,1.5,1.5,WOOD)+box(3.3,5.1,0,.25,1.5,1.5,WOOD)+box(3,5,1.5,4.4,1.7,.22,sp>3?PALE:WOOD)
+  +(spk===1?radio():spk<4?oneSpeaker(spk,6.68,5.05):'')+mug()+gearDesk(eq)+(spk<4&&spk>1?oneSpeaker(spk,3.1,5.05):'')+sheet()+(eq>3?tower(2.4,5.3):'')))+chair(5.85,5.2,11.3)+put(14.4,at(8.9,5.4,0,mics(mic)));
+ if(S.asst)h+=put(12.2,turned([-5.95,12.9],desk2))+chair(4.3,8.95,13.4);
+ if(sp===1)h+=put(16.6,box(7.4,8.2,0,1.5,1.2,.9,['#4b2e1d','#a94e40','#7f392f'])+N_(5,i=>box(7.52+i*.27,8.3,.5,.12,1,.75,[CS[i],CS[i],CS[i]])));
+ h+='</g>';
+ $('room').innerHTML=defs()+h+'<g id="fx"></g>';castNow();stage()}
+function bubble(k,n){
+ sfx(k);
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ const g=document.createElementNS('http://www.w3.org/2000/svg','g'),me=cast.get('me'),[x,y]=P(me?.x??5.85,me?.y??5.2,4).split(',').map(Number),dx=(Math.random()-.5)*110;
+ g.innerHTML=`<circle r="13" fill="${{c:'#b9471f',s:'#1c6d9c',t:'#7b2b4d',f:'#2f7d4f'}[k]}" stroke="#fff" stroke-opacity=".5" stroke-width="1.5"/><text y="5" text-anchor="middle" font-size="13" font-weight="700" fill="#fff" font-family="Figtree,sans-serif">${k==='t'?'!':k==='f'?'✓':'+'+n}</text>`;
+ $('fx').append(g);
+ g.animate([{transform:`translate(${x}px,${y}px) scale(.3)`,opacity:1},{transform:`translate(${x+dx}px,${y-55}px) scale(1.1)`,opacity:1,offset:.4},{transform:`translate(${x+dx*.6+40}px,${y-165}px) scale(.7)`,opacity:0}],{duration:1400/(S.speed||1),easing:'ease-out'}).onfinish=()=>g.remove()}
+function cover(r){
+ const [a,b]=THEMES[r.theme].c;let s=0;for(const c of r.title)s=(s*31+c.charCodeAt(0))%9973;
+ const art=[`<circle cx="50" cy="${40+s%20}" r="30" fill="${b}"/><path d="M0 70h100v30H0z" fill="${a}"/><path d="M0 76h100M0 86h100" stroke="${b}" stroke-width="3"/>`,
+ [38,29,20,11].map((q,i)=>`<circle cx="${40+s%20}" cy="50" r="${q}" fill="${i%2?a:b}"/>`).join(''),
+ N_(4,i=>`<path d="M${i*25} 100L${i*25+12.5} ${20+(s*(i+3))%50} ${i*25+25} 100z" fill="${b}"/>`)+`<circle cx="76" cy="20" r="9" fill="${b}"/>`,
+ N_(5,i=>`<rect x="${8+i*18}" y="${15+(s*(i+2))%45}" width="11" height="100" rx="5" fill="${b}"/>`)][s%4];
+ return `<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="${a}"/>${art}</svg>`}
+/* ---------- Screen updates ---------- */
+let shown='';
+const units=r=>num(r.made/FORMATS[r.format].price)+' '+FORMATS[r.format].u;
+function hud(){
+ $('cash').textContent=cash(S.cash);$('cash').className=S.cash<0?'neg':'';$('cash').nextElementSibling.textContent=S.cash<0?'Limit -'+cash(debtMax()):'Cash';$('fans').textContent=num(S.fans);$('rp').textContent=S.rp+' pts';
+ $('date').textContent=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][Math.floor(S.week%48/4)]+' '+yearNow();
+ const wk=S.week%4;$('wk').textContent=`Week ${wk+1} of 4`;[...$('weeks').children].forEach((e,i)=>e.className=i<=wk?'on':'');
+ const o=S.song,T=CFG.stageWeeks*CFG.beats,w=o?o.stage<3?(o.stage*T+o.beat)/(T*3)*100:100:0;
+ $('work').hidden=!o;
+ drawEvent();
+ const last=S.week%4===3&&!S.over,b=bills();$('due').hidden=!last;
+ if(last){const t=`${cash(b)} due in 1 week's time`,m=S.cash<b?`You're ${cash(b-S.cash)} short`:team().length?`${cash(rent())} rent, ${cash(b-rent())} staff pay`:'Rent for the '+low(CATS[3].lv[S.lv[3]-1][0]);if($('due').dataset.t!==t+m){$('due').dataset.t=t+m;if(!$('due').innerHTML.startsWith('<b>'+t))sfx('due');$('due').innerHTML=`<b>${t}</b>${m}`}$('due').className=S.cash<b?'short':''}else{$('due').dataset.t='';$('due').innerHTML=''}
+ $('wtitle').textContent=o?`${o.title}: ${o.stage<3?STAGES[o.stage].n:o.takes?'Mastering, fixing bad takes':'ready to release'}`:'';
+ $('pts').innerHTML=o?`<span title="Creativity">C ${Math.floor(o.c)}</span><span class="s" title="Sound">S ${Math.floor(o.s)}</span><span class="t" title="Bad takes">Bad ${o.takes}</span>`:'';
+ $('wbar').hidden=!o;$('wbar').firstChild.style.width=w+'%';
+ const list=S.songs.slice(-4).filter(r=>r.age<LIFE).slice(-2).reverse(),sig=S.week+'.'+S.songs.length;
+ if(sig!==shown){shown=sig;$('sales').innerHTML=list.map(r=>`<div class="sale">${cover(r)}<div><b>${esc(r.title)}</b>${nowAt(r)?'#'+nowAt(r)+' this week':'Off the chart'}<br>${units(r)}, ${cash(r.made)}</div></div>`).join('');
+  const bad=worst(),can=GEAR.some(c=>nextUp(c)&&S.cash>=upCost(c));$('bup').className=bad?'warn':'';$('bup').innerHTML='Upgrades'+(bad?`<small>Behind, stuck at #${capPlace()}</small>`:can?'<small>You can afford one</small>':'')
+  $('bstaff').innerHTML='Staff'+(slots()>S.staff.length?'<small>Open spot</small>':'')}
+ const m=$('bmain');m.textContent=o?(o.wait?'Set the sliders':'Release song'):'Make a song';m.hidden=!!(o&&!o.wait&&o.stage<3);$('tip').hidden=!!S.used;
+ for(const b of $('speed').children)b.setAttribute('aria-pressed',+b.dataset.v===S.speed);
+ const y=Math.min(age(),CFG.years);$('gtext').textContent=S.ended?'Campaign complete':`Year ${Math.floor(y)+1} of ${CFG.years}`;$('gbar').style.width=y/CFG.years*100+'%'}
+function draw(){room();shown='x';hud()}
+/* ---------- Event cards ---------- */
+let evShown='',hit=null; // hit: bad news waiting to be read
+const evGain=o=>[o.c&&'Costs '+cash(evCost(o)),o.cash&&'Earns money',o.fans&&(o.fans>=1?'Lots of fans':'Some fans'),o.rp&&'Research points',o.boost>1&&'Better sales'].filter(Boolean).join(', ')||'Problem solved';
+function drawEvent(){
+ const v=S.ev,sig=(hit?hit.t+hit.r:'')+(v?[v.id,v.left,S.asst?S.asst.n+!!S.asst.away:'',v&&EVENTS[v.id].o.map(o=>S.cash>=evCost(o)).join()].join('|'):'');if(sig===evShown)return;evShown=sig;const e=v&&EVENTS[v.id],free=S.asst&&!S.asst.away?S.asst:null,box=$(e&&e.miss?'crisis':'evt');$('evt').hidden=!v||!!e.miss;$('crisis').hidden=!hit&&!(e&&e.miss);if(!v||(hit&&e.miss))return;
+ box.innerHTML=`<b>${e.t}</b>${e.d}<div class="bar"><i style="width:${v.left/EVTIME*100}%"></i></div>`+e.o.map((o,i)=>o.wk?(free?`<button class="go" data-e="${i}" ${S.cash<evCost(o)?'disabled':''}>${o.l.replace('{p}',free.n.split(' ')[0])}<small>${e.miss?(o.c?'Costs '+cash(evCost(o)):'Free'):evGain(o)}. Away ${o.wk} week${o.wk>1?'s':''}</small></button>`:''):`<button data-e="${i}" ${S.cash<evCost(o)?'disabled':''}>${o.l}<small>${evGain(o)}</small></button>`).join('')
+ +(free?'':`<p class="hint">${S.asst?S.asst.n.split(' ')[0]+' is busy with another job.':'An assistant could handle this for you. Hire one in Staff.'}</p>`)+`<button data-e="no">${e.miss?'Ignore it and take the risk':'Not interested'}</button>`}
+for(const id of ['evt','crisis'])$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sfx('click');if(b.dataset.e==='ok'){hit=null;drawEvent();return}if(b.dataset.e==='no'){const v=EVENTS[S.ev.id];S.ev=null;if(v.miss)notify(v.t,v.miss.s,outcome(v.miss),1);save()}else answer(+b.dataset.e);draw()});
+function insight(p,r,got){ // the assistant's report, which stays up until it is closed
+ const g=GENRES[r.genre].n,d=document.createElement('div');
+ d.innerHTML=`<b>${esc(p.n.split(' ')[0])} studied ${esc(r.title)}</b><ul><li>${g} and ${THEMES[r.theme].n}: ${['','weak','okay','great'][+GENRES[r.genre].fit[r.theme]]} combo</li>${got.map(i=>`<li>${sName(i)}: ${low(imp(GENRES[r.genre].w[i]))} for ${g}</li>`).join('')}${r.takes?`<li>${r.takes} bad take${r.takes>1?'s':''} left in held it back</li>`:''}${r.tired?'<li>Too similar to a recent song</li>':''}</ul><button>Got it</button>`;
+ d.querySelector('button').onclick=()=>{sfx('click');d.remove()};$('notes').prepend(d);sfx('done')}
+function notify(t,s,r,bad){
+ if(bad){hit={t,s,r};evShown='';$('crisis').innerHTML=`<b>${esc(t)}</b><p>${esc(s)}</p><em>${esc(r)}</em><button class="go" data-e="ok">OK</button>`;$('crisis').hidden=false;sfx('bad');return}
+ const d=document.createElement('div');d.innerHTML=`<b>${esc(t)}</b>${esc(s)}${r?`<em>${esc(r)}</em>`:''}`;$('notes').append(d);while($('notes').children.length>3)$('notes').lastChild.previousSibling.remove();
+ if(r)sfx('f');setTimeout(()=>d.remove(),7000);if(/ is back$/.test(t)&&!modal)room()}
+/* ---------- Dialogs ---------- */
+let back=null;
+function open(html,cls=''){$('dlg').className=cls;if(!modal)back=$('pop').contains(document.activeElement)?$('room'):document.activeElement;modal=true;$('dlg').innerHTML=html;$('veil').hidden=false;$('dlg').scrollTop=0;$('dlg').focus();hud()}
+function close(){modal=false;$('veil').hidden=true;last=performance.now();draw();pending();if(!modal)back?.focus?.()}
+function pending(){if(modal)return;if(S.q[0]?.k==='move'&&!canMove())S.q.shift();const q=S.q[0];if(q){save();sfx(['debt','over','rescue'].includes(q.k)?'bad':q.k==='end'?'hit':'news');SHOW[q.k](q)}else if(S.song&&S.song.wait){save();askStage()}else if(S.song&&S.song.stage>2&&!S.song.takes&&!S.song.asked)askRelease()}
+const acts=s=>`<div class="acts">${s}</div>`,btn=(a,t,go)=>`<button ${go?'class="go" ':''}data-a="${a}">${t}</button>`;
+const SHOW={
+ news:q=>open(`<h2 id="dh">What's new in ${q.y}</h2>${q.n.map(x=>`<div class="note">${x}</div>`).join('')}${acts(btn('ack','Got it',1))}`),
+ rescue:q=>open(`<h2 id="dh">Aunt Rosa to the rescue</h2><p>You ran out of money, so your aunt lent you ${cash(q.a)}. She says it's a gift, but it's the only one you'll get. Next time, the label closes.</p><p>Compare your bills in the Staff screen with what your songs earn.</p>${acts(btn('ack','Thanks, Aunt Rosa',1))}`),
+ move:()=>{const n=nextSpace(),now=CATS[3].lv[S.lv[3]-1];open(`<h2 id="dh">Ready for a bigger place?</h2><p>The label is doing well enough to leave the ${low(now[0])}. ${n[3]}</p><div class="moves"><div>${thumb(3,S.lv[3])}<b>${now[0]}</b></div><div>${thumb(3,S.lv[3]+1)}<b>${n[0]}</b></div></div>
+ <div class="item"><div>Cost</div><b>${cash(n[2])}</b></div><div class="item"><div>Cash left after moving</div><b>${cash(S.cash-n[2])}</b></div><div class="item"><div>Rent</div><b>${cash(now[4])} to ${cash(n[4])} a month</b></div>${acts(btn('ack','Stay here')+btn('move','Move in',1))}`);fitThumbs()},
+ debt:q=>{const f=[0,1,2,3].filter(fmtOpen).sort((a,b)=>demand(b)-FORMATS[b].cost-demand(a)+FORMATS[a].cost)[0];open(`<h2 id="dh">${q.w>1?'Last warning':"You're in debt"}</h2><p>You owe ${cash(Math.max(0,-S.cash))}. If it goes past ${cash(debtMax())}, ${S.rescue<0&&age()<CFG.rescueYears?'you will need help to stay open':'the label closes for good'}.</p><div class="note"><b>Ways out</b><p>${S.song?'Finish and release the song you are working on.':`Release a song on ${f===2?'CD':low(FORMATS[f].n)}. It's your best earner right now and costs ${cash(fmtCost(f))} to make.`}</p>${team().length?`<p>Let someone go. Your team costs ${cash(bills()-rent())} a month.</p>`:''}<p>Hold off on upgrades until you're out of debt.</p></div>${acts(btn('ack','Got it',1))}`)},
+ over:()=>open(`<h2 id="dh">The label is out of money</h2><p>B-Side Records lasted until ${yearNow()}, with ${S.songs.length} songs and ${num(S.fans)} fans. The cat wants to try again.</p>${acts(btn('new','Start a new label',1))}`),
+ end:()=>{const b=S.songs.reduce((a,r)=>!a||r.made>a.made?r:a,null),hits=S.songs.filter(r=>best(r)&&best(r)<=10).length,ones=S.songs.filter(r=>best(r)===1).length,pt=Math.round(S.made/10000+S.fans/100+hits*30+ones*50+(S.lv[0]+S.lv[1]+S.lv[2]+S.lv[3])*25);
+  open(`<h2 id="dh">Fifty years of B-Side Records</h2><p>It's 2020, and the label you started in a garage is part of music history.</p><div class="big">${num(pt)}<span>Final score: ${pt<400?'Local legend':pt<1500?'Cult favorite':pt<3500?'Hit factory':'Icon of the century'}</span></div>
+  <div class="item"><div>Songs released</div><b>${S.songs.length}</b></div><div class="item"><div>Top 10 hits</div><b>${hits}</b></div><div class="item"><div>Number one songs</div><b>${ones}</b></div><div class="item"><div>Earned from music</div><b>${cash(S.made)}</b></div><div class="item"><div>Fans</div><b>${num(S.fans)}</b></div>${b?`<div class="item">${cover(b)}<div><b>${esc(b.title)}</b><span>Your biggest earner, ${1970+Math.floor(b.week/48)}</span></div><b>${cash(b.made)}</b></div>`:''}${acts(btn('ack','Keep playing',1))}`)}};
+let N=null;
+const newTitle=()=>{const used=S.songs.map(r=>r.title).concat(N.title),all=titles(N.genre,N.theme),o=all.filter(t=>!used.includes(t));return pick(o.length?o:all)};
+// Theme colors: gold for a great match, orange for a weak one or a recent repeat. Matches only show once the assistant has studied them
+const pairing=i=>{const k=S.combo[N.genre+'-'+i];return stale({genre:N.genre,theme:i})?' class="again" title="Used with this genre recently"':k===3?' class="great" title="Works well with this genre"':k===1?' class="again" title="Does not work well with this genre"':''};
+const trend=i=>{const d=demand(i),e=demand(i,1970+age()+3);return (d>=1?'Strong':d>=.55?'Fair':'Weak')+' demand'+(e>d*1.08?', growing':e<d*.92?', fading':'')};
+function askSong(){
+ if(!N){const l=S.songs[songNo()-1];N={genre:l?l.genre:0,theme:l?l.theme:0,format:l?l.format:0,title:'',auto:1};N.title=newTitle()}
+ const G=genres(),kids=G.filter(i=>root(i)===root(N.genre)).sort((a,b)=>GENRES[a].y-GENRES[b].y||a-b);
+ const chip=(key,i,n,d,on=N[key]===i)=>`<button data-k="${key}" data-i="${i}" aria-pressed="${on}"${key==='theme'?pairing(i):''}>${n}${d?`<small>${d}</small>`:''}</button>`;
+ open(`<h2 id="dh">New song</h2><h3>Genre</h3><div class="chips">${G.filter(i=>root(i)===i).map(i=>chip('genre',i,GENRES[i].n,'',root(N.genre)===i)).join('')}</div>
+ ${kids.length>1?`<h3>Style of ${GENRES[root(N.genre)].n}</h3><div class="chips">${kids.map(i=>chip('genre',i,root(i)===i?'Classic '+GENRES[i].n.toLowerCase():GENRES[i].n,GENRES[i].y>1970?'Since '+GENRES[i].y:'')).join('')}</div>`:''}
+ <h3>Theme</h3><div class="chips">${S.t.map(i=>chip('theme',i,THEMES[i].n)).join('')}</div>
+ <h3>Format</h3><div class="chips">${FORMATS.map((f,i)=>fmtOpen(i)?chip('format',i,f.n,`${cash(fmtCost(i))}. ${trend(i)}`):i===1?`<button disabled>${f.n}<small>Locked. Unlock it in Research.</small></button>`:'').join('')}</div>
+ <h3><label for="title">Song title</label></h3><div class="tin"><input id="title" maxlength="32" value="${esc(N.title)}">${btn('title','Shuffle')}</div>
+ ${acts(btn('close','Cancel')+btn('begin','Start for '+cash(fmtCost(N.format)),1))}`)}
+function askRelease(){
+ const o=S.song;save();o.asked=1;sfx('done');
+ open(`<h2 id="dh">${esc(o.title)} is done, would you like to release it?</h2>${acts(btn('close','Not yet')+btn('rel','Release it',1))}`)}
+function askStage(){
+ const o=S.song,k=o.stage,kn=S.know[o.genre]||[];
+ open(`<h2 id="dh">${STAGES[k].n}</h2><p>Where does your time go on this ${GENRES[o.genre].n} song? Raising one thing leaves less time for the others.</p>
+ ${STAGES[k].s.map((x,i)=>{const j=k*3+i;return `<div class="sl"><label for="sl${j}"><span>${x[0]}</span><em>${kn.includes(j)?imp(GENRES[o.genre].w[j])+' for '+GENRES[o.genre].n+', ':''}<span id="sh${j}"></span></em></label><input type="range" id="sl${j}" data-s="${j}" min="0" max="100" value="${o.sl[j]}"><p>${x[1]}</p></div>`}).join('')}
+ ${acts(btn('stage','Start '+STAGES[k].n.toLowerCase(),1))}`);shares()}
+function shares(){const o=S.song,k=o.stage*3,a=o.sl.slice(k,k+3),t=a[0]+a[1]+a[2];a.forEach((v,i)=>$('sh'+(k+i)).textContent=(t?Math.round(v/t*100):33)+'% of time')}
+function showReviews(r,rev,x){
+ draw();sfx(r.avg>=7.5?'hit':r.avg>=4.5?'okay':'flop');const g=GENRES[r.genre].n,c=chart(),at_=c.findIndex(e=>e.r===r),b=at_+1;
+ const near=[...new Set((at_<0?[0,97,98,99]:[0,at_-1,at_,at_+1,at_+2]).filter(i=>i>=0&&i<100))].sort((a,b)=>a-b);
+ const say=x.late.length?rev.slice(0,2):songNo()<=4?[rev[3]]:GEAR.some(nextUp)?[rev[2]]:[rev[0]]; // upgrade hints come first
+ open(`<div class="top">${cover(r)}<div><h2 id="dh">${esc(r.title)}</h2><p>${g} about ${THEMES[r.theme].n.toLowerCase()}, on ${FORMATS[r.format].n==='CD'?'CD':FORMATS[r.format].n.toLowerCase()}</p></div></div>
+ ${b?`<div class="big">#${b}<span>${b===1?'Number one on the Jukebox 100':b<=10?'A top 10 hit on the Jukebox 100':'on the Jukebox 100 this week'}</span></div>`:'<div class="big">Not on the chart<span>It didn\'t reach the Jukebox 100</span></div>'}
+ <div class="chart">${near.map(i=>chartRow(c[i],i)).join('')}</div>
+ ${say.map(q=>`<p class="say">\u201c${q.t}\u201d <span>${esc(q.who)}</span></p>`).join('')}
+ ${x.late.length?`<div class="note warn"><b>Your studio is behind the times</b><p>Listeners expect better ${list(x.late.map(c=>low(CATS[c].n)))} in ${yearNow()}. No song can climb past #${place(x.top)} until you upgrade.</p></div>`:''}
+ ${canStudy()?'':`<p class="hint2">${S.asst?S.asst.n.split(' ')[0]+' is busy right now. You can have this song studied later from the Catalog.':'An assistant can study a song and tell you why it charted where it did. Hire one in Staff.'}</p>`}
+ ${acts((x.late.length?btn('up','See upgrades'):'')+(canStudy()?btn('study',`Have ${S.asst.n.split(' ')[0]} study it`):'')+btn('close','Back to the studio',1))}`)}
+const thumb=(c,l)=>`<svg class="th" aria-hidden="true"${c===1?' viewBox="-68 -134 92 82"':''}>${c===0?gearDesk(l):c===1?at(0,0,0,mics(l)):c===2?(l===1?radio():oneSpeaker(l,0,0)):shell(l)}</svg>`;
+function askUp(){
+ open(`<h2 id="dh">Upgrades</h2><p>You have ${cash(S.cash)}. Your worst category limits how high every song can chart, so keep all three up to date.</p>
+ ${CATS.slice(0,3).map((c,i)=>{const l=S.lv[i],b=behind(i),n=nextUp(i),p=n&&upCost(i),was=n&&c.lv[l][2]!==p;
+ return `<div class="cat"><div class="ch"><b>${c.n}</b><span class="${b?'late':''}">${b?`${b} level${b>1?'s':''} behind, stuck at #${place(CFG.caps[Math.min(b,3)])}`:'Up to date'}</span></div><div class="pips">${[1,2,3,4,5].map(j=>`<i class="${j<=l?'on':j<=expected(i)?'need':''}"></i>`).join('')}</div>
+ <div class="item">${thumb(i,l)}<div><b>${c.lv[l-1][0]}</b><span>What you have now. Upgrading gets you ${low(c.does)}.</span></div></div>${n?`<div class="item next">${thumb(i,l+1)}<div><b>${n[0]}</b><span>${n[3]}${b?'':` Listeners expect it by ${n[1]+CFG.grace}.`}${was?' Older model, 40% off.':''}</span></div><button class="${S.cash>=p?'go':''}" data-u="${i}" ${S.cash<p?'disabled':''}>${cash(p)}</button></div>`:l<5?'<p>Nothing newer is out yet. Save up for it now.</p>':'<p>This is as good as it gets.</p>'}</div>`}).join('')}
+ ${acts(btn('close','Done',1))}`);
+ fitThumbs()}
+function fitThumbs(){for(const t of $('dlg').querySelectorAll('.th:not([viewBox])')){const b=t.getBBox(),p=Math.max(b.width,b.height)*.06;t.setAttribute('viewBox',[b.x-p,b.y-p,b.width+p*2,b.height+p*2].map(v=>v.toFixed(1)).join(' '))}}
+const who=v=>v==='a'?S.asst:S.staff[+v];
+function askStaff(){
+ const person_=(p,k)=>`<div class="item"><div><b>${p.n}</b><span>${p.away?`${p.away.study!=null?'Studying a song, done':'Out, back'} in ${p.away.w} week${p.away.w>1?'s':''}`:p.asst?`Assistant, skill ${p.skill}`:`Skill ${p.skill}, best at ${STAGES[p.good].n.toLowerCase()}`}</span></div><div class="two"><button data-f="${k}">Let go</button><button class="${S.rp>=trainRp(p)&&p.skill<100?'go':''}" data-tr="${k}" ${p.skill>=100||S.rp<trainRp(p)?'disabled':''}>${p.skill>=100?'Trained':'Train, '+trainRp(p)+' pts'}</button></div></div>`;
+ open(`<h2 id="dh">Staff</h2>${(S.asst?person_(S.asst,'a'):'')+S.staff.map(person_).join('')||'<p>No staff yet.</p>'}
+ ${acts((slots()>S.staff.length||!S.asst?btn('hire','Hire'):'')+btn('close','Done',1))}`)}
+function askBills(){ // everything that goes out at the end of the month
+ const row=(n,v,b)=>`<div class="item"><div>${n}</div><b${b?' class="sum"':''}>${v}</b></div>`;
+ const w=4-S.week%4;
+ open(`<h2 id="dh">Bills</h2>${row('Rent',cash(rent()))}${team().map(p=>row(p.n+(p.asst?', assistant':''),cash(pay(p)))).join('')}${row(`Due in ${w} week${w>1?'s':''}`,cash(bills()),1)}${acts(btn('close','Done',1))}`)}
+let applicant=null;
+function askHire(){
+ const free=slots()>S.staff.length;if(free&&(S.week-S.cweek>24||!S.cands.length))newCands();if(!S.asst&&!applicant)applicant=newAsst();
+ open(`<h2 id="dh">Hire</h2>${S.asst?'':`<h3>Assistant</h3><div class="item"><div><b>${applicant.n}</b><span>Handles interviews and other events, and studies your songs to find out what worked</span></div><b>${cash(pay(applicant))} a month</b><button class="go" data-h="a">Hire</button></div>`}
+ ${free?'<h3>Music staff</h3>'+S.cands.map((p,i)=>`<div class="item"><div><b>${p.n}</b><span>Skill ${p.skill}, best at ${STAGES[p.good].n.toLowerCase()}, weak at ${STAGES[p.bad].n.toLowerCase()}</span></div><b>${cash(pay(p))} a month</b><button class="go" data-h="${i}">Hire</button></div>`).join(''):''}${acts(btn('staff','Back'))}`)}
+function askResearch(){
+ const it=(kind,i,n,d,rp,c=0)=>`<div class="item"><div><b>${n}</b><span>${d}</span></div><button class="${S.rp>=rp&&S.cash>=c?'go':''}" data-r="${kind}" data-i="${i}" ${S.rp<rp||S.cash<c?'disabled':''}>${rp} pts${c?' + '+cash(c):''}</button></div>`;
+ const v=FORMATS[1],t=THEMES.map((x,i)=>S.t.includes(i)?'':it('t',i,x.n,'New theme',x.rp)).join('');
+ if(S.vinyl&&!t)return open(`<h2 id="dh">Research</h2><p>Check back soon</p>${acts(btn('close','Done',1))}`);
+ open(`<h2 id="dh">Research</h2><p>You have ${S.rp} research points. Every release earns more, and you can also spend them training staff.</p>${S.vinyl?'':'<h3>Formats</h3>'+it('v',0,'Vinyl pressing','Costs more to make and earns more in the 1970s',v.rp,v.cash)}${t?'<h3>Themes</h3>'+t:''}${acts(btn('close','Done',1))}`)}
+function askCatalog(){
+ open(`<div class="cathead"><h2 id="dh">Catalog</h2>${S.songs.length?`<span>${S.songs.length} released, ${cash(S.made)} earned</span>`:''}<button class="x" data-a="close" aria-label="Close"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div>
+ ${S.songs.length?`<div class="songs">${S.songs.map((r,i)=>[r,i]).reverse().map(([r,i])=>`<div>${cover(r)}<p><b>${esc(r.title)}</b>${1970+Math.floor(r.week/48)}, ${GENRES[r.genre].n}, ${FORMATS[r.format].n}<br>${cash(r.made)} earned</p>${S.asst&&!r.studied?S.asst.away?.study===i?'<em>Studying</em>':`<button data-st="${i}" ${canStudy()?'':'disabled'}>Study</button>`:''}<strong>${best(r)?'#'+best(r):'100+'}</strong></div>`).join('')}</div>`:'<p>No songs yet.</p>'}`,'wide')}
+const chartRow=(e,i)=>{const d=e.p?e.p-i-1:null;return `<div class="${e.me?'me':''}"><b>${i+1}</b><i class="${d>0?'up':d<0?'down':''}">${d===null?'New':d>0?'\u25b2 '+d:d<0?'\u25bc '+-d:'\u2013'}</i><p><b>${esc(e.t)}</b>${esc(e.a)}, ${GENRES[e.g].n}</p></div>`};
+function askChart(){const c=chart(),me=c.filter(e=>e.me).length;
+ open(`<div class="cathead"><h2 id="dh">Jukebox 100</h2><span>${me?me+' of your songs this week':'None of your songs this week'}</span><button class="x" data-a="close" aria-label="Close"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div><div class="chart full">${c.map(chartRow).join('')}</div>`,'wide')}
+function askMenu(){open(`<h2 id="dh">Settings</h2><p>The game saves by itself in this browser. Time stops while a menu like this is open.</p><p>Test build ${BUILD}</p>${[['vs','Sound','Clicks, points, chart results and money'],['vm','Music','Background music that changes with the decades']].map(([k,n,d])=>`<div class="sl"><label for="${k}"><span>${n}</span><em id="${k}n">${S[k]?S[k]+'%':'Off'}</em></label><input type="range" id="${k}" data-vol="${k}" min="0" max="100" step="5" value="${S[k]}"><p>${d}</p></div>`).join('')}${acts(btn('ask','Start over')+btn('how','How to play')+btn('close','Back to the studio',1))}`)}
+/* Shown once, before somebody's first song, and any time from Settings */
+const HOW=[['Open the menu','Click anywhere in the studio.'],['Make a song','Pick a genre and a theme that go well together.'],['Set the sliders','Put your time where that genre needs it most.'],['Fix the bad takes','Wait until Bad is 0, then release your song.'],['Climb the Jukebox 100','The higher a song charts, the more money and fans you get.'],['Learn what works','Hire an assistant to study your songs. Gold themes are a great match, and orange ones are not.'],['Keep up with the times','Buy upgrades as they come out, or your songs get stuck lower on the chart.'],['Pay your bills','Rent and staff pay go out every month. Too much debt closes the label.']];
+const HOWSEEN='bside-how-to-play';
+function askHow(first){open(`<h2 id="dh">How to play</h2><ol class="how">${HOW.map(h=>`<li><b>${h[0]}</b>${h[1]}</li>`).join('')}</ol>${acts(first===true?btn('first','Make my first song',1):btn('settings','Back',1))}`)}
+function intro(){open(`<h2 id="dh">Welcome to the garage</h2><p>It's January 1970. You have ${cash(CFG.start)}, a used tape deck and a cat who hates drums. You have 50 years to turn B-Side Records into a legend.</p><div class="note"><b>A word about that mic</b><p>It has survived three weddings and a flood. Start saving for a better one: new gear comes out as the years go by, and listeners notice when a studio falls behind.</p></div>${acts(btn('intro','Next',1))}`)}
+const ACT={close,study(){study(S.songs.length-1);close()},hire:askHire,staff:askStaff,
+ move(){const n=nextSpace();if(!canMove())return close();S.cash-=n[2];S.lv[3]++;S.moveAt=0;if(S.q[0]?.k==='move')S.q.shift();sfx('move');save();close()},
+up:askUp,rel:release,
+ ack(){S.q.shift();save();close()},
+ title(){N.title=newTitle();N.auto=1;askSong()},
+ begin(){S.cash-=fmtCost(N.format);S.song={title:N.title.trim()||newTitle(),genre:N.genre,theme:N.theme,format:N.format,sl:Array(9).fill(50),stage:0,beat:0,c:0,s:0,takes:0,wait:1};N=null;save();askStage()},
+ stage(){sfx('tape');S.song.wait=0;save();close()},
+ intro(){let seen=0;try{seen=localStorage.getItem(HOWSEEN)}catch(e){}if(seen)ACT.first();else askHow(true)},
+ first(){try{localStorage.setItem(HOWSEEN,1)}catch(e){}S.intro=1;save();askSong()},
+ how:()=>askHow(),settings:askMenu,
+ ask(){open(`<h2 id="dh">Start over?</h2><p>This erases your current label and all of its songs.</p>${acts(btn('close','Keep my label')+btn('new','Erase and start over',1))}`)},
+ new(){const {vs,vm}=S;S=fresh();S.tick=0;S.vs=vs;S.vm=vm;N=null;clock=0;save();draw();intro()}};
+$('dlg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(!d.u&&d.a!=='move'&&d.a!=='rel'&&d.a!=='stage')sfx('click');
+ if(d.a)return ACT[d.a]();
+ if(d.k){N[d.k]=+d.i;if(d.k!=='format'&&N.auto)N.title=newTitle();const y=$('dlg').scrollTop;askSong();$('dlg').scrollTop=y;$('dlg').querySelector(`[data-k="${d.k}"][data-i="${d.i}"]`).focus({preventScroll:true});return}
+ const y=$('dlg').scrollTop;let re;
+ if(d.r){const x=d.r==='v'?FORMATS[1]:THEMES[+d.i];if(S.rp<x.rp||S.cash<(x.cash||0))return;S.rp-=x.rp;S.cash-=x.cash||0;d.r==='v'?S.vinyl=1:S.t.push(+d.i);re=askResearch}
+ else if(d.u){const c=+d.u,p=nextUp(c)&&upCost(c);if(!p||S.cash<p)return;S.cash-=p;S.lv[c]++;sfx('buy');re=askUp}
+ else if(d.st){study(+d.st);re=askCatalog}
+ else if(d.h){if(d.h==='a'){S.asst=applicant;applicant=null}else S.staff.push(S.cands.splice(+d.h,1)[0]);re=askStaff}
+ else if(d.f){if(d.f==='a')S.asst=null;else S.staff.splice(+d.f,1);re=askStaff}
+ else if(d.tr){const p=who(d.tr),r=trainRp(p);if(S.rp<r)return;S.rp-=r;p.skill=Math.min(100,p.skill+5);re=askStaff}
+ save();draw();re?.();$('dlg').scrollTop=y});
+$('dlg').addEventListener('input',e=>{const t=e.target;if(t.id==='title'){N.title=t.value;N.auto=0}else if(t.dataset.vol){const k=t.dataset.vol;S[k]=+t.value;$(k+'n').textContent=S[k]?S[k]+'%':'Off';setVol()}else if(t.dataset.s){S.song.sl[+t.dataset.s]=+t.value;shares()}});
+$('dlg').addEventListener('change',e=>{save();if(e.target.id==='vs')sfx('done')});
+addEventListener('keydown',e=>{if(!modal)return;
+ if(e.key==='Escape'){const b=$('dlg').querySelector('[data-a=close],[data-a=ack]');if(b)ACT[b.dataset.a]()}
+ if(e.key==='Tab'){const f=[...$('dlg').querySelectorAll('button:not(:disabled),input')],a=document.activeElement;
+  if(e.shiftKey&&(a===f[0]||a===$('dlg'))){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&a===f[f.length-1]){e.preventDefault();f[0].focus()}}});
+$('bmain').onclick=()=>{const o=S.song;if(!o)askSong();else if(o.wait)askStage();else if(o.stage>2)release()};
+$('bup').onclick=askUp;$('bstaff').onclick=askStaff;$('bbills').onclick=askBills;$('bres').onclick=askResearch;$('bcat').onclick=askCatalog;$('bchart').onclick=askChart;$('bmenu').onclick=askMenu;
+$('speed').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=+b.dataset.v;if(v)S.speed=v;else if(S.speed){S.back=S.speed;S.speed=0}else S.speed=S.back||1;sfx('click');save();hud()}; // pressing pause again carries on
+/* The studio menu opens where you click, and the clock waits while it is open */
+function popOpen(x,y){
+ if(modal)return;S.used=1;shown='x';hud();const m=$('pop');m.hidden=false;const w=m.offsetWidth,h=m.offsetHeight;
+ m.style.left=clamp(x+6,8,Math.max(8,innerWidth-w-8))+'px';m.style.top=clamp(y-20,8,Math.max(8,innerHeight-h-8))+'px';sfx('click');[...m.querySelectorAll('button')].find(b=>!b.hidden).focus({preventScroll:true})}
+function popClose(){if($('pop').hidden)return false;$('pop').hidden=true;last=performance.now();return true}
+document.querySelector('main').addEventListener('click',e=>{if(e.composedPath().some(n=>['side','crisis','sales','work','due'].includes(n.id)))return;if(!popClose())popOpen(e.clientX,e.clientY)});
+$('room').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();const b=$('room').getBoundingClientRect();popOpen(b.left+b.width/2,b.top+b.height/3)}});
+$('pop').addEventListener('click',e=>{if(e.target.closest('button')){sfx('click');popClose()}},true);
+$('pop').addEventListener('keydown',e=>{const l=[...$('pop').querySelectorAll('button')].filter(b=>!b.hidden),i=l.indexOf(document.activeElement);
+ if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();l[(i+(e.key==='ArrowDown'?1:-1)+l.length)%l.length].focus()}else if(e.key==='Escape'||e.key==='Tab'){e.preventDefault();popClose();$('room').focus()}});
+addEventListener('pointerdown',e=>{if(!$('pop').hidden&&!e.target.closest('#pop,main'))popClose()});let wide=innerWidth;addEventListener('resize',()=>{if(innerWidth!==wide){wide=innerWidth;popClose()}});
+function start(d){
+ let x=d&&d.S;if(!x)try{x=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+ if(x&&x.v===2&&!x.sv)(x.songs||[]).forEach(r=>r.studied=1); // older saves already got these notes
+ if(x&&x.v===2){S=Object.assign(fresh(),x);if(x.mute&&x.vs==null)S.vs=S.vm=0}S.tick=S.tick||0;
+ draw();if(!S.intro)intro();else pending()}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script></body></html>
