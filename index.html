@@ -32,6 +32,7 @@ main{flex:1;position:relative;overflow:hidden;background:radial-gradient(circle 
 #wtitle{font-weight:800;line-height:1.25;overflow-wrap:anywhere}
 .pts{display:flex;gap:8px;flex:none}
 .pts span{border-radius:99px;padding:1px 10px;font-weight:800;font-size:15px;color:#fff;background:#b9471f}
+.pts [data-tip]{cursor:help}#ptip{position:absolute;top:calc(100% + 8px);z-index:3;width:max-content;max-width:230px;background:#b9471f;color:#fff;border-radius:12px;padding:9px 13px;font-size:15px;line-height:1.35;box-shadow:0 10px 30px rgba(0,0,0,.4);pointer-events:none}#ptip[hidden]{display:none}#ptip.s{background:#1c6d9c}#ptip.t{background:#7b2b4d}#ptip b,#ptip span,#ptip small{display:block}#ptip small{margin-top:3px;font-size:13px}.got{font-size:15px;color:var(--mute)}
 .pts .s{background:#1c6d9c}.pts .t{background:#7b2b4d}
 .bar{height:9px;border-radius:9px;background:var(--soft);overflow:hidden;margin-top:7px}.bar i{display:block;height:100%;background:var(--red)}
 #sales{position:absolute;left:12px;bottom:12px;display:grid;gap:8px;width:210px}
@@ -109,7 +110,7 @@ input[type=range]{width:100%;height:34px;accent-color:var(--red);margin:0}
 <div id="speed" role="group" aria-label="Game speed"><button data-v="0" aria-label="Pause"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h3.500v12H3zM9.500 2H13v12H9.500z" fill="currentColor"/></svg></button><button data-v="1">1x</button><button data-v="2">2x</button><button data-v="3">3x</button></div></header>
 <div id="year"><i id="gbar"></i></div>
 <main><svg id="room" viewBox="-400 -245 800 640" role="button" tabindex="0" aria-haspopup="menu" aria-label="Your studio. Open the menu"></svg>
-<div id="work"><div class="row"><span id="wtitle"></span><span class="pts" id="pts"></span></div><div class="bar" id="wbar"><i></i></div></div><div id="sales"></div><div id="tip" hidden>Click the studio to open the menu</div><div id="due" role="status" hidden></div><section id="crisis" role="alertdialog" aria-label="Trouble" hidden></section><div id="side"><section id="evt" aria-live="polite" hidden></section><div id="notes" role="status"></div></div></main>
+<div id="work"><div class="row"><span id="wtitle"></span><span class="pts" id="pts"><span id="pc" data-tip tabindex="0" aria-describedby="ptip"></span><span id="ps" class="s" data-tip tabindex="0" aria-describedby="ptip"></span><span id="pt" class="t" data-tip tabindex="0" aria-describedby="ptip"></span></span></div><div class="bar" id="wbar"><i></i></div><div id="ptip" role="tooltip" hidden></div></div><div id="sales"></div><div id="tip" hidden>Click the studio to open the menu</div><div id="due" role="status" hidden></div><section id="crisis" role="alertdialog" aria-label="Trouble" hidden></section><div id="side"><section id="evt" aria-live="polite" hidden></section><div id="notes" role="status"></div></div></main>
 </div>
 <div id="pop" role="menu" aria-label="Studio menu" hidden><button class="go" id="bmain" role="menuitem"></button><button id="bup" role="menuitem"></button><button id="bstaff" role="menuitem"></button><button id="bbills" role="menuitem">Bills</button><button id="bres" role="menuitem">Research</button><button id="bchart" role="menuitem">Jukebox 100</button><button id="bcat" role="menuitem">Catalog</button><button id="bmenu" role="menuitem">Settings</button><span id="gtext"></span></div>
 <div id="veil" hidden><div id="dlg" role="dialog" aria-modal="true" aria-labelledby="dh" tabindex="-1"></div></div>
@@ -138,7 +139,7 @@ window.BUGS=(()=>{
 <script>
 {
 /* ---------- Game data: change these to tune the game ---------- */
-const BUILD=6; // shown in Settings, so testers can say which version they played
+const BUILD=7; // shown in Settings, so testers can say which version they played
 const CFG={start:8000,yearMs:600000,years:50,beats:8,stageWeeks:4,grace:2,cushion:.3,moveAgain:24,rescueYears:5,caps:[10,8,6,4]};
 const STAGES=[
  {n:'Writing',s:[['Lyrics','The words and the story',.9],['Melody','The tune people hum',.7],['Hook','The part that gets stuck in your head',.6]]},
@@ -270,7 +271,7 @@ const EARLY=['That mic sounds like it has been to a few weddings. Start saving.'
 const NAMES=['Dee Marlow','Otis Finch','Rosalind Kay','Benny Volt','Mina Torres','Gus Abernathy','Priya Lane','Walt Dupree','Juno Park','Clem Hadley','Tasha Bloom','Eddie Quill','Nora Swift','Leon Mbeki','Faye Winters','Hector Ruiz'];
 /* ---------- State ---------- */
 const KEY='bside-save-2',$=i=>document.getElementById(i);
-const fresh=()=>({v:2,cash:CFG.start,fans:0,rp:0,week:0,lv:[1,1,1,1],t:[0,1,2,3,4],vinyl:0,staff:[],asst:null,cands:[],cweek:-99,songs:[],song:null,know:{},combo:{},q:[],rescue:-99,sv:1,warn:0,moveAt:0,chart:[],ev:null,evAt:10,evs:[],ended:0,over:0,made:0,speed:1,vs:70,vm:45,intro:0});
+const fresh=()=>({v:2,cash:CFG.start,fans:0,rp:0,week:0,lv:[1,1,1,1],t:[0,1,2,3,4],vinyl:0,staff:[],asst:null,cands:[],cweek:-99,songs:[],song:null,rs:[],know:{},combo:{},q:[],rescue:-99,sv:1,warn:0,moveAt:0,chart:[],ev:null,evAt:10,evs:[],ended:0,over:0,made:0,speed:1,vs:70,vm:45,intro:0});
 let S=fresh(),clock=0,modal=false;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const num=n=>n>=1e7?new Intl.NumberFormat('en-US',{notation:'compact',maximumFractionDigits:1}).format(n):Math.round(n).toLocaleString('en-US'),cash=n=>(n<0?'-$':'$')+num(Math.abs(n));
@@ -278,6 +279,61 @@ const list=a=>a.length<3?a.join(' and '):a.slice(0,-1).join(', ')+' and '+a[a.le
 const pick=a=>a[Math.floor(Math.random()*a.length)],clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),low=s=>s[0].toLowerCase()+s.slice(1);
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 /* ---------- Rules ---------- */
+// Research: one new topic every 6 months, starting in the middle of 1970. K says what each kind does for good
+const K={c:['+2% Creativity',.02],s:['+2% Sound',.02],t:['3% fewer bad takes',.03],e:['+1% sales',.01],f:['+3% new fans',.03],b:['3% less rent',.03],r:['+1 research per song',1],w:['Staff help 4% more',.04]};
+const TOPICS=`Blanket vocal booth:s
+Rhyme notebook:c|Local radio list:e
+Tape splicing:t|Fan mailing list:f
+Headphone mixes:t|Double tracking:s
+Practice schedule:w|Wah pedal tricks:c
+Street posters:f|Drum tuning:s
+Long dance mixes:e|Talk box:c
+Homemade zines:f|Club nights:e
+Tape flanging:c|Shared rehearsal room:b
+Drum damping:s|Store displays:e
+Turntable scratching:c|Drum machine beats:s
+Music video basics:f|Big drum echo:s
+Songwriting camp:w|Bulk tape orders:b
+Synth programming:c|Linked keyboards:s
+Noise gates:t|Merch table:e
+Video styling:f|Sample digging:c
+Vocal warmups:t|Fan club cards:f
+Drum sampling:s|College radio:e
+Loop building:c|Energy saving:b
+Digital backups:t|Mixtape promos:f
+Loud guitar layers:s|Listener surveys:r
+Quiet verse, loud chorus:c|Barcode sales reports:e
+Chopped drum breaks:c|Bass layering:s
+Best-take editing:t|Tour posters:f
+Vocal coaching:w|Shared studio time:b
+Hard disk editing:t|First website:f
+Chat room feedback:r|Heavy beat loops:c
+Pitch correction:t|Remix swaps:e
+Bonus tracks:e|Stereo widening:s
+Email newsletter:f|Demo CD handouts:r
+Home recording kits:w|Software synths:s
+Vocal chops:c|Online store:e
+Mashups:c|Plug-in effects:s
+Paid downloads:e|Fan forums:r
+Music blogs:f|Louder masters:s
+Video sharing:f|Ringtone sales:e
+Social pages:f|Laptop sessions:b
+Phone speaker mixes:s|Pay what you want:e
+Playlist pitching:e|Online listener data:r
+Fan funding:e|Bass design:s
+Building the drop:c|Cloud backups:t
+Lyric videos:f|Remote sessions:w
+Surprise releases:e|Festival sets:f
+Fast hi-hats:s|Photo sharing:f
+Vinyl reissues:e|Low-power lights:b
+Song data reports:r|Stacked vocals:s
+Short intros:c|Live streams:f
+Genre blending:c|Noise cleanup:t
+Short video clips:f|Online collabs:w
+Surround mixes:s|Bedroom pop sounds:c`.split(/[\n|]/).map(x=>{const [n,k]=x.split(':');return{n,k}});
+const HALF=24,topicsOut=()=>Math.min(TOPICS.length,Math.floor(S.week/HALF)),topicRp=i=>8+Math.floor(i/12);
+const openTopics=()=>TOPICS.map((t,i)=>i).filter(i=>i<topicsOut()&&!S.rs.includes(i)).reverse();
+const know=k=>S.rs.reduce((a,i)=>a+(TOPICS[i].k===k),0)*K[k][1]; // everything learned about one kind, added up
 const songNo=()=>S.songs.length,age=()=>S.week/48,yearNow=()=>1970+Math.floor(S.week/48);
 const root=i=>GENRES[i].of??i,genres=()=>GENRES.map((x,i)=>i).filter(i=>GENRES[i].y<=yearNow());
 const income=()=>5000*Math.pow(1.075,Math.min(age(),50)); // what an okay song earns this year, before fans
@@ -291,8 +347,8 @@ const expected=c=>{let l=1;CATS[c].lv.forEach((x,i)=>{if(x[1]+(i?CFG.grace:0)<=y
 const behind=c=>Math.max(0,expected(c)-S.lv[c]),worst=()=>Math.max(...GEAR.map(behind));
 const cap=()=>CFG.caps[Math.min(worst(),3)],nextUp=c=>{const x=CATS[c].lv[S.lv[c]];return x&&x[1]<=yearNow()?x:null};
 const upCost=c=>{const l=S.lv[c],x=CATS[c].lv[l],n=CATS[c].lv[l+1];return n&&n[1]<=yearNow()?round(x[2]*.6):x[2]}; // older gear gets cheaper
-const slots=()=>S.lv[3]-1,pay=p=>round(income()*(p.asst?.022:.018)*p.skill/60),team=()=>S.asst?[S.asst,...S.staff]:S.staff,rent=()=>CATS[3].lv[S.lv[3]-1][4] /* a month */;
-const bills=()=>rent()+team().reduce((a,p)=>a+pay(p),0),helps=(p,k)=>p.skill/100*.45*(p.good===k?1.5:p.bad===k?.5:1);
+const slots=()=>S.lv[3]-1,pay=p=>round(income()*(p.asst?.022:.018)*p.skill/60),team=()=>S.asst?[S.asst,...S.staff]:S.staff,rent=()=>Math.round(CATS[3].lv[S.lv[3]-1][4]*(1-know('b'))) /* a month */;
+const bills=()=>rent()+team().reduce((a,p)=>a+pay(p),0),helps=(p,k)=>p.skill/100*.45*(1+know('w'))*(p.good===k?1.5:p.bad===k?.5:1);
 function match(genre,sl){ // how close the sliders are to what the genre wants, 0 to 1
  let m=0;const w=GENRES[genre].w;
  for(let k=0;k<3;k++){const a=sl.slice(k*3,k*3+3),b=w.slice(k*3,k*3+3),sa=a[0]+a[1]+a[2],sb=b[0]+b[1]+b[2];
@@ -303,8 +359,8 @@ function beat(){
  const c=STAGES[k].s.reduce((a,x,i)=>a+x[2]*(sum?sl[i]/sum:1/3),0),r=Math.random()*.6+.7;
  const power=1+.012*Math.min(songNo(),60)+here().reduce((a,p)=>a+helps(p,k),0);
  const add=(key,x)=>{o[key]+=x;const n=Math.floor(o[key])-Math.floor(o[key]-x);if(n>0)bubble(key,n)};
- add('c',.5*c*power*r*(1+.24*(mic-1)+.12*(eq-1)));add('s',.5*(1-c)*power*r*(1+.24*(eq-1)+.12*(spk-1)));
- if(Math.random()<.075*(1-.14*(spk-1))){o.takes++;bubble('t',1)}}
+ add('c',.5*c*power*r*(1+know('c'))*(1+.24*(mic-1)+.12*(eq-1)));add('s',.5*(1-c)*power*r*(1+know('s'))*(1+.24*(eq-1)+.12*(spk-1)));
+ if(Math.random()<.075*(1-.14*(spk-1))*(1-know('t'))){o.takes++;bubble('t',1)}}
 function score(o){
  const q=.62*match(o.genre,o.sl)+.38*[0,.3,.72,1][+GENRES[o.genre].fit[o.theme]],p=(o.c+o.s)/(39*(1+.19*Math.min(age(),50)));
  let x=10*q*clamp(Math.sqrt(p),.4,1.05)-o.takes*.12;if(stale(o))x-=1.5;return clamp(x,1,10)}
@@ -323,8 +379,8 @@ const impWord=w=>({Vital:'matters a lot',Useful:'helps',Minor:'matters little'})
 const LIFE=20,WT=Array.from({length:LIFE},(_,i)=>Math.pow(.85,i)),WS=WT.reduce((a,b)=>a+b);
 function release(){
  const o=S.song,top=cap(),raw=score(o),rev=review(Math.min(raw,top)),avg=rev.reduce((a,b)=>a+b.v,0)/4,tired=stale(o),late=GEAR.filter(behind);
- const earn=income()*demand(o.format)*Math.pow(avg/7,2.4)*(1+Math.sqrt(S.fans)/400)*(.9+Math.random()*.2);
- const rp=6+Math.round(avg);S.rp+=rp;
+ const earn=income()*demand(o.format)*Math.pow(avg/7,2.4)*(1+Math.sqrt(S.fans)/400)*(.9+Math.random()*.2)*(1+know('e'));
+ const rp=6+Math.round(avg)+know('r');S.rp+=rp;
  const r={title:o.title,genre:o.genre,theme:o.theme,format:o.format,avg,earn,made:0,age:0,week:S.week,takes:o.takes,tired:tired?1:0};
  S.songs.push(r);S.song=null;save();showReviews(r,rev,{late,top})}
 function newYear(){
@@ -337,8 +393,9 @@ function newYear(){
  if(n.length&&y<1970+CFG.years+1)S.q.push({k:'news',y,n})}
 function week(){
  chartWeek();S.week++;if(S.week%4===0){S.cash-=bills();sfx('pay')} // rent and pay go out once a month
- for(const r of S.songs)if(r.age<LIFE){const m=r.earn*WT[r.age++]/WS;r.made+=m;S.cash+=m;S.made+=m;S.fans+=Math.max(0,m*.02*(r.avg-3.5)/6)}
+ for(const r of S.songs)if(r.age<LIFE){const m=r.earn*WT[r.age++]/WS;r.made+=m;S.cash+=m;S.made+=m;S.fans+=Math.max(0,m*.02*(r.avg-3.5)/6)*(1+know('f'))}
  if(S.week%48===0)newYear();
+ if(S.week%HALF===0&&S.week/HALF<=TOPICS.length){const t=TOPICS[S.week/HALF-1];notify('New research: '+t.n,K[t.k][0])}
  eventsWeek();
  if(S.cash>debtMax()*.2)S.warn=0;
  const w=S.cash<-debtMax()*.7?2:S.cash<0?1:0;
@@ -362,9 +419,9 @@ function newCands(){
 const STUDY=2,canStudy=()=>S.asst&&!S.asst.away;
 function study(i){if(canStudy()&&S.songs[i]&&!S.songs[i].studied){S.asst.away={study:i,w:STUDY};save()}}
 function studied(p){
- const r=S.songs[p.away.study],know=S.know[r.genre]=S.know[r.genre]||[],un=[0,1,2,3,4,5,6,7,8].filter(i=>!know.includes(i)),got=[],n=p.skill>=75?3:2;
+ const r=S.songs[p.away.study],kn=S.know[r.genre]=S.know[r.genre]||[],un=[0,1,2,3,4,5,6,7,8].filter(i=>!kn.includes(i)),got=[],n=p.skill>=75?3:2;
  while(got.length<n&&un.length)got.push(un.splice(Math.floor(Math.random()*un.length),1)[0]);
- know.push(...got);r.studied=1;S.combo[r.genre+'-'+r.theme]=+GENRES[r.genre].fit[r.theme];insight(p,r,got)}
+ kn.push(...got);r.studied=1;S.combo[r.genre+'-'+r.theme]=+GENRES[r.genre].fit[r.theme];insight(p,r,got)}
 function newAsst(){return{n:pick(NAMES.filter(n=>!team().concat(S.cands).some(p=>p.n===n))),skill:55,asst:1}}
 const trainRp=p=>8+Math.round((p.skill-35)/3);
 /* ---------- Random events: they never stop the clock or delay a song ----------
@@ -644,16 +701,16 @@ function puppet(i){
  <path d="M-8.500-121C-8.500-133 8.500-133 8.500-121 8.500-114 4-109 0-109S-8.500-114-8.500-121z" fill="${k}"/><path d="M-9-119C-12-135 12-136 9.200-119 8.500-124 6-126.500 2-126.500-4-126-8-125-9-119z" fill="${hr}"/>
  <g data-p="face"><path d="M-5-121.500h3.200M2-121.500h3.200" stroke="${hr}" stroke-width="1" opacity=".75"/><g data-p="eyes" fill="#2a2022"><circle cx="-3.300" cy="-119" r=".95"/><circle cx="3.500" cy="-119" r=".95"/></g><path data-p="smile" d="M-2-113.300q2.200 1 4.400 0" stroke="#6b3a30" stroke-width="1" fill="none" stroke-linecap="round"/><ellipse data-p="mouth" cy="-113" rx="2" ry="1.500" fill="#5a2420"/></g><g data-p="nape">${st===1?`<path d="M-11-120C-13-137 13-137 11-120L13-99Q0-93-13-99z" fill="${hr}"/><path d="M4-131Q8-115 6-98M-3-132Q-6-115-5-97" stroke="#000" stroke-opacity=".14" stroke-width="1.500" fill="none"/>`:st===2?`<ellipse cy="-123" rx="14.500" ry="14.500" fill="${hr}"/>`:`<path d="M-9.500-118C-12-136 12-136 9.500-118 9.500-111 4-109.500 0-109.500S-9.500-111-9.500-118z" fill="${hr}"/>`}</g>
  <g data-p="phones"><path d="M-10.500-119C-11-137 11-137 10.500-119" stroke="#26222a" stroke-width="2.600" fill="none"/><rect x="-13" y="-124" width="5" height="11" rx="2.500" fill="#26222a"/><rect x="8" y="-124" width="5" height="11" rx="2.500" fill="#17141a"/></g></g>
- <g data-p="pad"><g transform="rotate(-7 0 -76)"><rect x="-10" y="-87" width="19" height="16" rx="1.500" fill="#e9e1d2"/><path d="M-7-83h12M-7-80h12M-7-77h7" stroke="#9a9098" stroke-width="1"/></g></g>
+ <g data-p="pad"><g transform="translate(0 -10) rotate(-7 0 -76)"><rect x="-10" y="-87" width="19" height="16" rx="1.500" fill="#e9e1d2"/><path d="M-7-83h12M-7-80h12M-7-77h7" stroke="#9a9098" stroke-width="1"/></g></g>
  <g data-p="axe" transform="translate(3 -74) rotate(-62)"><path d="M0 14c-14 0-17-15-8-22-7-9-3-18 8-18s15 9 8 18c9 7 6 22-8 22z" fill="#c8893f" stroke="#7a4a22" stroke-width="1.300"/><circle cy="-10" r="4" fill="#2a1713"/><rect x="-5" y="3" width="10" height="2.600" fill="#3a2015"/><rect x="-2.400" y="-62" width="4.800" height="40" fill="#4b2a1b"/><rect x="-3.800" y="-72" width="7.600" height="11" rx="1.500" fill="#5f3420"/>${[-1.5,-.5,.5,1.5].map(x=>`<path d="M${x}-70V4" stroke="#f0e6d0" stroke-width=".35"/>`).join('')}</g>
- <g data-p="fore">${arm('ar',b)}<circle data-p="hl" r="3.100" fill="${sk}"/><circle data-p="hr" r="3.100" fill="${sd}"/><g data-p="pen"><path d="M0 0l4-9" stroke="#c4513d" stroke-width="1.800" stroke-linecap="round"/></g><g data-p="cloth"><path d="M-6-3q6-4 12 0l-1 7q-5 3-10 0z" fill="#e8ddc8" stroke="#a79c8d" stroke-width=".7"/></g><g data-p="tamb"><circle r="8" fill="none" stroke="#b58159" stroke-width="3"/><path d="M-8 0h.1M8 0h.1M0-8v.1M0 8v.1M-5.700-5.700v.1M5.700 5.700v.1" stroke="#e8d28a" stroke-width="4" stroke-linecap="round"/></g></g></g></g>`}
-const PROPS=['broom','pad','axe','pen','cloth','tamb','phones','mouth'];
+ <g data-p="fore">${arm('ar',b)}<circle data-p="hl" r="3.100" fill="${sk}"/><circle data-p="hr" r="3.100" fill="${sd}"/><g data-p="pen"><path d="M0 0l4-9" stroke="#c4513d" stroke-width="1.800" stroke-linecap="round"/></g><g data-p="cloth"><path d="M-6-3q6-4 12 0l-1 7q-5 3-10 0z" fill="#e8ddc8" stroke="#a79c8d" stroke-width=".7"/></g><g data-p="cup"><path d="M4-5q6 0 5 3t-5 3" stroke="#d9cdb8" stroke-width="1.600" fill="none"/><path d="M-4.500-7h9v7q-4.500 3.500-9 0z" fill="#f0e6d0"/><ellipse cy="-7" rx="4.500" ry="1.700" fill="#5a3826"/></g><g data-p="phone"><rect x="-2.600" y="-9" width="5.200" height="12" rx="1.600" fill="#26222a"/></g><g data-p="tamb"><circle r="8" fill="none" stroke="#b58159" stroke-width="3"/><path d="M-8 0h.1M8 0h.1M0-8v.1M0 8v.1M-5.700-5.700v.1M5.700 5.700v.1" stroke="#e8d28a" stroke-width="4" stroke-linecap="round"/></g></g></g></g>`}
+const PROPS=['broom','pad','axe','pen','cloth','tamb','phones','mouth','cup','phone'];
 /* Each pose: hl, hr hands; fl, fr feet; y, lean, nod body; use: what they are holding */
 const S_=Math.sin,onDesk=(x,y,lean)=>{const a=lean*Math.PI/180,c=Math.cos(a),s=S_(a),X=-x,Y=y+62;return[X*c+Y*s,Y*c-X*s-62]}, // a point on the desk, for someone leaning over it and turned left
 POSE={
- stand:t=>({nod:S_(t*.8)*3}),
- walk:t=>{const p=t*8.5,s=S_(p);return{hl:[-14-s*7,-68],hr:[14+s*-7,-68],fl:[-4+s*10,-2-Math.max(0,Math.cos(p))*5],fr:[4-s*10,-2-Math.max(0,-Math.cos(p))*5],y:-Math.abs(Math.cos(p))*1.5,lean:3}},
- write:t=>{const think=t%9>6.2;return think?{hl:[-7,-76],hr:[5,-107],nod:-7+S_(t*2)*2,use:['pad']}:{hl:[-9,-76],hr:[1+S_(t*2.1)*5,-80+S_(t*13)*1.6],nod:9,use:['pad','pen']}},
+ stand:t=>({nod:S_(t*.8)*3,lean:S_(t*.5),y:S_(t*1.6)*.4}),
+ walk:t=>{const p=t*8.5,s=S_(p),c=Math.cos(p);return{hl:[-15-s*9,-71-Math.max(0,s)*5],hr:[15-s*9,-71-Math.max(0,-s)*5],fl:[-4+s*11,-2-Math.max(0,c)*6],fr:[4-s*11,-2-Math.max(0,-c)*6],y:-Math.abs(c)*2,lean:3.5+S_(p*2)*.8,nod:-2}},
+ write:t=>{const c=t%10,think=c>6.4,sway=S_(t*.9);return think?{hl:[-10,-83],hr:[9+S_(t*3),-107],nod:-8+S_(t*1.6)*3,lean:-2+sway,fr:[9,-2],use:['pad','pen']}:{hl:[-10,-83],hr:[-5+c%1.6/1.6*10,-91+Math.floor(c/1.6)*1.6+S_(t*14)*1.3],nod:9,lean:1.5+sway,use:['pad','pen']}},
  script:t=>{ // bent over the sheet: the pen runs along a line, hops back to start the next, and rests now and then
   const c=t%11,rest=c>9,k=rest?1:c%1.8/1.8,u=k<.86?k/.86:1-(k-.86)/.14,line=rest?2:Math.floor(c/1.8)%3,go=k<.86&&!rest,x=-54+u*15+line*4,y=-102-u*7.5+line*2;
   return{hr:onDesk(x,y+(go?S_(t*15)*1.1:rest?0:-2),9),hl:onDesk(-27,-96,9),lean:9,nod:rest?-3:10+S_(t*1.8)*1.5,use:['pen','phones']}},
@@ -663,23 +720,43 @@ POSE={
  keys:t=>({hl:[10+S_(t*2)*3,-70+Math.max(0,S_(t*11))*-4],hr:[21+S_(t*1.6)*3,-68+Math.max(0,S_(t*9+1))*-4],lean:6+S_(t*3),nod:4+S_(t*6)*4}),
  shake:t=>({hl:[-15,-70],hr:[17+S_(t*17)*3,-98+S_(t*8)*5],lean:S_(t*4)*3,nod:S_(t*8)*4,y:-Math.abs(S_(t*4))*2,use:['tamb']}),
  faders:t=>{const a=S_(t*.9)*4,b=S_(t*1.3+2)*4;return{hl:[-36+a*1.6+S_(t*2.1)*2,-88-a*.8+S_(t*2.1)],hr:[-13+b*1.6+S_(t*2.7)*2,-99-b*.8+S_(t*2.7)],nod:5+S_(t*4)*3,lean:-4+S_(t*.9)*2,use:['phones']}},
- listen:t=>({hl:[-14,-70],hr:[12,-117],nod:S_(t*5)*6,lean:S_(t*2.5)*2,y:-Math.abs(S_(t*2.5)),use:['phones']}),
+ listen:t=>{const tap=Math.max(0,S_(t*5))*3.5,snap=t%11>6.5;return{hl:[-14,snap?-70:-88],hr:snap?[21,-101+S_(t*5)*6]:[12,-117],nod:S_(t*5)*6,lean:S_(t*2.5)*3,y:-Math.abs(S_(t*2.5))*1.5,fr:[7,-2-tap],use:['phones']}},
  master:t=>({hl:[-34+S_(t*1.4)*3,-89-S_(t*1.4)*1.5],hr:[13,-117],nod:4+S_(t*5)*5,lean:-3,use:['phones']}),
- check:t=>({hl:[-8,-77],hr:[t%5<2.5?1+S_(t*12)*2:16,t%5<2.5?-80:-90],nod:t%5<2.5?8:-3,use:['pad',...(t%5<2.5?['pen']:[])]}),
- type:t=>({hl:[-31+S_(t*3)*2,-90-Math.max(0,S_(t*15))*3],hr:[-14+S_(t*2.3)*2,-97-Math.max(0,S_(t*15+2.6))*3],nod:3+S_(t*.7)*3,lean:-3}),
+ check:t=>{const w=t%6<3;return{hl:[-10,-83],hr:w?[-3+t%3*3,-88+S_(t*12)*1.4]:[20,-104+S_(t*3)*3],nod:w?8:-5,lean:S_(t*.9)*2,fr:[w?5.5:9,-2],use:['pad',...(w?['pen']:[])]}},
+ type:t=>{const c=t%26,typing={hl:[-31+S_(t*3)*2,-90-Math.max(0,S_(t*15))*3],hr:[-14+S_(t*2.3)*2,-97-Math.max(0,S_(t*15+2.6))*3],nod:3+S_(t*.7)*3,lean:-3};
+  if(c>9&&c<12.5)return{...typing,hl:[-29,-89],hr:[-6+S_(t*2.4)*5,-100+S_(t*1.7)*2],nod:-2+S_(t)*3,lean:-6}; // mouse, leaning in to read
+  if(c>12.5&&c<16)return{hl:[-27,-89],hr:c<13.3||c>15.2?[14,-96]:[8,-111],nod:c<13.3||c>15.2?2:-9,lean:2,use:['cup']};
+  if(c>21&&c<24)return{hl:[-17+S_(t*2)*2,-131],hr:[17-S_(t*2)*2,-131],nod:-10,lean:S_(t*2.2)*5}; // a good stretch
+  return typing},
+ study:t=>{const note=t%7>4.4;return{hl:note?[-30,-89]:[-13,-117],hr:note?[-13+S_(t*2)*4,-97+S_(t*14)*1.4]:[-15,-96-Math.max(0,S_(t*5))*3],nod:S_(t*5)*5,lean:-3+S_(t*2.5)*3,use:['phones',...(note?['pen']:[])]}},
+ sip:t=>{const up=t%5>3;return{hl:[-15,-70],hr:up?[6,-110]:[14,-88+S_(t*1.5)],nod:up?-8:S_(t*.9)*4,lean:S_(t*.7)*2,fr:[8,-2],use:['cup']}},
+ call:t=>({hl:t%4>1.6?[-24+S_(t*3)*5,-92+S_(t*4.1)*5]:[-15,-72],hr:[11,-118],nod:S_(t*2.1)*5,lean:S_(t*.8)*4,fl:[-5.5+S_(t*.8)*3,-2],open:t%4>1.2?.9+Math.abs(S_(t*8)):0,use:['phone',...(t%4>1.2?['mouth']:[])]}),
+ chat:(t,c)=>{const say=(S_(clockT*.75)>0)===(c.job.d>0);return say?{hl:[-17,-76+S_(t*2.4)*3],hr:[23+S_(t*3.1)*5,-90+S_(t*4.3)*6],nod:S_(t*3)*4,lean:4+S_(t*1.7)*2,open:.9+Math.abs(S_(t*8)),use:['mouth']}:{hl:[10,-80],hr:[-9,-83],nod:4+S_(t*3.4)*5,lean:-1+S_(t*.8)}}, // one talks while the other folds their arms and nods
+ groove:t=>({hl:[-19+S_(t*5)*5,-89-S_(t*5)*7],hr:[19+S_(t*5)*5,-89+S_(t*5)*7],lean:S_(t*2.5)*6,nod:S_(t*5)*7,y:-Math.abs(S_(t*5))*2.5,fl:[-7,-2-Math.max(0,S_(t*2.5))*4],fr:[7,-2-Math.max(0,-S_(t*2.5))*4],use:['phones']}),
+ stretch:t=>{const c=t%6;return c<3.2?{hl:[-9,-133],hr:[9,-133],nod:-9,y:-1.5,lean:S_(t*2)*7}:{hl:[-17,-70],hr:[17,-70],nod:S_(t*3)*5,lean:S_(t*1.5)*3}},
+ cheer:t=>({hl:[-20+S_(t*9)*3,-130],hr:[20-S_(t*9+1)*3,-130],nod:-6,y:-Math.abs(S_(t*7))*7,lean:S_(t*3.5)*3,fl:[-6,-2-Math.abs(S_(t*7))*7],fr:[6,-2-Math.abs(S_(t*7))*7],open:2,use:['mouth']}),
  dust:t=>({hl:[-13,-70],hr:[19+S_(t*4)*6,-80+Math.cos(t*4)*6],lean:7,nod:5,use:['cloth']}),
  wipe:t=>({hl:[4,-66],hr:[20+S_(t*4.5)*8,-65+Math.cos(t*9)*1.5],lean:12,nod:8,use:['cloth']}),
  fix:t=>({hl:[8+S_(t*2)*2,-126+S_(t*2)*2],hr:[21-S_(t*2)*2,-124-S_(t*2)*2],nod:-9,lean:S_(t*2)*1.5}),
  pet:t=>({hl:[-15,-69],hr:[36+S_(t*2.6)*6,-123-Math.abs(Math.cos(t*2.6))*3],lean:9,nod:5}),
  sweep:t=>{const s=S_(t*3.2);return{hl:[9+s*3,-88],hr:[12+s*6,-72],lean:5+s*4,nod:8,broom:-14+s*17,fl:[-8,-2],fr:[8,-2],use:['broom']}}};
-function dress(el,name,t,dir,sit,back){ // moves one puppet into a pose
- const o={hl:[-16,-69],hr:[16,-69],fl:[-5.5,-2],fr:[5.5,-2],y:0,lean:0,nod:0,use:[],...POSE[name](t)},q=el.parts,set=(k,a,v)=>{const e=q[k];if(e['_'+a]!==v){e['_'+a]=v;e.setAttribute(a,v)}};
+const LIMBS=['hl','hr','fl','fr'],BODY=['y','lean','nod'];
+function glide(c,name,o,dir,sit,back){ // moves hands, feet and body toward the pose instead of jumping there
+ const key=dir+'|'+!!sit+'|'+!!back,dt=clockT-(c.at??-9);c.at=clockT;let m=c.m;
+ if(!m||dt>.5||dt<0||calm.matches){m=c.m={key,name,ease:0};for(const k of LIMBS)m[k]=[...o[k]];for(const k of BODY)m[k]=o[k];return o}
+ if(m.name!==name){m.name=name;m.ease=.45}
+ if(m.dir!=null&&m.dir!==dir){const f=p=>[-p[0],p[1]];[m.hl,m.hr]=[f(m.hr),f(m.hl)];[m.fl,m.fr]=[f(m.fr),f(m.fl)];m.lean*=-1;m.nod*=-1}m.dir=dir;
+ m.ease=Math.max(0,m.ease-dt);const k=1-Math.exp(-dt/(m.ease?.13:.055));
+ for(const n of LIMBS)for(const i of [0,1])m[n][i]+=(o[n][i]-m[n][i])*k;for(const n of BODY)m[n]+=(o[n]-m[n])*k;
+ return{...o,hl:m.hl,hr:m.hr,fl:m.fl,fr:m.fr,y:m.y,lean:m.lean,nod:m.nod,use:o.use}}
+function dress(el,name,c,dir,sit,back){ // moves one puppet into a pose
+ const t=c.t,o=glide(c,name,{hl:[-16,-69],hr:[16,-69],fl:[-5.5,-2],fr:[5.5,-2],y:0,lean:0,nod:0,use:[],...POSE[name](t,c)},dir,sit,back),q=el.parts,set=(k,a,v)=>{const e=q[k];if(e['_'+a]!==v){e['_'+a]=v;e.setAttribute(a,v)}};
  if(el.back!==!!back){el.back=!!back;set('face','display',back?'none':'inline');set('nape','display',back?'inline':'none');back?q.body.prepend(q.fore):q.body.append(q.fore)} // facing away: arms go behind, hair covers the face
  set('turn','transform',`translate(0 ${sit?20:0}) scale(${dir} 1)`);set('legs','display',sit?'none':'inline');set('shade','display',sit?'none':'inline');
  if(!sit){set('ll','d',joint(-5.5,-62+o.y,o.fl[0],o.fl[1]-4,30,-.5));set('lr','d',joint(5.5,-62+o.y,o.fr[0],o.fr[1]-4,30,-.5));set('sl','transform',`translate(${f1(o.fl[0]+1)} ${f1(o.fl[1])})`);set('sr','transform',`translate(${f1(o.fr[0]+1)} ${f1(o.fr[1])})`)}
  set('body','transform',`translate(0 ${f1(o.y)}) rotate(${f1(o.lean)} 0 -62)`);set('head','transform',`rotate(${f1(o.nod*.6)} 0 -110) translate(0 ${f1(Math.max(0,o.nod)*.12)})`);
  const L=bent(-13,...o.hl,-1),Rr=bent(13,...o.hr,1);set('al','d',L);set('alo','d',L);set('ar','d',Rr);set('aro','d',Rr);
- set('hl','transform',`translate(${f1(o.hl[0])} ${f1(o.hl[1])})`);const h=`translate(${f1(o.hr[0])} ${f1(o.hr[1])})`;for(const k of ['hr','pen','cloth','tamb'])set(k,'transform',h);
+ set('hl','transform',`translate(${f1(o.hl[0])} ${f1(o.hl[1])})`);const h=`translate(${f1(o.hr[0])} ${f1(o.hr[1])})`;for(const k of ['hr','pen','cloth','tamb','cup','phone'])set(k,'transform',h);
  if(o.broom!=null)set('broom','transform',`translate(${f1((o.hl[0]+o.hr[0])/2)} ${f1((o.hl[1]+o.hr[1])/2+16)}) rotate(${f1(-o.broom)})`);
  for(const k of PROPS)set(k,'display',o.use.includes(k)?'inline':'none');set('smile','display',o.open?'none':'inline');if(o.open)set('mouth','ry',f1(o.open));set('eyes','display',(t+dir)%4.3<.13?'none':'inline')}
 /* ---------- Where people go ----------
@@ -688,14 +765,15 @@ const SPOT={seat:[5.85,5.2],page:[5.85,6.95],mid:[6.75,4.7],back:[5.9,2.35],righ
 const WAY={seat:['mid','page'],page:['seat'],mid:['seat','back','right','front'],back:['mid','amp'],right:['mid','corner'],corner:['right','front'],front:['corner','mid','desk2'],desk2:['front'],amp:['back','lane'],lane:['amp','keys'],keys:['lane']};
 const far=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 // chores: where, what, which way (d), the nearest walkway (n), and b when they face away from us
-const TIDY=[{p:[6.2,1.65],a:'dust',d:1,n:'back',b:1},{p:[2.75,2.65],a:'dust',d:1,n:'amp',b:1},{p:[3.75,1.15],a:'fix',d:1,n:'amp',b:1},{p:[6.9,3.3],a:'sweep',d:1,n:'mid'},{p:[8.3,4.2],a:'sweep',d:-1,n:'right'},{p:[5.75,6.75],a:'wipe',d:-1,n:'front',b:1},{p:[8.7,7.6],a:'sweep',d:1,n:'corner'},{p:[5.8,3.75],a:'wipe',d:-1,n:'mid',b:1},{p:[7.1,8.5],a:'sweep',d:-1,n:'front'},{p:[2.3,5.25],a:'dust',d:-1,n:'keys',b:1},{p:[9.1,3.4],a:'check',d:-1,n:'right'},{p:[6.3,8.95],a:'check',d:1,n:'front'},{p:[7.4,2.4],a:'check',d:1,n:'back'},{p:[6.9,8.95],a:'wipe',d:1,n:'front',garage:1}];
-let cast=new Map(),clockT=0,petNext=10+Math.random()*25; // now and then somebody goes over to pet the cat
+const TIDY=[{p:[6.2,1.65],a:'dust',d:1,n:'back',b:1},{p:[2.75,2.65],a:'dust',d:1,n:'amp',b:1},{p:[3.75,1.15],a:'fix',d:1,n:'amp',b:1},{p:[6.9,3.3],a:'sweep',d:1,n:'mid'},{p:[8.3,4.2],a:'sweep',d:-1,n:'right'},{p:[5.75,6.75],a:'wipe',d:-1,n:'front',b:1},{p:[8.7,7.6],a:'sweep',d:1,n:'corner'},{p:[5.8,3.75],a:'wipe',d:-1,n:'mid',b:1},{p:[7.1,8.5],a:'sweep',d:-1,n:'front'},{p:[2.3,5.25],a:'dust',d:-1,n:'keys',b:1},{p:[9.1,3.4],a:'check',d:-1,n:'right'},{p:[6.3,8.95],a:'check',d:1,n:'front'},{p:[7.4,2.4],a:'check',d:1,n:'back'},{p:[6.9,8.95],a:'wipe',d:1,n:'front',garage:1},
+ {p:[7.35,8.4],a:'sip',d:1,n:'front',pair:1},{p:[8.2,7.55],a:'sip',d:-1,n:'corner',pair:1},{p:[8.9,4.6],a:'call',d:-1,n:'right'},{p:[6.6,4.1],a:'stretch',d:1,n:'mid'},{p:[8.6,8.3],a:'groove',d:-1,n:'corner'},{p:[7.9,3.1],a:'sip',d:1,n:'right'}];
+let cast=new Map(),clockT=0,cheerTo=0,petNext=10+Math.random()*25; // now and then somebody goes over to pet the cat
 const PET={p:[3.52,1.72],n:'amp',a:'pet',d:-1},NEARCAT=[3.75,2.75]; // chores that would get in the way
 const studioMode=()=>{const o=S.song;return!o||o.wait||(o.stage>2&&!o.takes)?'idle':['write','record','mix','master'][o.stage]};
 function jobFor(c,mode){ // the place and pose for each person at each stage; null means free to tidy up
  if(c.pet)return PET;
  const own=(n,a,d=1)=>({p:SPOT[n],n,a,d,sit:1,b:1}),at_=(p,n,a,d=1,b=0)=>({p,n,a,d,b});
- if(c.role==='asst')return S.asst.away||mode!=='idle'?own('desk2','type'):null;
+ if(c.role==='asst')return S.asst.away||mode!=='idle'?own('desk2',S.asst.away?'study':'type'):null;
  if(mode==='idle')return null;
  if(c.role==='me')return mode==='write'?own('page','script',-1):mode==='record'?(cast.size>(S.asst?2:1)?own('seat','faders'):at_([7.85,5.95],'corner','sing')):mode==='mix'?own('seat','faders'):own('seat','master');
  const i=c.slot;
@@ -721,7 +799,7 @@ function live(dt){ // moves everybody on by dt seconds
  for(const c of all){
   c.t+=dt;const j=jobFor(c,mode);let next=null;
   if(j){if(c.free||c.job.a!==j.a||c.job.p!==j.p&&far(c.job.p,j.p)>.05)next=j;c.free=false}
-  else if(!c.free||(!c.way.length&&c.t>c.until)){const taken=[...cast.values()].map(o=>o!==c&&o.free&&o.job),ok=TIDY.filter(k=>!taken.includes(k)&&(k.a!=='sweep'||!taken.some(o=>o&&o.a==='sweep'))&&(!k.garage||S.lv[3]===1)&&!(petter&&NEARCAT.includes(k.p[0]))&&k!==c.job&&(k.n!=='keys'||S.lv[0]>2));next=ok.length?pick(ok):c.job;c.free=true}
+  else if(!c.free||(!c.way.length&&c.t>c.until)){const taken=[...cast.values()].map(o=>o!==c&&o.free&&o.job),ok=TIDY.filter(k=>!taken.some(o=>o&&far(o.p,k.p)<1.15)&&(k.a!=='sweep'||!taken.some(o=>o&&o.a==='sweep'))&&(!k.garage||S.lv[3]===1)&&!(petter&&NEARCAT.includes(k.p[0]))&&k!==c.job&&(k.n!=='keys'||S.lv[0]>2));const pal=taken.find(o=>o&&o.pair),join=pal&&ok.find(k=>k.pair);next=join&&Math.random()<.8?join:ok.length?pick(ok):c.job;c.free=true}
   if(next){const same=far(next.p,[c.x,c.y])<.05;if(!same)c.way=calm.matches?[next.p]:route([c.x,c.y],c.near,next);c.job=next;c.goal=next.n;if(calm.matches){[c.x,c.y]=next.p;c.way=[]}c.until=1e9}
   if(c.way.length){let s=dt*(onRail(c)?1.5:2.3);while(s>0&&c.way.length){const p=c.way[0],d=far(p,[c.x,c.y]);if(d<=s){[c.x,c.y]=p;s-=d;c.way.shift();for(const n in SPOT)if(SPOT[n]===p)c.near=n}else{const sx=(p[0]-c.x)/d,sy=(p[1]-c.y)/d;c.x+=sx*s;c.y+=sy*s;const right=sx-sy;if(Math.abs(right)>.15)c.dir=right>0?1:-1;c.away=sx+sy<-.25;s=0}}
    if(!c.way.length){c.near=c.job.n;c.until=c.t+4.5+Math.random()*4.5}}}
@@ -740,13 +818,13 @@ function stage(){ // puts every puppet where it belongs and keeps nearer things 
  let axe=false,sat=false;
  for(const c of cast.values()){
   if(!c.el||c.el.parentNode!==sc){c.el=document.createElementNS(SVGNS,'g');c.el.innerHTML=puppet(c.look);c.el.parts={};c.el.querySelectorAll('[data-p]').forEach(e=>c.el.parts[e.dataset.p]=e);sc.append(c.el)}
-  const rail=c.way.length>0&&onRail(c),w=c.way.length>0&&!rail,sit=rail||!w&&c.job.sit,name=rail?'roll':w?'walk':c.job.a;
+  const rail=c.way.length>0&&onRail(c),w=c.way.length>0&&!rail,sit=rail||!w&&c.job.sit,party=clockT<cheerTo&&!w&&!c.pet&&!rail,pal=!w&&c.job.pair&&[...cast.values()].some(o=>o!==c&&o.job.pair&&!o.way.length&&far([o.x,o.y],o.job.p)<.05),name=rail?'roll':w?'walk':party?'cheer':pal?'chat':c.job.a;
   if(c.role==='me'){const y=onRail(c)?c.y:SPOT.seat[1],h=$('mychair');if(h){h.setAttribute('transform',`translate(${P(0,y-SPOT.seat[1]).replace(',',' ')})`);h.dataset.k=11.3+y-SPOT.seat[1]}const o=$('o_pencil');if(o)o.setAttribute('display',name==='script'?'none':'inline')}c.el.setAttribute('transform',`translate(${P(c.x,c.y).replace(',',' ')}) scale(${c.role==='me'?1:.95})`);
-  dress(c.el,name,c.t,rail?-1:w?c.dir:c.job.d||1,sit,rail||(w?c.away:c.job.b));c.el.dataset.k=depth(c.x,c.y);if(name==='guitar')axe=true;if(c.role==='asst'&&sit)sat=true}
+  dress(c.el,name,c,rail?-1:w?c.dir:c.job.d||1,sit,rail||(w?c.away:c.job.b));c.el.dataset.k=depth(c.x,c.y);if(name==='guitar')axe=true;if(c.role==='asst'&&sit)sat=true}
  const g=$('o_guitar');if(g)g.setAttribute('display',axe?'none':'inline');const m=$('ascreen');if(m)m.setAttribute('class',sat?S.asst&&S.asst.away?'study':'mail':'off');
  const kids=[...sc.children],want=kids.slice().sort((a,b)=>a.dataset.k-b.dataset.k);if(want.some((e,i)=>e!==kids[i]))sc.append(...want);
  const ce=$('cat');if(ce)drawCat(ce)}
-let lastF=0;(function frame(){requestAnimationFrame(frame);const n=performance.now();if(n-lastF<38)return;const dt=Math.min(.1,(n-lastF)/1000);lastF=n;if(!running())return;clockT+=dt;live(dt);stage()})();
+let lastF=0;(function frame(){requestAnimationFrame(frame);const n=performance.now();if(n-lastF<15)return;const dt=Math.min(.1,(n-lastF)/1000);lastF=n;if(!running())return;clockT+=dt;live(dt);stage()})();
 /* The assistant's own desk, with a screen that shows what they are busy with */
 function desk2(){
  const old=yearNow()<1996,lines=N_(9,i=>R(.1,.08+i*.085,[.5,.72,.4,.64,.3,.7,.55,.44,.66][i],.035,i%4?'#8fd0c6':'#d9b765'));
@@ -820,6 +898,12 @@ function cover(r){
  return `<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="${a}"/>${art}</svg>`}
 /* ---------- Screen updates ---------- */
 let shown='';
+/* What C, S and Bad mean, shown on hover, tap or keyboard focus */
+const TIPS={pc:['Creativity','More = higher on the chart.','Lyrics, vocals, better mics'],ps:['Sound','More = higher on the chart.','Mixing, better equipment'],pt:['Bad takes','Fixed before release.','Better speakers = fewer']};
+const tipOff=()=>{$('ptip').hidden=true},tipOn=e=>{const b=e.target.closest('#pts [data-tip]');if(!b)return;const [n,d,w]=TIPS[b.id],t=$('ptip');t.innerHTML=`<b>${n}</b><span>${d}</span><small>${w}</small>`;t.className=b.className;t.hidden=false;
+ const r=b.getBoundingClientRect(),m=$('work').getBoundingClientRect();t.style.left=clamp(r.left+r.width/2-m.left-t.offsetWidth/2,8,m.width-t.offsetWidth-8)+'px'};
+for(const k of ['mouseover','focusin','click'])$('pts').addEventListener(k,tipOn);$('pts').addEventListener('mouseleave',tipOff);$('pts').addEventListener('focusout',tipOff);
+addEventListener('keydown',e=>{if(e.key==='Escape')tipOff()});addEventListener('pointerdown',e=>{if(!e.target.closest('#pts'))tipOff()});
 const units=r=>num(r.made/FORMATS[r.format].price)+' '+FORMATS[r.format].u;
 function hud(){
  $('cash').textContent=cash(S.cash);$('cash').className=S.cash<0?'neg':'';$('cash').nextElementSibling.textContent=S.cash<0?'Limit -'+cash(debtMax()):'Cash';$('fans').textContent=num(S.fans);$('rp').textContent=S.rp+' pts';
@@ -831,12 +915,12 @@ function hud(){
  const last=S.week%4===3&&!S.over,b=bills();$('due').hidden=!last;
  if(last){const t=`${cash(b)} due in 1 week's time`,m=S.cash<b?`You're ${cash(b-S.cash)} short`:team().length?`${cash(rent())} rent, ${cash(b-rent())} staff pay`:'Rent for the '+low(CATS[3].lv[S.lv[3]-1][0]);if($('due').dataset.t!==t+m){$('due').dataset.t=t+m;if(!$('due').innerHTML.startsWith('<b>'+t))sfx('due');$('due').innerHTML=`<b>${t}</b>${m}`}$('due').className=S.cash<b?'short':''}else{$('due').dataset.t='';$('due').innerHTML=''}
  $('wtitle').textContent=o?`${o.title}: ${o.stage<3?STAGES[o.stage].n:o.takes?'Mastering, fixing bad takes':'ready to release'}`:'';
- $('pts').innerHTML=o?`<span title="Creativity">C ${Math.floor(o.c)}</span><span class="s" title="Sound">S ${Math.floor(o.s)}</span><span class="t" title="Bad takes">Bad ${o.takes}</span>`:'';
+ if(o){$('pc').textContent='C '+Math.floor(o.c);$('ps').textContent='S '+Math.floor(o.s);$('pt').textContent='Bad '+o.takes}else tipOff();
  $('wbar').hidden=!o;$('wbar').firstChild.style.width=w+'%';
  const list=S.songs.slice(-4).filter(r=>r.age<LIFE).slice(-2).reverse(),sig=S.week+'.'+S.songs.length;
  if(sig!==shown){shown=sig;$('sales').innerHTML=list.map(r=>`<div class="sale">${cover(r)}<div><b>${esc(r.title)}</b>${nowAt(r)?'#'+nowAt(r)+' this week':'Off the chart'}<br>${units(r)}, ${cash(r.made)}</div></div>`).join('');
   const bad=worst(),can=GEAR.some(c=>nextUp(c)&&S.cash>=upCost(c));$('bup').className=bad?'warn':'';$('bup').innerHTML='Upgrades'+(bad?`<small>Behind, stuck at #${capPlace()}</small>`:can?'<small>You can afford one</small>':'')
-  $('bstaff').innerHTML='Staff'+(slots()>S.staff.length?'<small>Open spot</small>':'')}
+  $('bstaff').innerHTML='Staff'+(slots()>S.staff.length?'<small>Open spot</small>':'');const nr=openTopics().length;$('bres').innerHTML='Research'+(nr?`<small>${nr} new topic${nr>1?'s':''}</small>`:'')}
  const m=$('bmain');m.textContent=o?(o.wait?'Set the sliders':'Release song'):'Make a song';m.hidden=!!(o&&!o.wait&&o.stage<3);$('tip').hidden=!!S.used;
  for(const b of $('speed').children)b.setAttribute('aria-pressed',+b.dataset.v===S.speed);
  const y=Math.min(age(),CFG.years);$('gtext').textContent=S.ended?'Campaign complete':`Year ${Math.floor(y)+1} of ${CFG.years}`;$('gbar').style.width=y/CFG.years*100+'%'}
@@ -911,6 +995,7 @@ function slide(t){ // a slider stops where the 100% runs out, and says why
  for(let i=k;i<k+3;i++){const p=$('sd'+i),on=over&&i===j;if(on===p.classList.contains('stop'))continue;p.classList.toggle('stop',on);p.textContent=on?'You are already at 100%. Lower another slider to add more here.':p.dataset.t;on?p.setAttribute('role','alert'):p.removeAttribute('role')}
  shares()}
 function showReviews(r,rev,x){
+ if(r.avg>=7.5)cheerTo=clockT+4; // everybody celebrates a hit once you are back in the studio
  draw();sfx(r.avg>=7.5?'hit':r.avg>=4.5?'okay':'flop');const g=GENRES[r.genre].n,c=chart(),at_=c.findIndex(e=>e.r===r),b=at_+1;
  const near=[...new Set((at_<0?[0,97,98,99]:[0,at_-1,at_,at_+1,at_+2]).filter(i=>i>=0&&i<100))].sort((a,b)=>a-b);
  const say=x.late.length?rev.slice(0,2):songNo()<=4?[rev[3]]:GEAR.some(nextUp)?[rev[2]]:[rev[0]]; // upgrade hints come first
@@ -946,9 +1031,10 @@ function askHire(){
  ${free?'<h3>Music staff</h3>'+S.cands.map((p,i)=>`<div class="item"><div><b>${p.n}</b><span>Skill ${p.skill}, best at ${STAGES[p.good].n.toLowerCase()}, weak at ${STAGES[p.bad].n.toLowerCase()}</span></div><b>${cash(pay(p))} a month</b><button class="go" data-h="${i}">Hire</button></div>`).join(''):''}${acts(btn('staff','Back'))}`)}
 function askResearch(){
  const it=(kind,i,n,d,rp,c=0)=>`<div class="item"><div><b>${n}</b><span>${d}</span></div><button class="${S.rp>=rp&&S.cash>=c?'go':''}" data-r="${kind}" data-i="${i}" ${S.rp<rp||S.cash<c?'disabled':''}>${rp} pts${c?' + '+cash(c):''}</button></div>`;
- const v=FORMATS[1],t=THEMES.map((x,i)=>S.t.includes(i)?'':it('t',i,x.n,'New theme',x.rp)).join('');
- if(S.vinyl&&!t)return open(`<h2 id="dh">Research</h2><p>Check back soon</p>${acts(btn('close','Done',1))}`);
- open(`<h2 id="dh">Research</h2><p>You have ${S.rp} research points. Every release earns more, and you can also spend them training staff.</p>${S.vinyl?'':'<h3>Formats</h3>'+it('v',0,'Vinyl pressing','Costs more to make and earns more in the 1970s',v.rp,v.cash)}${t?'<h3>Themes</h3>'+t:''}${acts(btn('close','Done',1))}`)}
+ const v=FORMATS[1],t=THEMES.map((x,i)=>S.t.includes(i)?'':it('t',i,x.n,'New theme',x.rp)).join(''),n=openTopics().map(i=>it('k',i,TOPICS[i].n,K[TOPICS[i].k][0],topicRp(i))).join('');
+ const got=Object.keys(K).filter(k=>know(k)).map(k=>K[k][0].replace(/\d+/,Math.round(know(k)*(k==='r'?1:100)))),done=got.length?`<h3>Learned so far</h3><p class="got">${got.join(', ')}</p>`:'';
+ if(S.vinyl&&!t&&!n)return open(`<h2 id="dh">Research</h2><p>Check back soon</p>${done}${acts(btn('close','Done',1))}`);
+ open(`<h2 id="dh">Research</h2><p>You have ${S.rp} points. A new topic comes out every 6 months.</p>${n?'<h3>Studio know-how</h3>'+n:''}${S.vinyl?'':'<h3>Formats</h3>'+it('v',0,'Vinyl pressing','Costs more to make and earns more in the 1970s',v.rp,v.cash)}${t?'<h3>Themes</h3>'+t:''}${done}${acts(btn('close','Done',1))}`)}
 function askCatalog(){
  open(`<div class="cathead"><h2 id="dh">Catalog</h2>${S.songs.length?`<span>${S.songs.length} released, ${cash(S.made)} earned</span>`:''}<button class="x" data-a="close" aria-label="Close"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div>
  ${S.songs.length?`<div class="songs">${S.songs.map((r,i)=>[r,i]).reverse().map(([r,i])=>`<div>${cover(r)}<p><b>${esc(r.title)}</b>${1970+Math.floor(r.week/48)}, ${GENRES[r.genre].n}, ${FORMATS[r.format].n}<br>${cash(r.made)} earned</p>${S.asst&&!r.studied?S.asst.away?.study===i?'<em>Studying</em>':`<button data-st="${i}" ${canStudy()?'':'disabled'}>Study</button>`:''}<strong>${best(r)?'#'+best(r):'100+'}</strong></div>`).join('')}</div>`:'<p>No songs yet.</p>'}`,'wide')}
@@ -994,7 +1080,8 @@ $('dlg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(d.a)return ACT[d.a]();
  if(d.k){N[d.k]=+d.i;if(d.k!=='format'&&N.auto)N.title=newTitle();const y=$('dlg').scrollTop;askSong();$('dlg').scrollTop=y;$('dlg').querySelector(`[data-k="${d.k}"][data-i="${d.i}"]`).focus({preventScroll:true});return}
  const y=$('dlg').scrollTop;let re;
- if(d.r){const x=d.r==='v'?FORMATS[1]:THEMES[+d.i];if(S.rp<x.rp||S.cash<(x.cash||0))return;S.rp-=x.rp;S.cash-=x.cash||0;d.r==='v'?S.vinyl=1:S.t.push(+d.i);re=askResearch}
+ if(d.r==='k'){const i=+d.i,c=topicRp(i);if(S.rp<c||S.rs.includes(i))return;S.rp-=c;S.rs.push(i);re=askResearch}
+ else if(d.r){const x=d.r==='v'?FORMATS[1]:THEMES[+d.i];if(S.rp<x.rp||S.cash<(x.cash||0))return;S.rp-=x.rp;S.cash-=x.cash||0;d.r==='v'?S.vinyl=1:S.t.push(+d.i);re=askResearch}
  else if(d.u){const c=+d.u,p=nextUp(c)&&upCost(c);if(!p||S.cash<p)return;S.cash-=p;S.lv[c]++;sfx('buy');re=askUp}
  else if(d.st){study(+d.st);re=askCatalog}
  else if(d.h){if(d.h==='a'){S.asst=applicant;applicant=null}else S.staff.push(S.cands.splice(+d.h,1)[0]);re=askStaff}
@@ -1025,6 +1112,7 @@ function start(d){
  let x=d&&d.S;if(!x)try{x=JSON.parse(localStorage.getItem(KEY))}catch(e){}
  if(x&&x.v===2&&!x.sv)(x.songs||[]).forEach(r=>r.studied=1); // older saves already got these notes
  if(x&&x.v===2){S=Object.assign(fresh(),x);if(x.mute&&x.vs==null)S.vs=S.vm=0}S.tick=S.tick||0;
+ if(x&&!x.rs)S.rs=TOPICS.map((t,i)=>i).slice(0,Math.max(0,topicsOut()-2)); // a label from an older build already knows the past topics, so they don't all pile up
  draw();if(!S.intro)intro();else pending();BUGS.ready=1}
 BUGS.build=BUILD;BUGS.state=()=>S;let told=0;
 BUGS.info=()=>({date:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][Math.floor(S.week%48/4)]+' '+yearNow()+' week '+(S.week%4+1),Cash:cash(S.cash),Fans:num(S.fans),Songs:S.songs.length,'Gear levels':S.lv.join(', '),Staff:S.staff.length+(S.asst?' and an assistant':''),'Song in progress':S.song?GENRES[S.song.genre].n+' / '+THEMES[S.song.theme].n+', stage '+(S.song.stage+1):'none',Speed:S.speed?S.speed+'x':'paused',Window:innerWidth+' x '+innerHeight,System:(navigator.userAgent.match(/Windows NT [\d.]+|Mac OS X|Android|iPhone|Linux/)||['unknown'])[0]+', '+(navigator.userAgent.match(/(Edg|Chrome|Firefox|Version)\/[\d]+/)||[''])[0]});

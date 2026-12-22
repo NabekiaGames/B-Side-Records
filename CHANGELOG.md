@@ -2,6 +2,14 @@
 
 What changed in each test build, newest first. The game's Settings screen shows which build you have.
 
+## Test build 7 (December 21, 2026)
+
+- Research: a new topic comes out every 6 months from 1970 to 2019, 99 in all. Each one gives your label a small lasting boost.
+- Hover over C, S or Bad while making a song to see what it does.
+- Everyone now moves smoothly from one pose to the next.
+- Staff have more to do: drinking coffee, phone calls, chatting in pairs, dancing, stretching and celebrating a hit.
+- Your assistant types, uses the mouse, drinks coffee and stretches, and puts headphones on to study a song.
+
 ## Test build 6 (December 21, 2026)
 
 - Report a bug now has a Send button. Your report goes straight to the game's private inbox, with no account needed.
