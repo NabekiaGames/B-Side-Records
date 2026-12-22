@@ -1,2 +1,4 @@
 index.html -text
 version.txt -text
+*.syso binary
+*.ico binary

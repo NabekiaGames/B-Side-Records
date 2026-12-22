@@ -9,9 +9,9 @@ BEGIN
   BEGIN
    VALUE "FileDescription", "B-Side Records"
    VALUE "ProductName", "B-Side Records"
-   VALUE "FileVersion", "0.9 test build 1"
-   VALUE "ProductVersion", "0.9 test build 1"
-   VALUE "OriginalFilename", "B-Side Records.exe"
+   VALUE "FileVersion", "0.9 test version"
+   VALUE "ProductVersion", "0.9 test version"
+   VALUE "OriginalFilename", "B-Side-Records.exe"
   END
  END
  BLOCK "VarFileInfo"

@@ -22,7 +22,7 @@ var game []byte
 
 var (
 	build      = "1" // this program's own copy of the game
-	updateBase = ""  // https folder that holds version.txt and index.html; empty means no updates
+	updateBase = "https://raw.githubusercontent.com/NabekiaGames/B-Side-Records/main" // folder with version.txt and index.html
 )
 
 const title = "<title>B-Side Records</title>"

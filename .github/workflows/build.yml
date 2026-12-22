@@ -1,0 +1,74 @@
+# Builds the Windows app whenever a new version of the game is uploaded,
+# checks that it opens on a real Windows machine, then puts it on the Releases page.
+name: Build Windows app
+on:
+  push:
+    branches: [main]
+    paths: [index.html, version.txt, "windows-app/**", ".github/workflows/build.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: build
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+          cache: false
+      - name: Check the game file
+        run: |
+          $n, $sum = (Get-Content version.txt).Trim() -split '\s+'
+          $real = (Get-FileHash index.html -Algorithm SHA256).Hash.ToLower()
+          if ($real -ne $sum) { throw "index.html does not match version.txt" }
+          if (-not (Select-String -Path index.html -SimpleMatch "const BUILD=$n;" -Quiet)) { throw "The build number in the game is not $n" }
+          "BUILD=$n" >> $env:GITHUB_ENV
+      - name: Build
+        run: |
+          Copy-Item index.html windows-app/index.html
+          cd windows-app
+          go vet .
+          go build -trimpath -ldflags "-H windowsgui -X main.build=$env:BUILD" -o ../B-Side-Records.exe .
+          if ($LASTEXITCODE) { throw "build failed" }
+          Get-Item ../B-Side-Records.exe | Select-Object Name, Length
+      - name: Open it and make sure the game appears
+        run: |
+          Start-Process ./B-Side-Records.exe -ArgumentList "--check" -Wait -RedirectStandardOutput check.txt
+          Get-Content check.txt
+          if (-not (Select-String check.txt -Pattern "^$env:BUILD " -Quiet)) { throw "wrong build prepared" }
+          Start-Process ./B-Side-Records.exe
+          $ok = $false
+          foreach ($i in 1..30) {
+            Start-Sleep 1
+            $w = Get-Process msedge, chrome -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle -like "*B-Side Records*" }
+            if ($w) { "Window found: " + $w[0].MainWindowTitle; $ok = $true; break }
+          }
+          Start-Sleep 4
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          [System.Drawing.Graphics]::FromImage($bmp).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+          $bmp.Save("$pwd/screen.png")
+          if (-not $ok) { throw "The game window did not open" }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshot
+          path: screen.png
+          if-no-files-found: ignore
+      - name: Put it on the Releases page
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "build-$env:BUILD"
+          gh release view $tag 2>$null | Out-Null
+          if ($LASTEXITCODE) {
+            gh release create $tag B-Side-Records.exe --latest --title "Test build $env:BUILD" --notes "Download **B-Side-Records.exe** and open it. Nothing to install. If Windows warns you, click More info, then Run anyway. The game updates itself each time it opens."
+          } else { gh release upload $tag B-Side-Records.exe --clobber }
+          exit $LASTEXITCODE
